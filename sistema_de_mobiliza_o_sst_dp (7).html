@@ -1,0 +1,1505 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MobiliSafe SST &amp; DP — Mobilização de Trabalhadores</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen antialiased">
+
+  <!-- Cabeçalho Superior -->
+  <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-lg bg-sky-500 flex items-center justify-center font-bold text-slate-950 shrink-0">
+          MS
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-bold tracking-tight truncate leading-tight">MobiliSafe SST &amp; DP</h1>
+          <p class="text-xs text-slate-400 hidden sm:block truncate">Mobilização de Trabalhadores &amp; Conferência Documental</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="flex items-center gap-2 bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5">
+          <span class="text-xs text-slate-400 hidden md:inline">Perfil:</span>
+          <select id="seletor-perfil" onchange="alterarPerfilAtivo(this.value)"
+            class="bg-transparent text-xs sm:text-sm font-medium text-white focus:outline-none cursor-pointer">
+          </select>
+        </div>
+        <button onclick="abrirModalPerfis()"
+          class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition whitespace-nowrap">
+          Perfis
+        </button>
+        <button onclick="exportarCSV()"
+          class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-sky-600 hover:bg-sky-500 text-white transition whitespace-nowrap">
+          Exportar CSV
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Navegação por Abas -->
+  <nav class="bg-white border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-6 overflow-x-auto">
+      <button id="tab-equipe" onclick="trocarAba('equipe')"
+        class="py-3.5 text-sm font-semibold border-b-2 border-sky-600 text-sky-600 whitespace-nowrap transition">
+        Equipe Própria (Análise SST &amp; DP)
+      </button>
+      <button id="tab-portal" onclick="trocarAba('portal')"
+        class="py-3.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap transition">
+        Portal Fornecedor / Colaborador
+      </button>
+      <button id="tab-regras" onclick="trocarAba('regras')"
+        class="py-3.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap transition">
+        Regras &amp; Catálogo
+      </button>
+    </div>
+  </nav>
+
+  <!-- Conteúdo Principal -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- ABA 1: EQUIPE PRÓPRIA (ANÁLISE SST & DP) -->
+    <section id="view-equipe" class="space-y-6">
+      <!-- KPIs -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+          <p class="text-xs font-medium text-slate-500 uppercase tracking-wide">Trabalhadores Cadastrados</p>
+          <p id="kpi-total" class="text-2xl font-bold text-slate-900 mt-1">0</p>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+          <p class="text-xs font-medium text-emerald-700 uppercase tracking-wide">Aptos para Mobilizar</p>
+          <p id="kpi-aptos" class="text-2xl font-bold text-emerald-600 mt-1">0</p>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+          <p class="text-xs font-medium text-amber-700 uppercase tracking-wide">Pendentes / Em Análise</p>
+          <p id="kpi-pendentes" class="text-2xl font-bold text-amber-600 mt-1">0</p>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+          <p class="text-xs font-medium text-rose-700 uppercase tracking-wide">Bloqueados / Reprovados</p>
+          <p id="kpi-bloqueados" class="text-2xl font-bold text-rose-600 mt-1">0</p>
+        </div>
+      </div>
+
+      <!-- Tabela Consolidada por Trabalhador -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Status de Mobilização por Trabalhador</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Calculado automaticamente a partir dos documentos obrigatórios de DP e SST</p>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <input id="busca-trabalhador" type="text" oninput="renderizarTabelaTrabalhadores()"
+              placeholder="Buscar nome, CPF ou empresa..."
+              class="px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            <select id="filtro-status-trabalhador" onchange="renderizarTabelaTrabalhadores()"
+              class="px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-sky-500">
+              <option value="TODOS">Todos os status</option>
+              <option value="APTO">Apto para Mobilizar</option>
+              <option value="PENDENTE">Pendente / Em Análise</option>
+              <option value="BLOQUEADO">Bloqueado / Reprovado</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600 uppercase">
+                <th class="py-3 px-4">Trabalhador</th>
+                <th class="py-3 px-4">Empresa / Função</th>
+                <th class="py-3 px-4">DP (Obrig.)</th>
+                <th class="py-3 px-4">SST (Obrig.)</th>
+                <th class="py-3 px-4">Status Geral</th>
+                <th class="py-3 px-4 text-right">Ação</th>
+              </tr>
+            </thead>
+            <tbody id="tabela-trabalhadores" class="divide-y divide-slate-100 text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Fila de Conferência SST & DP -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Documentos Postados — Equipe de Avaliação</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Visualize os documentos enviados pelos fornecedores e registre aprovação ou reprovação</p>
+          </div>
+          <div class="flex flex-wrap gap-2.5">
+            <select id="filtro-area-fila" onchange="renderizarFilaConferencia()"
+              class="px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-sky-500">
+              <option value="TODAS">Todas as áreas</option>
+              <option value="SST">Segurança do Trabalho (SST)</option>
+              <option value="DP">Departamento Pessoal (DP)</option>
+            </select>
+            <select id="filtro-status-fila" onchange="renderizarFilaConferencia()"
+              class="px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-sky-500">
+              <option value="EM_ANALISE">Em Análise</option>
+              <option value="APROVADO">Aprovados</option>
+              <option value="REPROVADO">Reprovados</option>
+              <option value="TODOS">Todos</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600 uppercase">
+                <th class="py-3 px-4">Área</th>
+                <th class="py-3 px-4">Trabalhador</th>
+                <th class="py-3 px-4">Documento</th>
+                <th class="py-3 px-4">Postagem / Validade</th>
+                <th class="py-3 px-4">Status</th>
+                <th class="py-3 px-4 text-right">Conferir</th>
+              </tr>
+            </thead>
+            <tbody id="tabela-fila-conferencia" class="divide-y divide-slate-100 text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA 2: PORTAL FORNECEDOR / COLABORADOR -->
+    <section id="view-portal" class="hidden space-y-6">
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex flex-col sm:flex-row sm:items-center gap-3 flex-wrap">
+          <label for="filtro-empresa-portal" class="text-sm font-semibold text-slate-700">Fornecedor:</label>
+          <select id="filtro-empresa-portal" onchange="aoMudarEmpresaPortal()"
+            class="px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500">
+          </select>
+
+          <label for="seletor-trabalhador-portal" class="text-sm font-semibold text-slate-700">Trabalhador:</label>
+          <select id="seletor-trabalhador-portal" onchange="renderizarPortalColaborador()"
+            class="px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500">
+          </select>
+          <span id="resumo-trabalhador-portal" class="text-xs text-slate-500"></span>
+        </div>
+
+        <button onclick="abrirModalNovoTrabalhador()"
+          class="px-4 py-2 rounded-lg text-sm font-semibold bg-slate-900 hover:bg-slate-800 text-white transition shrink-0">
+          + Novo Trabalhador
+        </button>
+      </div>
+
+      <!-- Checklist Separado por DP e SST -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-5 py-4 bg-indigo-50/70 border-b border-slate-200 flex items-center justify-between gap-2">
+            <h3 class="font-bold text-indigo-950 text-sm uppercase tracking-wide">Departamento Pessoal (DP)</h3>
+            <span id="contador-dp-portal" class="text-xs font-semibold text-indigo-700 whitespace-nowrap"></span>
+          </div>
+          <div id="lista-docs-dp" class="divide-y divide-slate-100"></div>
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-5 py-4 bg-sky-50/70 border-b border-slate-200 flex items-center justify-between gap-2">
+            <h3 class="font-bold text-sky-950 text-sm uppercase tracking-wide">Segurança do Trabalho (SST)</h3>
+            <span id="contador-sst-portal" class="text-xs font-semibold text-sky-700 whitespace-nowrap"></span>
+          </div>
+          <div id="lista-docs-sst" class="divide-y divide-slate-100"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA 3: REGRAS & CATÁLOGO -->
+    <section id="view-regras" class="hidden space-y-6">
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Catálogo de Documentos &amp; Regras de Bloqueio</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Defina quais documentos bloqueiam a mobilização ou adicione novos requisitos</p>
+          </div>
+          <button onclick="abrirModalNovoDocumento()"
+            class="px-4 py-2 rounded-lg text-sm font-semibold bg-sky-600 hover:bg-sky-500 text-white transition shrink-0">
+            + Novo Tipo de Documento
+          </button>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600 uppercase">
+                <th class="py-3 px-4">Documento</th>
+                <th class="py-3 px-4">Área</th>
+                <th class="py-3 px-4">Validade Padrão</th>
+                <th class="py-3 px-4">Obrigatório (Bloqueante)</th>
+              </tr>
+            </thead>
+            <tbody id="tabela-catalogo-regras" class="divide-y divide-slate-100 text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Toast de Feedback -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-slate-900 text-white text-sm px-4 py-3 rounded-xl shadow-lg border border-slate-700"></div>
+
+  <!-- MODAL 1: CONFERÊNCIA DE DOCUMENTO (EQUIPE DE AVALIAÇÃO) -->
+  <div id="modal-conferencia" class="fixed inset-0 z-40 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-hidden flex flex-col">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-4">
+        <div>
+          <h3 id="conf-titulo-doc" class="text-base font-bold text-slate-900">Conferência de Documento</h3>
+          <p id="conf-subtitulo" class="text-xs text-slate-500 mt-0.5"></p>
+        </div>
+        <button onclick="fecharModal('modal-conferencia')" class="text-slate-400 hover:text-slate-700 text-xl font-bold px-2">×</button>
+      </div>
+
+      <div class="p-6 overflow-y-auto grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Pré-visualização do Arquivo -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between text-xs text-slate-500">
+            <span id="conf-nome-arquivo" class="font-medium text-slate-700 truncate"></span>
+            <span id="conf-data-envio"></span>
+          </div>
+          <div id="conf-preview-container" class="border border-slate-200 rounded-xl bg-slate-50 min-h-[260px] flex items-center justify-center p-4 overflow-auto"></div>
+        </div>
+
+        <!-- Parecer da Equipe de Avaliação -->
+        <div class="space-y-4">
+          <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 text-xs space-y-1">
+            <p><span class="font-semibold text-slate-700">Área responsável:</span> <span id="conf-area"></span></p>
+            <p><span class="font-semibold text-slate-700">Validade informada:</span> <span id="conf-validade"></span></p>
+            <p><span class="font-semibold text-slate-700">Status atual:</span> <span id="conf-status-atual"></span></p>
+          </div>
+
+          <div id="conf-aviso-permissao" class="hidden rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-800"></div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Motivo Padronizado (obrigatório para reprovar)</label>
+            <select id="conf-motivo-select" onchange="atualizarTextoMotivo()"
+              class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-sky-500">
+              <option value="">Selecione um motivo...</option>
+              <option value="Documento ilegível ou com baixa resolução">Documento ilegível ou com baixa resolução</option>
+              <option value="Documento fora do prazo de validade">Documento fora do prazo de validade</option>
+              <option value="Assinatura ou carimbo obrigatório ausente">Assinatura ou carimbo obrigatório ausente</option>
+              <option value="Dados divergentes (CPF, nome, função ou empresa)">Dados divergentes (CPF, nome, função ou empresa)</option>
+              <option value="Escopo ou carga horária incompatível com a atividade">Escopo ou carga horária incompatível com a atividade</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Observações / Detalhes do Parecer</label>
+            <textarea id="conf-observacao" rows="3" placeholder="Descreva o ajuste necessário para o fornecedor..."
+              class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500"></textarea>
+          </div>
+
+          <div class="flex items-center justify-end gap-3 pt-2">
+            <button id="btn-reprovar-doc" onclick="registrarParecer('REPROVADO')"
+              class="px-4 py-2 rounded-lg text-sm font-semibold bg-rose-600 hover:bg-rose-500 text-white transition">
+              Reprovar Documento
+            </button>
+            <button id="btn-aprovar-doc" onclick="registrarParecer('APROVADO')"
+              class="px-4 py-2 rounded-lg text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition">
+              Aprovar Documento
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: ENVIO / REENVIO DE DOCUMENTO (FORNECEDOR / COLABORADOR) -->
+  <div id="modal-upload" class="fixed inset-0 z-40 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-lg w-full overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h3 id="upload-titulo-doc" class="text-base font-bold text-slate-900">Enviar Documento</h3>
+          <p id="upload-subtitulo" class="text-xs text-slate-500 mt-0.5"></p>
+        </div>
+        <button onclick="fecharModal('modal-upload')" class="text-slate-400 hover:text-slate-700 text-xl font-bold px-2">×</button>
+      </div>
+
+      <form onsubmit="salvarEnvioDocumento(event)" class="p-6 space-y-4">
+        <div id="upload-motivo-anterior" class="hidden rounded-xl bg-rose-50 border border-rose-200 p-3 text-xs text-rose-800"></div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Arquivo do Documento (PDF, JPG, PNG)</label>
+          <input id="upload-arquivo" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp" onchange="aoSelecionarArquivoUpload(this)"
+            class="w-full text-sm text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-sky-50 file:text-sky-700 hover:file:bg-sky-100 border border-slate-300 rounded-lg p-1.5" />
+          <p id="upload-arquivo-info" class="text-xs text-slate-500 mt-1">Se nenhum arquivo for selecionado, será gerado um comprovante digital de teste.</p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Data de Validade (opcional)</label>
+          <input id="upload-validade" type="date"
+            class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Observação do Envio</label>
+          <input id="upload-obs" type="text" placeholder="Ex.: ASO admissional emitido em clínica credenciada"
+            class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500" />
+        </div>
+
+        <div class="flex justify-end gap-2.5 pt-2">
+          <button type="button" onclick="fecharModal('modal-upload')"
+            class="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
+            Cancelar
+          </button>
+          <button type="submit"
+            class="px-4 py-2 rounded-lg text-sm font-semibold bg-sky-600 hover:bg-sky-500 text-white transition">
+            Enviar para Análise
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 3: NOVO TRABALHADOR -->
+  <div id="modal-trabalhador" class="fixed inset-0 z-40 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-md w-full overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">Cadastrar Novo Trabalhador</h3>
+        <button onclick="fecharModal('modal-trabalhador')" class="text-slate-400 hover:text-slate-700 text-xl font-bold px-2">×</button>
+      </div>
+      <form onsubmit="criarTrabalhador(event)" class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Nome Completo</label>
+          <input id="novo-trab-nome" type="text" required placeholder="Ex.: Carlos Eduardo Souza"
+            class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">CPF</label>
+          <input id="novo-trab-cpf" type="text" required placeholder="000.000.000-00"
+            class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Empresa Fornecedora</label>
+          <input id="novo-trab-empresa" type="text" required list="lista-empresas-sugeridas" placeholder="Ex.: Construtora Atlântico Ltda"
+            class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          <datalist id="lista-empresas-sugeridas"></datalist>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Função / Cargo</label>
+          <input id="novo-trab-funcao" type="text" required placeholder="Ex.: Eletricista Industrial"
+            class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500" />
+        </div>
+        <div class="flex justify-end gap-2.5 pt-2">
+          <button type="button" onclick="fecharModal('modal-trabalhador')"
+            class="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 transition">Cancelar</button>
+          <button type="submit"
+            class="px-4 py-2 rounded-lg text-sm font-semibold bg-slate-900 hover:bg-slate-800 text-white transition">Salvar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 4: NOVO TIPO DE DOCUMENTO NO CATÁLOGO -->
+  <div id="modal-documento" class="fixed inset-0 z-40 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-md w-full overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">Novo Tipo de Documento</h3>
+        <button onclick="fecharModal('modal-documento')" class="text-slate-400 hover:text-slate-700 text-xl font-bold px-2">×</button>
+      </div>
+      <form onsubmit="criarTipoDocumento(event)" class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Nome do Documento</label>
+          <input id="novo-doc-nome" type="text" required placeholder="Ex.: Certidão Negativa de Débitos"
+            class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Área Responsável</label>
+          <select id="novo-doc-area"
+            class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-sky-500">
+            <option value="SST">Segurança do Trabalho (SST)</option>
+            <option value="DP">Departamento Pessoal (DP)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Validade Padrão (dias)</label>
+          <input id="novo-doc-validade" type="number" min="1" value="365" required
+            class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500" />
+        </div>
+        <label class="flex items-center gap-2.5 text-sm text-slate-700 cursor-pointer">
+          <input id="novo-doc-obrigatorio" type="checkbox" checked class="rounded border-slate-300 text-sky-600 focus:ring-sky-500" />
+          <span>Obrigatório (bloqueia mobilização quando pendente ou reprovado)</span>
+        </label>
+        <div class="flex justify-end gap-2.5 pt-2">
+          <button type="button" onclick="fecharModal('modal-documento')"
+            class="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 transition">Cancelar</button>
+          <button type="submit"
+            class="px-4 py-2 rounded-lg text-sm font-semibold bg-sky-600 hover:bg-sky-500 text-white transition">Adicionar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 5: PERFIS DE ACESSO -->
+  <div id="modal-perfis" class="fixed inset-0 z-40 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-lg w-full overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Perfis de Acesso</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Equipe de Avaliação (SST / DP) e Fornecedor (Postagem)</p>
+        </div>
+        <button onclick="fecharModal('modal-perfis')" class="text-slate-400 hover:text-slate-700 text-xl font-bold px-2">×</button>
+      </div>
+      <div id="lista-perfis-modal" class="p-6 space-y-3 max-h-[70vh] overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'mobilisafe_sst_dp_v1';
+
+    const PERFIS = [
+      {
+        id: 'AVALIADOR_GERAL',
+        nome: 'Equipe de Avaliação (SST + DP)',
+        descricao: 'Visualiza todos os documentos postados e aprova ou reprova itens de SST e DP.',
+        abaPadrao: 'equipe',
+        podeAvaliar: ['SST', 'DP']
+      },
+      {
+        id: 'AVALIADOR_SST',
+        nome: 'Equipe de Avaliação (SST)',
+        descricao: 'Confere documentos enviados e registra parecer técnico em Segurança do Trabalho.',
+        abaPadrao: 'equipe',
+        podeAvaliar: ['SST']
+      },
+      {
+        id: 'AVALIADOR_DP',
+        nome: 'Equipe de Avaliação (DP)',
+        descricao: 'Confere documentos enviados e registra parecer trabalhista em Departamento Pessoal.',
+        abaPadrao: 'equipe',
+        podeAvaliar: ['DP']
+      },
+      {
+        id: 'FORNECEDOR',
+        nome: 'Fornecedor (Postagem de Docs)',
+        descricao: 'Seleciona o trabalhador, posta ou reenvia documentos e acompanha pareceres.',
+        abaPadrao: 'portal',
+        podeAvaliar: []
+      }
+    ];
+
+    function dataRelativa(diasOffset) {
+      const d = new Date();
+      d.setDate(d.getDate() + diasOffset);
+      return d.toISOString().slice(0, 10);
+    }
+
+    function formatarDataBR(iso) {
+      if (!iso) return '—';
+      const partes = String(iso).slice(0, 10).split('-');
+      if (partes.length !== 3) return iso;
+      return `${partes[2]}/${partes[1]}/${partes[0]}`;
+    }
+
+    function recalcularValidadePadrao(dias) {
+      const num = Number(dias);
+      return dataRelativa(Number.isFinite(num) && num > 0 ? num : 365);
+    }
+
+    function criarCatalogoPadrao() {
+      return [
+        // 16 documentos solicitados
+        { id: 'doc-1', nome: '1. Ordem de Serviço (OS)', area: 'SST', validadeDias: 365, obrigatorio: true },
+        { id: 'doc-2', nome: '2. Atestado de Saúde Ocupacional (ASO)', area: 'SST', validadeDias: 365, obrigatorio: true },
+        { id: 'doc-3', nome: '3. Carteira Nacional de Habilitação (CNH)', area: 'DP', validadeDias: 365, obrigatorio: false },
+        { id: 'doc-4', nome: '4. Ficha de EPI', area: 'SST', validadeDias: 365, obrigatorio: true },
+        { id: 'doc-5', nome: '5. Cursos de Formação Profissionalizantes', area: 'DP', validadeDias: 730, obrigatorio: false },
+        { id: 'doc-6', nome: '6. Certificados de Treinamento SSO (Específicos)', area: 'SST', validadeDias: 365, obrigatorio: true },
+        { id: 'doc-7', nome: '7. Crachá de Operador de Equipamentos Móveis', area: 'SST', validadeDias: 365, obrigatorio: false },
+        { id: 'doc-8', nome: '8. Registro Geral (RG)', area: 'DP', validadeDias: 3650, obrigatorio: true },
+        { id: 'doc-9', nome: '9. Cadastro de Pessoa Física (CPF)', area: 'DP', validadeDias: 3650, obrigatorio: true },
+        { id: 'doc-10', nome: '10. CTPS (Qualificação Civil e Contrato de Trabalho)', area: 'DP', validadeDias: 3650, obrigatorio: true },
+        { id: 'doc-11', nome: '11. Ficha de Registro do Empregado', area: 'DP', validadeDias: 3650, obrigatorio: true },
+        { id: 'doc-12', nome: '12. Cartão do SUS', area: 'DP', validadeDias: 3650, obrigatorio: false },
+        { id: 'doc-13', nome: '13. Termo de Constituição Cooperativa', area: 'DP', validadeDias: 365, obrigatorio: false },
+        { id: 'doc-14', nome: '14. Contrato de Estágio (Termo de Compromisso)', area: 'DP', validadeDias: 365, obrigatorio: false },
+        { id: 'doc-15', nome: '15. Contrato de Prestação de Serviço Autônomo', area: 'DP', validadeDias: 365, obrigatorio: false },
+        { id: 'doc-16', nome: '16. Treinamento de Integração de Segurança', area: 'SST', validadeDias: 365, obrigatorio: true },
+
+        // Treinamentos normativos (NRs) em ordem crescente, incluindo NR-20, não obrigatórios por padrão
+        { id: 'nr-10', nome: '17. Treinamento Normativo — NR-10 (Eletricidade)', area: 'SST', validadeDias: 730, obrigatorio: false },
+        { id: 'nr-11', nome: '18. Treinamento Normativo — NR-11 (Movimentação de Cargas)', area: 'SST', validadeDias: 365, obrigatorio: false },
+        { id: 'nr-12', nome: '19. Treinamento Normativo — NR-12 (Máquinas e Equipamentos)', area: 'SST', validadeDias: 365, obrigatorio: false },
+        { id: 'nr-18', nome: '20. Treinamento Normativo — NR-18 (Construção / Trabalho a Quente)', area: 'SST', validadeDias: 365, obrigatorio: false },
+        { id: 'nr-20', nome: '21. Treinamento Normativo — NR-20 (Inflamáveis e Combustíveis)', area: 'SST', validadeDias: 365, obrigatorio: false },
+        { id: 'nr-33', nome: '22. Treinamento Normativo — NR-33 (Espaço Confinado)', area: 'SST', validadeDias: 365, obrigatorio: false },
+        { id: 'nr-35', nome: '23. Treinamento Normativo — NR-35 (Trabalho em Altura)', area: 'SST', validadeDias: 730, obrigatorio: false }
+      ];
+    }
+
+    function criarDadosIniciais() {
+      return {
+        perfilAtivo: 'AVALIADOR_GERAL',
+        abaAtiva: 'equipe',
+        trabalhadorSelecionadoPortal: 'trab-1',
+        catalogo: criarCatalogoPadrao(),
+        trabalhadores: [
+          {
+            id: 'trab-1',
+            nome: 'Marcos Vinícius Almeida',
+            cpf: '123.456.789-01',
+            empresa: 'Construtora Atlântico Ltda',
+            funcao: 'Técnico de Manutenção Industrial'
+          },
+          {
+            id: 'trab-2',
+            nome: 'Ana Paula Ferreira',
+            cpf: '234.567.890-12',
+            empresa: 'Construtora Atlântico Ltda',
+            funcao: 'Operadora de Ponte Rolante'
+          },
+          {
+            id: 'trab-3',
+            nome: 'Lucas Gabriel Rocha',
+            cpf: '345.678.901-23',
+            empresa: 'Engenharia Bahia Norte S/A',
+            funcao: 'Caldeireiro Industrial'
+          }
+        ],
+        envios: [
+          {
+            id: 'env-1',
+            trabalhadorId: 'trab-1',
+            docId: 'doc-1',
+            status: 'APROVADO',
+            dataEnvio: dataRelativa(-4),
+            validade: dataRelativa(360),
+            nomeArquivo: 'OS_Marcos_Almeida.pdf',
+            tipoArquivo: 'application/pdf',
+            conteudoPreview: '',
+            observacaoEnvio: 'OS assinada e entregue em campo',
+            motivoReprovacao: '',
+            observacaoAvaliacao: 'Conferido e aprovado'
+          },
+          {
+            id: 'env-2',
+            trabalhadorId: 'trab-1',
+            docId: 'doc-2',
+            status: 'EM_ANALISE',
+            dataEnvio: dataRelativa(-1),
+            validade: dataRelativa(350),
+            nomeArquivo: 'ASO_Marcos_Almeida.pdf',
+            tipoArquivo: 'application/pdf',
+            conteudoPreview: '',
+            observacaoEnvio: 'Apto para trabalho em altura e manutenção',
+            motivoReprovacao: '',
+            observacaoAvaliacao: ''
+          },
+          {
+            id: 'env-3',
+            trabalhadorId: 'trab-2',
+            docId: 'doc-10',
+            status: 'REPROVADO',
+            dataEnvio: dataRelativa(-3),
+            validade: dataRelativa(1800),
+            nomeArquivo: 'CTPS_Ana_Ferreira.jpg',
+            tipoArquivo: 'image/jpeg',
+            conteudoPreview: '',
+            observacaoEnvio: 'Cópia digitalizada da CTPS',
+            motivoReprovacao: 'Documento ilegível ou com baixa resolução',
+            observacaoAvaliacao: 'Página do contrato está desfocada; reenviar em boa resolução.'
+          }
+        ]
+      };
+    }
+
+    function mesclarCatalogo(catalogoSalvo) {
+      const padrao = criarCatalogoPadrao();
+      const mapaSalvo = new Map((Array.isArray(catalogoSalvo) ? catalogoSalvo : []).map((item) => [item.id, item]));
+      const resultado = padrao.map((itemPadrao) => {
+        const existente = mapaSalvo.get(itemPadrao.id);
+        if (!existente) return itemPadrao;
+        mapaSalvo.delete(itemPadrao.id);
+        return {
+          ...itemPadrao,
+          obrigatorio: typeof existente.obrigatorio === 'boolean' ? existente.obrigatorio : itemPadrao.obrigatorio,
+          validadeDias: Number(existente.validadeDias) > 0 ? Number(existente.validadeDias) : itemPadrao.validadeDias
+        };
+      });
+      for (const extra of mapaSalvo.values()) {
+        if (extra && extra.id && extra.nome) {
+          resultado.push(extra);
+        }
+      }
+      return resultado;
+    }
+
+    function carregarEstado() {
+      const inicial = criarDadosIniciais();
+      try {
+        const bruto = localStorage.getItem(STORAGE_KEY);
+        if (!bruto) return inicial;
+        const parsed = JSON.parse(bruto);
+        const catalogo = mesclarCatalogo(parsed.catalogo);
+        const trabalhadores = Array.isArray(parsed.trabalhadores) && parsed.trabalhadores.length > 0
+          ? parsed.trabalhadores
+          : inicial.trabalhadores;
+        const envios = Array.isArray(parsed.envios) ? parsed.envios : inicial.envios;
+        const perfilValido = PERFIS.some((p) => p.id === parsed.perfilAtivo) ? parsed.perfilAtivo : inicial.perfilAtivo;
+        const abaValida = ['equipe', 'portal', 'regras'].includes(parsed.abaAtiva) ? parsed.abaAtiva : inicial.abaAtiva;
+        const trabPortal = trabalhadores.some((t) => t.id === parsed.trabalhadorSelecionadoPortal)
+          ? parsed.trabalhadorSelecionadoPortal
+          : trabalhadores[0].id;
+
+        return {
+          perfilAtivo: perfilValido,
+          abaAtiva: abaValida,
+          trabalhadorSelecionadoPortal: trabPortal,
+          catalogo,
+          trabalhadores,
+          envios
+        };
+      } catch (err) {
+        return inicial;
+      }
+    }
+
+    let state = carregarEstado();
+    let contextoConferencia = null; // { trabalhadorId, docId }
+    let contextoUpload = null; // { trabalhadorId, docId }
+    let arquivoTempUpload = null; // { nome, tipo, dataUrl }
+
+    function salvarEstado() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        // Ignora erro de cota caso o usuário anexe um arquivo muito grande
+        try {
+          const enxuto = {
+            ...state,
+            envios: state.envios.map((e) => ({ ...e, conteudoPreview: '' }))
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(enxuto));
+        } catch (_) {}
+      }
+    }
+
+    function mostrarToast(mensagem) {
+      const toast = document.getElementById('toast');
+      if (!toast) return;
+      toast.textContent = mensagem;
+      toast.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 3200);
+    }
+
+    function getPerfilAtivo() {
+      return PERFIS.find((p) => p.id === state.perfilAtivo) || PERFIS[0];
+    }
+
+    function renderizarSeletorPerfil() {
+      const select = document.getElementById('seletor-perfil');
+      if (!select) return;
+      select.innerHTML = PERFIS.map((p) =>
+        `<option value="${p.id}" ${p.id === state.perfilAtivo ? 'selected' : ''}>${escapeHTML(p.nome)}</option>`
+      ).join('');
+    }
+
+    function alterarPerfilAtivo(perfilId) {
+      const perfil = PERFIS.find((p) => p.id === perfilId);
+      if (!perfil) return;
+      state.perfilAtivo = perfil.id;
+      if (perfil.abaPadrao) {
+        state.abaAtiva = perfil.abaPadrao;
+      }
+      salvarEstado();
+      renderizarTudo();
+      mostrarToast(`Perfil alterado para: ${perfil.nome}`);
+    }
+
+    function abrirModalPerfis() {
+      const container = document.getElementById('lista-perfis-modal');
+      if (!container) return;
+      container.innerHTML = PERFIS.map((p) => {
+        const ativo = p.id === state.perfilAtivo;
+        return `
+          <div class="p-4 rounded-xl border ${ativo ? 'border-sky-500 bg-sky-50/50' : 'border-slate-200 bg-white'} flex items-start justify-between gap-4">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-sm text-slate-900">${escapeHTML(p.nome)}</span>
+                ${ativo ? '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-sky-600 text-white">Ativo</span>' : ''}
+              </div>
+              <p class="text-xs text-slate-600 mt-1">${escapeHTML(p.descricao)}</p>
+            </div>
+            <button onclick="selecionarPerfilModal('${p.id}')"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold ${ativo ? 'bg-slate-200 text-slate-700' : 'bg-slate-900 hover:bg-slate-800 text-white'} transition shrink-0">
+              ${ativo ? 'Selecionado' : 'Usar Perfil'}
+            </button>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('modal-perfis').classList.remove('hidden');
+    }
+
+    function selecionarPerfilModal(perfilId) {
+      alterarPerfilAtivo(perfilId);
+      fecharModal('modal-perfis');
+    }
+
+    function trocarAba(aba) {
+      state.abaAtiva = aba;
+      salvarEstado();
+      atualizarVisibilidadeAbas();
+      if (aba === 'equipe') {
+        renderizarEquipe();
+      } else if (aba === 'portal') {
+        renderizarPortalColaborador();
+      } else if (aba === 'regras') {
+        renderizarCatalogoRegras();
+      }
+    }
+
+    function atualizarVisibilidadeAbas() {
+      const views = {
+        equipe: document.getElementById('view-equipe'),
+        portal: document.getElementById('view-portal'),
+        regras: document.getElementById('view-regras')
+      };
+      const tabs = {
+        equipe: document.getElementById('tab-equipe'),
+        portal: document.getElementById('tab-portal'),
+        regras: document.getElementById('tab-regras')
+      };
+
+      for (const key of Object.keys(views)) {
+        if (!views[key] || !tabs[key]) continue;
+        const ativa = state.abaAtiva === key;
+        views[key].classList.toggle('hidden', !ativa);
+        tabs[key].classList.toggle('border-sky-600', ativa);
+        tabs[key].classList.toggle('text-sky-600', ativa);
+        tabs[key].classList.toggle('font-semibold', ativa);
+        tabs[key].classList.toggle('border-transparent', !ativa);
+        tabs[key].classList.toggle('text-slate-500', !ativa);
+        tabs[key].classList.toggle('font-medium', !ativa);
+      }
+    }
+
+    function fecharModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('hidden');
+    }
+
+    function escapeHTML(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function buscarEnvio(trabalhadorId, docId) {
+      return state.envios.find((e) => e.trabalhadorId === trabalhadorId && e.docId === docId) || null;
+    }
+
+    function estaVencido(dataISO) {
+      if (!dataISO) return false;
+      const hoje = new Date().toISOString().slice(0, 10);
+      return String(dataISO).slice(0, 10) < hoje;
+    }
+
+    function calcularResumoTrabalhador(trabalhadorId) {
+      const obrigatorios = state.catalogo.filter((d) => d.obrigatorio);
+      const resumoArea = (area) => {
+        const docs = obrigatorios.filter((d) => d.area === area);
+        let aprovados = 0;
+        let reprovados = 0;
+        let pendentes = 0;
+
+        for (const docItem of docs) {
+          const env = buscarEnvio(trabalhadorId, docItem.id);
+          if (!env) {
+            pendentes++;
+          } else if (env.status === 'REPROVADO' || estaVencido(env.validade)) {
+            reprovados++;
+          } else if (env.status === 'APROVADO') {
+            aprovados++;
+          } else {
+            pendentes++;
+          }
+        }
+        return { total: docs.length, aprovados, reprovados, pendentes };
+      };
+
+      const dp = resumoArea('DP');
+      const sst = resumoArea('SST');
+      const totalReprovados = dp.reprovados + sst.reprovados;
+      const totalPendentes = dp.pendentes + sst.pendentes;
+
+      let statusGeral = 'APTO';
+      if (totalReprovados > 0) {
+        statusGeral = 'BLOQUEADO';
+      } else if (totalPendentes > 0) {
+        statusGeral = 'PENDENTE';
+      }
+
+      return { dp, sst, statusGeral };
+    }
+
+    function badgeStatusTrabalhador(status) {
+      if (status === 'APTO') {
+        return '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">Apto para Mobilizar</span>';
+      }
+      if (status === 'BLOQUEADO') {
+        return '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-800">Bloqueado / Reprovado</span>';
+      }
+      return '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">Pendente / Em Análise</span>';
+    }
+
+    function badgeStatusEnvio(env, docItem) {
+      if (!env) {
+        if (docItem && !docItem.obrigatorio) {
+          return '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600">Opcional (Não enviado)</span>';
+        }
+        return '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">Pendente de Envio</span>';
+      }
+      if (estaVencido(env.validade)) {
+        return '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-800">Vencido</span>';
+      }
+      if (env.status === 'APROVADO') {
+        return '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">Aprovado</span>';
+      }
+      if (env.status === 'REPROVADO') {
+        return '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-800">Reprovado</span>';
+      }
+      return '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-sky-100 text-sky-800">Em Análise</span>';
+    }
+
+    function renderizarKPIs() {
+      let aptos = 0;
+      let pendentes = 0;
+      let bloqueados = 0;
+
+      for (const trab of state.trabalhadores) {
+        const res = calcularResumoTrabalhador(trab.id);
+        if (res.statusGeral === 'APTO') aptos++;
+        else if (res.statusGeral === 'BLOQUEADO') bloqueados++;
+        else pendentes++;
+      }
+
+      document.getElementById('kpi-total').textContent = String(state.trabalhadores.length);
+      document.getElementById('kpi-aptos').textContent = String(aptos);
+      document.getElementById('kpi-pendentes').textContent = String(pendentes);
+      document.getElementById('kpi-bloqueados').textContent = String(bloqueados);
+    }
+
+    function abrirTrabalhadorNoPortal(trabalhadorId) {
+      const trab = state.trabalhadores.find((t) => t.id === trabalhadorId);
+      if (!trab) return;
+      state.trabalhadorSelecionadoPortal = trabalhadorId;
+      salvarEstado();
+      trocarAba('portal');
+      const selectEmp = document.getElementById('filtro-empresa-portal');
+      if (selectEmp) {
+        selectEmp.value = trab.empresa;
+        popularSelectTrabalhadoresPortal(trab.empresa, trabalhadorId);
+        renderizarPortalColaborador();
+      }
+    }
+
+    function renderizarTabelaTrabalhadores() {
+      const tbody = document.getElementById('tabela-trabalhadores');
+      if (!tbody) return;
+
+      const termo = (document.getElementById('busca-trabalhador')?.value || '').trim().toLowerCase();
+      const filtroStatus = document.getElementById('filtro-status-trabalhador')?.value || 'TODOS';
+
+      const linhas = state.trabalhadores
+        .map((trab) => ({ trab, res: calcularResumoTrabalhador(trab.id) }))
+        .filter(({ trab, res }) => {
+          if (filtroStatus !== 'TODOS' && res.statusGeral !== filtroStatus) return false;
+          if (!termo) return true;
+          return (
+            trab.nome.toLowerCase().includes(termo) ||
+            trab.cpf.toLowerCase().includes(termo) ||
+            trab.empresa.toLowerCase().includes(termo) ||
+            trab.funcao.toLowerCase().includes(termo)
+          );
+        });
+
+      if (linhas.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="py-6 px-4 text-center text-slate-500 text-sm">Nenhum trabalhador encontrado com os filtros atuais.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = linhas.map(({ trab, res }) => `
+        <tr class="hover:bg-slate-50/80 transition">
+          <td class="py-3 px-4">
+            <p class="font-semibold text-slate-900">${escapeHTML(trab.nome)}</p>
+            <p class="text-xs text-slate-500">CPF: ${escapeHTML(trab.cpf)}</p>
+          </td>
+          <td class="py-3 px-4">
+            <p class="text-slate-800 font-medium">${escapeHTML(trab.empresa)}</p>
+            <p class="text-xs text-slate-500">${escapeHTML(trab.funcao)}</p>
+          </td>
+          <td class="py-3 px-4 text-xs font-medium text-slate-700">
+            ${res.dp.aprovados}/${res.dp.total} aprovados
+            ${res.dp.reprovados > 0 ? `<span class="text-rose-600 font-semibold">(${res.dp.reprovados} reprov.)</span>` : ''}
+          </td>
+          <td class="py-3 px-4 text-xs font-medium text-slate-700">
+            ${res.sst.aprovados}/${res.sst.total} aprovados
+            ${res.sst.reprovados > 0 ? `<span class="text-rose-600 font-semibold">(${res.sst.reprovados} reprov.)</span>` : ''}
+          </td>
+          <td class="py-3 px-4">${badgeStatusTrabalhador(res.statusGeral)}</td>
+          <td class="py-3 px-4 text-right">
+            <button onclick="abrirTrabalhadorNoPortal('${trab.id}')"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 transition">
+              Ver Checklist
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function renderizarFilaConferencia() {
+      const tbody = document.getElementById('tabela-fila-conferencia');
+      if (!tbody) return;
+
+      const areaFiltro = document.getElementById('filtro-area-fila')?.value || 'TODAS';
+      const statusFiltro = document.getElementById('filtro-status-fila')?.value || 'EM_ANALISE';
+
+      const itens = [];
+      for (const env of state.envios) {
+        const trab = state.trabalhadores.find((t) => t.id === env.trabalhadorId);
+        const docItem = state.catalogo.find((d) => d.id === env.docId);
+        if (!trab || !docItem) continue;
+        if (areaFiltro !== 'TODAS' && docItem.area !== areaFiltro) continue;
+        if (statusFiltro !== 'TODOS' && env.status !== statusFiltro) continue;
+        itens.push({ env, trab, docItem });
+      }
+
+      if (itens.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="py-6 px-4 text-center text-slate-500 text-sm">Nenhum documento encontrado para este filtro.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = itens.map(({ env, trab, docItem }) => {
+        const badgeArea = docItem.area === 'SST'
+          ? '<span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-sky-100 text-sky-800">SST</span>'
+          : '<span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-800">DP</span>';
+
+        return `
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="py-3 px-4">${badgeArea}</td>
+            <td class="py-3 px-4">
+              <p class="font-semibold text-slate-900">${escapeHTML(trab.nome)}</p>
+              <p class="text-xs text-slate-500">${escapeHTML(trab.empresa)}</p>
+            </td>
+            <td class="py-3 px-4">
+              <p class="font-medium text-slate-800">${escapeHTML(docItem.nome)}</p>
+              <p class="text-xs text-slate-500 truncate max-w-xs">${escapeHTML(env.nomeArquivo || 'Arquivo anexado')}</p>
+            </td>
+            <td class="py-3 px-4 text-xs text-slate-600">
+              <p>Postado: <span class="font-medium text-slate-800">${formatarDataBR(env.dataEnvio)}</span></p>
+              <p>Validade: <span class="${estaVencido(env.validade) ? 'text-rose-600 font-semibold' : ''}">${formatarDataBR(env.validade)}</span></p>
+            </td>
+            <td class="py-3 px-4">${badgeStatusEnvio(env, docItem)}</td>
+            <td class="py-3 px-4 text-right">
+              <button onclick="abrirModalConferencia('${trab.id}', '${docItem.id}')"
+                class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-600 hover:bg-sky-500 text-white transition">
+                Visualizar / Avaliar
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderizarEquipe() {
+      renderizarKPIs();
+      renderizarTabelaTrabalhadores();
+      renderizarFilaConferencia();
+    }
+
+    function aoMudarEmpresaPortal() {
+      const empSel = document.getElementById('filtro-empresa-portal');
+      const empresa = empSel ? empSel.value : 'TODAS';
+      popularSelectTrabalhadoresPortal(empresa);
+      renderizarPortalColaborador();
+    }
+
+    function popularSelectTrabalhadoresPortal(empresaFiltro = 'TODAS', preferidoId = null) {
+      const selTrab = document.getElementById('seletor-trabalhador-portal');
+      if (!selTrab) return;
+
+      const filtrados = empresaFiltro && empresaFiltro !== 'TODAS'
+        ? state.trabalhadores.filter((t) => t.empresa === empresaFiltro)
+        : state.trabalhadores;
+
+      const lista = filtrados.length > 0 ? filtrados : state.trabalhadores;
+      const escolhido = preferidoId && lista.some((t) => t.id === preferidoId)
+        ? preferidoId
+        : (lista.some((t) => t.id === state.trabalhadorSelecionadoPortal) ? state.trabalhadorSelecionadoPortal : lista[0]?.id);
+
+      if (escolhido) {
+        state.trabalhadorSelecionadoPortal = escolhido;
+      }
+
+      selTrab.innerHTML = lista.map((t) =>
+        `<option value="${t.id}" ${t.id === escolhido ? 'selected' : ''}>${escapeHTML(t.nome)} — ${escapeHTML(t.funcao)}</option>`
+      ).join('');
+    }
+
+    function popularFiltrosPortal() {
+      const selEmp = document.getElementById('filtro-empresa-portal');
+      if (!selEmp) return;
+
+      const empresas = [...new Set(state.trabalhadores.map((t) => t.empresa))];
+      const trabAtual = state.trabalhadores.find((t) => t.id === state.trabalhadorSelecionadoPortal) || state.trabalhadores[0];
+      const empresaAtual = selEmp.value && (selEmp.value === 'TODAS' || empresas.includes(selEmp.value))
+        ? selEmp.value
+        : (trabAtual?.empresa || 'TODAS');
+
+      selEmp.innerHTML = `<option value="TODAS" ${empresaAtual === 'TODAS' ? 'selected' : ''}>Todas as empresas</option>` +
+        empresas.map((emp) => `<option value="${escapeHTML(emp)}" ${emp === empresaAtual ? 'selected' : ''}>${escapeHTML(emp)}</option>`).join('');
+
+      popularSelectTrabalhadoresPortal(empresaAtual, trabAtual?.id);
+    }
+
+    function renderizarPortalColaborador() {
+      popularFiltrosPortal();
+      const selTrab = document.getElementById('seletor-trabalhador-portal');
+      const trabId = selTrab ? selTrab.value : state.trabalhadorSelecionadoPortal;
+      state.trabalhadorSelecionadoPortal = trabId;
+
+      const trab = state.trabalhadores.find((t) => t.id === trabId) || state.trabalhadores[0];
+      const resumoEl = document.getElementById('resumo-trabalhador-portal');
+      if (trab && resumoEl) {
+        const res = calcularResumoTrabalhador(trab.id);
+        resumoEl.innerHTML = `Empresa: <strong class="text-slate-700">${escapeHTML(trab.empresa)}</strong> • CPF: <strong class="text-slate-700">${escapeHTML(trab.cpf)}</strong> • ${badgeStatusTrabalhador(res.statusGeral)}`;
+      }
+
+      const renderColuna = (area, containerId, contadorId) => {
+        const container = document.getElementById(containerId);
+        const contador = document.getElementById(contadorId);
+        if (!container || !trab) return;
+
+        const docsArea = state.catalogo.filter((d) => d.area === area);
+        const obrigatoriosArea = docsArea.filter((d) => d.obrigatorio);
+        const aprovadosObrig = obrigatoriosArea.filter((d) => {
+          const e = buscarEnvio(trab.id, d.id);
+          return e && e.status === 'APROVADO' && !estaVencido(e.validade);
+        }).length;
+
+        if (contador) {
+          contador.textContent = `${aprovadosObrig}/${obrigatoriosArea.length} obrigatórios aprovados`;
+        }
+
+        container.innerHTML = docsArea.map((docItem) => {
+          const env = buscarEnvio(trab.id, docItem.id);
+          const tagObrigatorio = docItem.obrigatorio
+            ? '<span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-900 text-white">Obrigatório</span>'
+            : '<span class="text-[11px] font-medium px-2 py-0.5 rounded bg-slate-100 text-slate-600">Opcional / Sob demanda</span>';
+
+          const detalheEnvio = env
+            ? `<p class="text-xs text-slate-500 mt-1">Arquivo: <span class="font-medium text-slate-700">${escapeHTML(env.nomeArquivo || 'Documento.pdf')}</span> • Postado em ${formatarDataBR(env.dataEnvio)} • Validade: ${formatarDataBR(env.validade)}</p>`
+            : `<p class="text-xs text-slate-400 mt-1">Validade padrão: ${docItem.validadeDias} dias • Nenhum arquivo postado</p>`;
+
+          const motivoReprov = env && env.status === 'REPROVADO' && (env.motivoReprovacao || env.observacaoAvaliacao)
+            ? `<div class="mt-2 rounded-lg bg-rose-50 border border-rose-200 px-3 py-2 text-xs text-rose-800">
+                 <strong>Motivo da reprovação:</strong> ${escapeHTML(env.motivoReprovacao || 'Ajuste necessário')}
+                 ${env.observacaoAvaliacao ? `<div class="mt-0.5 text-rose-700">${escapeHTML(env.observacaoAvaliacao)}</div>` : ''}
+               </div>`
+            : '';
+
+          const botaoVer = env
+            ? `<button onclick="abrirModalConferencia('${trab.id}', '${docItem.id}')"
+                 class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-300 text-slate-700 hover:bg-slate-50 transition">
+                 Ver
+               </button>`
+            : '';
+
+          const rotuloBotaoEnvio = env ? 'Reenviar' : 'Postar';
+
+          return `
+            <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50/60 transition">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="font-semibold text-sm text-slate-900">${escapeHTML(docItem.nome)}</span>
+                  ${tagObrigatorio}
+                  ${badgeStatusEnvio(env, docItem)}
+                </div>
+                ${detalheEnvio}
+                ${motivoReprov}
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                ${botaoVer}
+                <button onclick="abrirModalUpload('${trab.id}', '${docItem.id}')"
+                  class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-600 hover:bg-sky-500 text-white transition">
+                  ${rotuloBotaoEnvio}
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      };
+
+      renderColuna('DP', 'lista-docs-dp', 'contador-dp-portal');
+      renderColuna('SST', 'lista-docs-sst', 'contador-sst-portal');
+    }
+
+    function abrirModalUpload(trabalhadorId, docId) {
+      const trab = state.trabalhadores.find((t) => t.id === trabalhadorId);
+      const docItem = state.catalogo.find((d) => d.id === docId);
+      if (!trab || !docItem) return;
+
+      contextoUpload = { trabalhadorId, docId };
+      arquivoTempUpload = null;
+
+      const envExistente = buscarEnvio(trabalhadorId, docId);
+      document.getElementById('upload-titulo-doc').textContent = `${envExistente ? 'Reenviar' : 'Postar'} — ${docItem.nome}`;
+      document.getElementById('upload-subtitulo').textContent = `${trab.nome} (${trab.empresa}) • Área: ${docItem.area}`;
+
+      const inputArquivo = document.getElementById('upload-arquivo');
+      if (inputArquivo) inputArquivo.value = '';
+      document.getElementById('upload-arquivo-info').textContent = 'Selecione um arquivo PDF ou imagem (opcional no modo de teste).';
+
+      document.getElementById('upload-validade').value = envExistente?.validade
+        ? String(envExistente.validade).slice(0, 10)
+        : recalcularValidadePadrao(docItem.validadeDias);
+
+      document.getElementById('upload-obs').value = envExistente?.observacaoEnvio || '';
+
+      const boxMotivo = document.getElementById('upload-motivo-anterior');
+      if (envExistente && envExistente.status === 'REPROVADO' && (envExistente.motivoReprovacao || envExistente.observacaoAvaliacao)) {
+        boxMotivo.innerHTML = `<strong>Última reprovação:</strong> ${escapeHTML(envExistente.motivoReprovacao || '')} ${envExistente.observacaoAvaliacao ? `— ${escapeHTML(envExistente.observacaoAvaliacao)}` : ''}`;
+        boxMotivo.classList.remove('hidden');
+      } else {
+        boxMotivo.classList.add('hidden');
+        boxMotivo.innerHTML = '';
+      }
+
+      document.getElementById('modal-upload').classList.remove('hidden');
+    }
+
+    function aoSelecionarArquivoUpload(input) {
+      const file = input.files && input.files[0];
+      const infoEl = document.getElementById('upload-arquivo-info');
+      if (!file) {
+        arquivoTempUpload = null;
+        if (infoEl) infoEl.textContent = 'Selecione um arquivo PDF ou imagem (opcional no modo de teste).';
+        return;
+      }
+
+      const tamanhoKB = Math.max(1, Math.round(file.size / 1024));
+      if (infoEl) infoEl.textContent = `Selecionado: ${file.name} (${tamanhoKB} KB)`;
+
+      arquivoTempUpload = {
+        nome: file.name,
+        tipo: file.type || 'application/octet-stream',
+        tamanhoKB,
+        dataUrl: ''
+      };
+
+      // Gera pré-visualização local apenas para arquivos leves (até 1.5 MB)
+      if (file.size <= 1500 * 1024 && (file.type.startsWith('image/') || file.type === 'application/pdf')) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          if (arquivoTempUpload && arquivoTempUpload.nome === file.name) {
+            arquivoTempUpload.dataUrl = typeof reader.result === 'string' ? reader.result : '';
+          }
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+
+    function salvarEnvioDocumento(event) {
+      event.preventDefault();
+      if (!contextoUpload) return;
+
+      const { trabalhadorId, docId } = contextoUpload;
+      const trab = state.trabalhadores.find((t) => t.id === trabalhadorId);
+      const docItem = state.catalogo.find((d) => d.id === docId);
+      if (!trab || !docItem) return;
+
+      const validadeInput = document.getElementById('upload-validade').value;
+      const obsInput = document.getElementById('upload-obs').value.trim();
+
+      const slugDoc = docId.replace(/[^a-zA-Z0-9_-]/g, '_');
+      const slugTrab = trab.nome.split(' ')[0] || 'Colaborador';
+      const nomeArquivo = arquivoTempUpload?.nome || `${slugDoc}_${slugTrab}.pdf`;
+      const tipoArquivo = arquivoTempUpload?.tipo || 'application/pdf';
+      const conteudoPreview = arquivoTempUpload?.dataUrl || '';
+      const validade = validadeInput || recalcularValidadePadrao(docItem.validadeDias);
+      const hoje = dataRelativa(0);
+
+      const idxExistente = state.envios.findIndex((e) => e.trabalhadorId === trabalhadorId && e.docId === docId);
+      const novoRegistro = {
+        id: idxExistente >= 0 ? state.envios[idxExistente].id : `env-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        trabalhadorId,
+        docId,
+        status: 'EM_ANALISE',
+        dataEnvio: hoje,
+        validade,
+        nomeArquivo,
+        tipoArquivo,
+        conteudoPreview,
+        observacaoEnvio: obsInput || `Postado via Portal Fornecedor por ${trab.empresa}`,
+        motivoReprovacao: '',
+        observacaoAvaliacao: ''
+      };
+
+      if (idxExistente >= 0) {
+        state.envios[idxExistente] = novoRegistro;
+      } else {
+        state.envios.push(novoRegistro);
+      }
+
+      salvarEstado();
+      fecharModal('modal-upload');
+      renderizarTudo();
+      mostrarToast(`Documento "${docItem.nome}" postado para análise (${docItem.area}).`);
+    }
+
+    function abrirModalConferencia(trabalhadorId, docId) {
+      const trab = state.trabalhadores.find((t) => t.id === trabalhadorId);
+      const docItem = state.catalogo.find((d) => d.id === docId);
+      const env = buscarEnvio(trabalhadorId, docId);
+      if (!trab || !docItem || !env) return;
+
+      contextoConferencia = { trabalhadorId, docId };
+      const perfil = getPerfilAtivo();
+      const podeAvaliarArea = perfil.podeAvaliar.includes(docItem.area);
+
+      document.getElementById('conf-titulo-doc').textContent = docItem.nome;
+      document.getElementById('conf-subtitulo').textContent = `${trab.nome} • ${trab.empresa} • ${trab.funcao}`;
+      document.getElementById('conf-nome-arquivo').textContent = env.nomeArquivo || 'Documento.pdf';
+      document.getElementById('conf-data-envio').textContent = `Postado em ${formatarDataBR(env.dataEnvio)}`;
+      document.getElementById('conf-area').textContent = docItem.area === 'SST' ? 'Segurança do Trabalho (SST)' : 'Departamento Pessoal (DP)';
+      document.getElementById('conf-validade').textContent = formatarDataBR(env.validade);
+      document.getElementById('conf-status-atual').innerHTML = badgeStatusEnvio(env, docItem);
+
+      const previewBox = document.getElementById('conf-preview-container');
+      if (env.conteudoPreview && String(env.tipoArquivo || '').startsWith('image/')) {
+        previewBox.innerHTML = `<img src="${env.conteudoPreview}" alt="${escapeHTML(env.nomeArquivo)}" class="max-h-72 w-auto rounded-lg object-contain" />`;
+      } else if (env.conteudoPreview && env.tipoArquivo === 'application/pdf') {
+        previewBox.innerHTML = `<iframe src="${env.conteudoPreview}" class="w-full h-72 rounded-lg border border-slate-200" title="Pré-visualização PDF"></iframe>`;
+      } else {
+        previewBox.innerHTML = `
+          <div class="text-center space-y-2 max-w-xs">
+            <div class="mx-auto w-12 h-12 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center font-bold text-sm">DOC</div>
+            <p class="text-sm font-semibold text-slate-800 break-all">${escapeHTML(env.nomeArquivo || 'Arquivo.pdf')}</p>
+            <p class="text-xs text-slate-500">${escapeHTML(env.observacaoEnvio || 'Comprovante digital registrado no sistema.')}</p>
+          </div>
+        `;
+      }
+
+      const avisoPerm = document.getElementById('conf-aviso-permissao');
+      const btnAprovar = document.getElementById('btn-aprovar-doc');
+      const btnReprovar = document.getElementById('btn-reprovar-doc');
+
+      if (!podeAvaliarArea) {
+        avisoPerm.textContent = `Seu perfil atual (${perfil.nome}) não possui permissão para avaliar documentos da área ${docItem.area}. Altere o perfil no topo para registrar parecer.`;
+        avisoPerm.classList.remove('hidden');
+        btnAprovar.disabled = true;
+        btnReprovar.disabled = true;
+        btnAprovar.classList.add('opacity-50', 'cursor-not-allowed');
+        btnReprovar.classList.add('opacity-50', 'cursor-not-allowed');
+      } else {
+        avisoPerm.classList.add('hidden');
+        btnAprovar.disabled = false;
+        btnReprovar.disabled = false;
+        btnAprovar.classList.remove('opacity-50', 'cursor-not-allowed');
+        btnReprovar.classList.remove('opacity-50', 'cursor-not-allowed');
+      }
+
+      document.getElementById('conf-motivo-select').value = env.motivoReprovacao || '';
+      document.getElementById('conf-observacao').value = env.observacaoAvaliacao || '';
+
+      document.getElementById('modal-conferencia').classList.remove('hidden');
+    }
+
+    function atualizarTextoMotivo() {
+      const select = document.getElementById('conf-motivo-select');
+      const obs = document.getElementById('conf-observacao');
+      if (select && obs && select.value && !obs.value.trim()) {
+        obs.value = select.value;
+      }
+    }
+
+    function registrarParecer(novoStatus) {
+      if (!contextoConferencia) return;
+      const { trabalhadorId, docId } = contextoConferencia;
+      const docItem = state.catalogo.find((d) => d.id === docId);
+      const env = buscarEnvio(trabalhadorId, docId);
+      if (!docItem || !env) return;
+
+      const perfil = getPerfilAtivo();
+      if (!perfil.podeAvaliar.includes(docItem.area)) {
+        mostrarToast(`Sem permissão para avaliar ${docItem.area}.`);
+        return;
+      }
+
+      const motivoSelect = document.getElementById('conf-motivo-select').value;
+      const observacao = document.getElementById('conf-observacao').value.trim();
+
+      if (novoStatus === 'REPROVADO' && !motivoSelect && !observacao) {
+        mostrarToast('Selecione um motivo ou preencha a observação para reprovar.');
+        return;
+      }
+
+      env.status = novoStatus;
+      if (novoStatus === 'REPROVADO') {
+        env.motivoReprovacao = motivoSelect || observacao;
+        env.observacaoAvaliacao = observacao || motivoSelect;
+      } else {
+        env.motivoReprovacao = '';
+        env.observacaoAvaliacao = observacao || 'Aprovado na conferência documental';
+      }
+
+      salvarEstado();
+      fecharModal('modal-conferencia');
+      renderizarTudo();
+      mostrarToast(novoStatus === 'APROVADO' ? 'Documento aprovado.' : 'Documento reprovado e devolvido ao fornecedor.');
+    }
+
+    function renderizarCatalogoRegras() {
+      const tbody = document.getElementById('tabela-catalogo-regras');
+      if (!tbody) return;
+
+      tbody.innerHTML = state.catalogo.map((docItem) => {
+        const badgeArea = docItem.area === 'SST'
+          ? '<span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-sky-100 text-sky-800">SST</span>'
+          : '<span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-800">DP</span>';
+
+        return `
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="py-3 px-4 font-medium text-slate-900">${escapeHTML(docItem.nome)}</td>
+            <td class="py-3 px-4">${badgeArea}</td>
+            <td class="py-3 px-4 text-slate-600">${Number(docItem.validadeDias) || 365} dias</td>
+            <td class="py-3 px-4">
+              <button onclick="alternarObrigatoriedade('${docItem.id}')"
+                class="px-3 py-1 rounded-full text-xs font-semibold transition ${docItem.obrigatorio ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
+                ${docItem.obrigatorio ? 'Sim (Bloqueante)' : 'Não (Opcional)'}
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function alternarObrigatoriedade(docId) {
+      const docItem = state.catalogo.find((d) => d.id === docId);
+      if (!docItem) return;
+      docItem.obrigatorio = !docItem.obrigatorio;
+      salvarEstado();
+      renderizarCatalogoRegras();
+      renderizarKPIs();
+      renderizarTabelaTrabalhadores();
+      renderizarPortalColaborador();
+      mostrarToast(`Regra atualizada: ${docItem.nome} agora é ${docItem.obrigatorio ? 'obrigatório' : 'opcional'}.`);
+    }
+
+    function abrirModalNovoTrabalhador() {
+      const datalist = document.getElementById('lista-empresas-sugeridas');
+      if (datalist) {
+        const empresas = [...new Set(state.trabalhadores.map((t) => t.empresa))];
+        datalist.innerHTML = empresas.map((e) => `<option value="${escapeHTML(e)}"></option>`).join('');
+      }
+      document.getElementById('novo-trab-nome').value = '';
+      document.getElementById('novo-trab-cpf').value = '';
+      document.getElementById('novo-trab-empresa').value = '';
+      document.getElementById('novo-trab-funcao').value = '';
+      document.getElementById('modal-trabalhador').classList.remove('hidden');
+    }
+
+    function criarTrabalhador(event) {
+      event.preventDefault();
+      const nome = document.getElementById('novo-trab-nome').value.trim();
+      const cpf = document.getElementById('novo-trab-cpf').value.trim();
+      const empresa = document.getElementById('novo-trab-empresa').value.trim();
+      const funcao = document.getElementById('novo-trab-funcao').value.trim();
+      if (!nome || !cpf || !empresa || !funcao) return;
+
+      const novoId = `trab-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+      state.trabalhadores.push({ id: novoId, nome, cpf, empresa, funcao });
+      state.trabalhadorSelecionadoPortal = novoId;
+      salvarEstado();
+      fecharModal('modal-trabalhador');
+      renderizarTudo();
+      mostrarToast(`Trabalhador "${nome}" cadastrado.`);
+    }
+
+    function abrirModalNovoDocumento() {
+      document.getElementById('novo-doc-nome').value = '';
+      document.getElementById('novo-doc-area').value = 'SST';
+      document.getElementById('novo-doc-validade').value = '365';
+      document.getElementById('novo-doc-obrigatorio').checked = true;
+      document.getElementById('modal-documento').classList.remove('hidden');
+    }
+
+    function criarTipoDocumento(event) {
+      event.preventDefault();
+      const nome = document.getElementById('novo-doc-nome').value.trim();
+      const area = document.getElementById('novo-doc-area').value;
+      const validadeDias = Math.max(1, Number(document.getElementById('novo-doc-validade').value) || 365);
+      const obrigatorio = document.getElementById('novo-doc-obrigatorio').checked;
+      if (!nome) return;
+
+      const novoId = `custom-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+      state.catalogo.push({ id: novoId, nome, area, validadeDias, obrigatorio });
+      salvarEstado();
+      fecharModal('modal-documento');
+      renderizarTudo();
+      mostrarToast(`Documento "${nome}" adicionado ao catálogo.`);
+    }
+
+    function exportarCSV() {
+      const linhas = [
+        ['Trabalhador', 'CPF', 'Empresa', 'Funcao', 'Status_Geral', 'DP_Aprovados_Obrig', 'DP_Total_Obrig', 'SST_Aprovados_Obrig', 'SST_Total_Obrig']
+      ];
+
+      for (const trab of state.trabalhadores) {
+        const res = calcularResumoTrabalhador(trab.id);
+        linhas.push([
+          trab.nome,
+          trab.cpf,
+          trab.empresa,
+          trab.funcao,
+          res.statusGeral,
+          res.dp.aprovados,
+          res.dp.total,
+          res.sst.aprovados,
+          res.sst.total
+        ]);
+      }
+
+      const csv = linhas
+        .map((row) => row.map((cell) => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(';'))
+        .join('\n');
+
+      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `mobilizacao_sst_dp_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      mostrarToast('Relatório CSV exportado.');
+    }
+
+    function renderizarTudo() {
+      renderizarSeletorPerfil();
+      atualizarVisibilidadeAbas();
+      renderizarEquipe();
+      renderizarPortalColaborador();
+      renderizarCatalogoRegras();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderizarTudo();
+    });
+  </script>
+</body>
+</html>
