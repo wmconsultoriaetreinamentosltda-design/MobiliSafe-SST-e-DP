@@ -14,7 +14,7 @@
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen antialiased">
 
-  <!-- Tela de Login Obrigatório na Nuvem (quando não autenticado por e-mail/senha) -->
+  <!-- Tela de Login Obrigatório na Nuvem -->
   <div id="overlay-login-nuvem" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-md w-full overflow-hidden">
       <div class="px-6 py-5 bg-slate-900 text-white flex items-center gap-3">
@@ -27,7 +27,7 @@
         </div>
       </div>
 
-      <form onsubmit="autenticarOverlayLogin(event)" class="p-6 space-y-4">
+      <form id="form-login-overlay" class="p-6 space-y-4">
         <div id="login-overlay-erro" class="hidden rounded-xl bg-rose-50 border border-rose-200 p-3 text-xs text-rose-800"></div>
 
         <div>
@@ -86,7 +86,7 @@
           class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-sky-600 hover:bg-sky-500 text-white transition whitespace-nowrap">
           Exportar CSV
         </button>
-        <button onclick="sairContaNuvem()"
+        <button id="btn-sair-nuvem" type="button"
           class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-rose-600/90 hover:bg-rose-500 text-white transition whitespace-nowrap">
           Sair
         </button>
@@ -117,7 +117,6 @@
 
     <!-- ABA 1: EQUIPE PRÓPRIA (ANÁLISE SST & DP) -->
     <section id="view-equipe" class="space-y-6">
-      <!-- KPIs -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
           <p class="text-xs font-medium text-slate-500 uppercase tracking-wide">Trabalhadores Cadastrados</p>
@@ -223,4 +222,630 @@
         <div class="flex flex-col sm:flex-row sm:items-center gap-3 flex-wrap">
           <label for="filtro-empresa-portal" class="text-sm font-semibold text-slate-700">Fornecedor:</label>
           <select id="filtro-empresa-portal" onchange="aoMudarEmpresaPortal()"
-            class="px-3 py
+            class="px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-sky-500">
+            <option value="TODAS">Todas as empresas</option>
+          </select>
+          <button onclick="abrirModalNovoTrabalhador()"
+            class="px-3.5 py-2 rounded-lg text-sm font-semibold bg-sky-600 hover:bg-sky-500 text-white transition">
+            + Cadastrar Trabalhador
+          </button>
+        </div>
+        <div class="text-xs text-slate-500">
+          Envie documentos em PDF ou imagem para análise das equipes de SST e DP.
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 sm:p-5 border-b border-slate-200">
+          <h2 class="text-base font-bold text-slate-900">Trabalhadores do Fornecedor &amp; Envio de Documentos</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Acompanhe pendências obrigatórias e anexe comprovações</p>
+        </div>
+        <div id="lista-portal-trabalhadores" class="divide-y divide-slate-100"></div>
+      </div>
+    </section>
+
+    <!-- ABA 3: REGRAS & CATÁLOGO -->
+    <section id="view-regras" class="hidden space-y-6">
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Catálogo de Documentos Obrigatórios (SST &amp; DP)</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Define os requisitos exigidos para liberar a mobilização</p>
+          </div>
+          <button onclick="abrirModalNovoDocumentoCatalogo()"
+            class="px-3.5 py-2 rounded-lg text-sm font-semibold bg-sky-600 hover:bg-sky-500 text-white transition">
+            + Novo Requisito
+          </button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600 uppercase">
+                <th class="py-3 px-4">Área</th>
+                <th class="py-3 px-4">Documento</th>
+                <th class="py-3 px-4">Obrigatório</th>
+                <th class="py-3 px-4">Validade (dias)</th>
+                <th class="py-3 px-4 text-right">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="tabela-catalogo-regras" class="divide-y divide-slate-100 text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal: Conta & Nuvem -->
+  <div id="modal-nuvem" class="hidden fixed inset-0 z-40 bg-slate-950/60 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-lg w-full overflow-hidden">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <h3 class="text-sm font-bold">Conta &amp; Conexão Firebase (mobilesafe-sst-e-dp)</h3>
+        <button onclick="fecharModal('modal-nuvem')" class="text-slate-400 hover:text-white text-sm">Fechar</button>
+      </div>
+      <div class="p-5 space-y-4 text-sm">
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-1 text-xs">
+          <p><span class="font-semibold text-slate-700">Usuário autenticado:</span> <span id="info-usuario-email">—</span></p>
+          <p><span class="font-semibold text-slate-700">UID:</span> <span id="info-usuario-uid" class="font-mono">—</span></p>
+          <p><span class="font-semibold text-slate-700">Papel (usuarios/{uid}):</span> <span id="info-usuario-role">—</span></p>
+          <p><span class="font-semibold text-slate-700">Empresa vinculada:</span> <span id="info-usuario-empresa">—</span></p>
+        </div>
+        <div class="flex justify-end gap-2">
+          <button onclick="fecharModal('modal-nuvem')" class="px-4 py-2 rounded-lg text-xs font-semibold bg-slate-900 text-white">Concluído</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Cadastro de Trabalhador -->
+  <div id="modal-trabalhador" class="hidden fixed inset-0 z-40 bg-slate-950/60 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-md w-full overflow-hidden">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <h3 class="text-sm font-bold">Cadastrar Trabalhador</h3>
+        <button onclick="fecharModal('modal-trabalhador')" class="text-slate-400 hover:text-white text-sm">Fechar</button>
+      </div>
+      <form onsubmit="salvarNovoTrabalhador(event)" class="p-5 space-y-3 text-sm">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Nome Completo</label>
+          <input id="input-trab-nome" type="text" required class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">CPF</label>
+          <input id="input-trab-cpf" type="text" required placeholder="000.000.000-00" class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Empresa Fornecedora</label>
+          <input id="input-trab-empresa" type="text" required class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Função / Cargo</label>
+          <input id="input-trab-funcao" type="text" required class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="fecharModal('modal-trabalhador')" class="px-3 py-2 rounded-lg text-xs font-medium border border-slate-300">Cancelar</button>
+          <button type="submit" class="px-4 py-2 rounded-lg text-xs font-semibold bg-sky-600 text-white">Salvar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Postar Documento -->
+  <div id="modal-postar-doc" class="hidden fixed inset-0 z-40 bg-slate-950/60 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-md w-full overflow-hidden">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <h3 class="text-sm font-bold">Registrar Envio de Documento</h3>
+        <button onclick="fecharModal('modal-postar-doc')" class="text-slate-400 hover:text-white text-sm">Fechar</button>
+      </div>
+      <form onsubmit="salvarPostagemDocumento(event)" class="p-5 space-y-3 text-sm">
+        <input id="post-doc-trab-id" type="hidden" />
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Documento do Catálogo</label>
+          <select id="post-doc-catalogo-id" required class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white"></select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Data de Validade (opcional)</label>
+          <input id="post-doc-validade" type="date" class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Observação / Referência do Arquivo</label>
+          <input id="post-doc-obs" type="text" placeholder="Ex: ASO_Admissional_assinado.pdf" class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="fecharModal('modal-postar-doc')" class="px-3 py-2 rounded-lg text-xs font-medium border border-slate-300">Cancelar</button>
+          <button type="submit" class="px-4 py-2 rounded-lg text-xs font-semibold bg-sky-600 text-white">Enviar para Análise</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Dados / Backup -->
+  <div id="modal-operacao" class="hidden fixed inset-0 z-40 bg-slate-950/60 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-md w-full overflow-hidden">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <h3 class="text-sm font-bold">Dados &amp; Backup JSON</h3>
+        <button onclick="fecharModal('modal-operacao')" class="text-slate-400 hover:text-white text-sm">Fechar</button>
+      </div>
+      <div class="p-5 space-y-3 text-sm">
+        <p class="text-xs text-slate-600">Exporte uma cópia de segurança dos trabalhadores, documentos e catálogo.</p>
+        <button onclick="baixarBackupJSON()" class="w-full py-2 px-4 rounded-lg text-xs font-semibold bg-slate-900 text-white">
+          Baixar Backup (.json)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase SDK (v10 Modular) + Lógica Completa da Aplicação -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      onAuthStateChanged,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      collection,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBydE3Kc2fuuNGGlIrGK08uPTzYXqnFM0A",
+      authDomain: "mobilesafe-sst-e-dp.firebaseapp.com",
+      projectId: "mobilesafe-sst-e-dp",
+      storageBucket: "mobilesafe-sst-e-dp.firebasestorage.app",
+      messagingSenderId: "736602807110",
+      appId: "1:736602807110:web:6fb8c4ea3ba6807ef32347",
+      measurementId: "G-H8JN9BWZZ2"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const state = {
+      user: null,
+      role: null,
+      empresaId: null,
+      catalogo: [
+        { id: "doc_aso", area: "SST", nome: "ASO (Atestado de Saúde Ocupacional)", obrigatorio: true, validadeDias: 365 },
+        { id: "doc_nr06", area: "SST", nome: "Ficha de Entrega de EPI (NR-06)", obrigatorio: true, validadeDias: 365 },
+        { id: "doc_nr35", area: "SST", nome: "Certificado NR-35 (Trabalho em Altura)", obrigatorio: false, validadeDias: 730 },
+        { id: "doc_esocial", area: "DP", nome: "Registro eSocial / Ficha de Registro", obrigatorio: true, validadeDias: 0 },
+        { id: "doc_contrato", area: "DP", nome: "Contrato de Trabalho / CTPS Digital", obrigatorio: true, validadeDias: 0 }
+      ],
+      trabalhadores: [],
+      documentos: []
+    };
+
+    function atualizarStatusNuvem(online, texto) {
+      const badge = document.getElementById("badge-nuvem");
+      if (!badge) return;
+      if (online) {
+        badge.className = "inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30";
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>${texto || "Online (Nuvem)"}`;
+      } else {
+        badge.className = "inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30";
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>${texto || "Aguardando login"}`;
+      }
+    }
+
+    function mostrarErroLogin(msg) {
+      const box = document.getElementById("login-overlay-erro");
+      if (!box) return;
+      if (!msg) {
+        box.classList.add("hidden");
+        box.textContent = "";
+      } else {
+        box.textContent = msg;
+        box.classList.remove("hidden");
+      }
+    }
+
+    function traduzirErroAuth(err) {
+      const code = err?.code || "";
+      if (code === "auth/invalid-credential" || code === "auth/wrong-password" || code === "auth/user-not-found") {
+        return "E-mail ou senha inválidos. Verifique suas credenciais no Firebase Authentication.";
+      }
+      if (code === "auth/invalid-email") {
+        return "Formato de e-mail inválido.";
+      }
+      if (code === "auth/too-many-requests") {
+        return "Muitas tentativas seguidas. Aguarde alguns instantes e tente novamente.";
+      }
+      if (code === "permission-denied") {
+        return "Permissão negada no Firestore ao ler usuarios/{uid}. Verifique as Regras do banco de dados.";
+      }
+      return `Erro ao autenticar (${code || err.message}).`;
+    }
+
+    document.getElementById("form-login-overlay").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      mostrarErroLogin("");
+
+      const email = document.getElementById("login-overlay-email").value.trim();
+      const senha = document.getElementById("login-overlay-senha").value;
+      const btn = document.getElementById("btn-login-overlay");
+
+      btn.disabled = true;
+      btn.textContent = "Autenticando...";
+
+      try {
+        await signInWithEmailAndPassword(auth, email, senha);
+      } catch (err) {
+        console.error("Erro no login:", err);
+        mostrarErroLogin(traduzirErroAuth(err));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Entrar na Plataforma";
+      }
+    });
+
+    document.getElementById("btn-sair-nuvem").addEventListener("click", async () => {
+      await signOut(auth);
+    });
+
+    let unsubTrab = null;
+    let unsubDocs = null;
+
+    function iniciarListenersFirestore() {
+      if (unsubTrab) unsubTrab();
+      if (unsubDocs) unsubDocs();
+
+      unsubTrab = onSnapshot(collection(db, "trabalhadores"), (snap) => {
+        state.trabalhadores = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        renderizarTudo();
+      }, (err) => console.warn("Aviso snapshot trabalhadores:", err));
+
+      unsubDocs = onSnapshot(collection(db, "documentos_postados"), (snap) => {
+        state.documentos = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        renderizarTudo();
+      }, (err) => console.warn("Aviso snapshot documentos:", err));
+    }
+
+    onAuthStateChanged(auth, async (user) => {
+      const overlay = document.getElementById("overlay-login-nuvem");
+      const badgeRole = document.getElementById("badge-role-ativo");
+
+      if (!user) {
+        state.user = null;
+        state.role = null;
+        state.empresaId = null;
+        overlay.classList.remove("hidden");
+        badgeRole.textContent = "Aguardando login";
+        atualizarStatusNuvem(false, "Desconectado");
+        return;
+      }
+
+      state.user = user;
+      atualizarStatusNuvem(false, "Verificando perfil...");
+
+      try {
+        const userRef = doc(db, "usuarios", user.uid);
+        const userSnap = await getDoc(userRef);
+
+        if (!userSnap.exists()) {
+          mostrarErroLogin(`Conta autenticada (UID: ${user.uid}), mas o documento usuarios/${user.uid} não existe no Firestore.`);
+          await signOut(auth);
+          return;
+        }
+
+        const perfil = userSnap.data();
+        state.role = perfil.role || "avaliador";
+        state.empresaId = perfil.empresaId || null;
+
+        document.getElementById("info-usuario-email").textContent = user.email || "—";
+        document.getElementById("info-usuario-uid").textContent = user.uid;
+        document.getElementById("info-usuario-role").textContent = state.role;
+        document.getElementById("info-usuario-empresa").textContent = state.empresaId || "Todas (Avaliador)";
+
+        badgeRole.textContent = state.role === "empresa"
+          ? `Empresa (${state.empresaId || "Fornecedor"})`
+          : "Avaliador (SST & DP)";
+
+        atualizarStatusNuvem(true, "Online (Nuvem)");
+        mostrarErroLogin("");
+        overlay.classList.add("hidden");
+
+        if (state.role === "empresa") {
+          window.trocarAba("portal");
+        } else {
+          window.trocarAba("equipe");
+        }
+
+        iniciarListenersFirestore();
+        renderizarTudo();
+      } catch (err) {
+        console.error("Erro ao carregar perfil:", err);
+        mostrarErroLogin(traduzirErroAuth(err));
+        await signOut(auth);
+      }
+    });
+
+    function calcularStatusTrabalhador(trab) {
+      const docsTrab = state.documentos.filter((d) => d.trabalhadorId === trab.id);
+      const obrigDP = state.catalogo.filter((c) => c.area === "DP" && c.obrigatorio);
+      const obrigSST = state.catalogo.filter((c) => c.area === "SST" && c.obrigatorio);
+
+      const dpAprov = obrigDP.filter((c) => docsTrab.some((d) => d.catalogoId === c.id && d.status === "APROVADO")).length;
+      const sstAprov = obrigSST.filter((c) => docsTrab.some((d) => d.catalogoId === c.id && d.status === "APROVADO")).length;
+
+      const temReprovado = docsTrab.some((d) => d.status === "REPROVADO");
+      let statusGeral = "PENDENTE";
+      if (temReprovado) {
+        statusGeral = "BLOQUEADO";
+      } else if (dpAprov === obrigDP.length && sstAprov === obrigSST.length && (obrigDP.length + obrigSST.length) > 0) {
+        statusGeral = "APTO";
+      }
+
+      return {
+        dpTexto: `${dpAprov}/${obrigDP.length}`,
+        sstTexto: `${sstAprov}/${obrigSST.length}`,
+        statusGeral
+      };
+    }
+
+    function renderizarTudo() {
+      renderizarKPIs();
+      renderizarTabelaTrabalhadores();
+      renderizarFilaConferencia();
+      renderizarPortalFornecedor();
+      renderizarCatalogoRegras();
+    }
+
+    function renderizarKPIs() {
+      const lista = state.trabalhadores;
+      let aptos = 0, pendentes = 0, bloqueados = 0;
+      lista.forEach((t) => {
+        const st = calcularStatusTrabalhador(t).statusGeral;
+        if (st === "APTO") aptos++;
+        else if (st === "BLOQUEADO") bloqueados++;
+        else pendentes++;
+      });
+      document.getElementById("kpi-total").textContent = lista.length;
+      document.getElementById("kpi-aptos").textContent = aptos;
+      document.getElementById("kpi-pendentes").textContent = pendentes;
+      document.getElementById("kpi-bloqueados").textContent = bloqueados;
+    }
+
+    window.renderizarTabelaTrabalhadores = function () {
+      const tbody = document.getElementById("tabela-trabalhadores");
+      const busca = (document.getElementById("busca-trabalhador")?.value || "").toLowerCase();
+      const filtroStatus = document.getElementById("filtro-status-trabalhador")?.value || "TODOS";
+
+      const filtrados = state.trabalhadores.filter((t) => {
+        const st = calcularStatusTrabalhador(t).statusGeral;
+        const matchTexto = !busca ||
+          (t.nome || "").toLowerCase().includes(busca) ||
+          (t.cpf || "").toLowerCase().includes(busca) ||
+          (t.empresa || "").toLowerCase().includes(busca);
+        const matchStatus = filtroStatus === "TODOS" || st === filtroStatus;
+        return matchTexto && matchStatus;
+      });
+
+      if (filtrados.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-6 px-4 text-center text-xs text-slate-400">Nenhum trabalhador encontrado.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtrados.map((t) => {
+        const res = calcularStatusTrabalhador(t);
+        const badge = res.statusGeral === "APTO"
+          ? `<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700">Apto</span>`
+          : res.statusGeral === "BLOQUEADO"
+          ? `<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-700">Bloqueado</span>`
+          : `<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-700">Pendente</span>`;
+
+        return `
+          <tr>
+            <td class="py-3 px-4 font-medium text-slate-900">${t.nome}<div class="text-xs text-slate-400">${t.cpf || ""}</div></td>
+            <td class="py-3 px-4 text-slate-700">${t.empresa}<div class="text-xs text-slate-400">${t.funcao || ""}</div></td>
+            <td class="py-3 px-4 font-mono text-xs">${res.dpTexto}</td>
+            <td class="py-3 px-4 font-mono text-xs">${res.sstTexto}</td>
+            <td class="py-3 px-4">${badge}</td>
+            <td class="py-3 px-4 text-right">
+              <button onclick="abrirModalPostarDocumento('${t.id}')" class="text-xs font-semibold text-sky-600 hover:underline">+ Doc</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    };
+
+    window.renderizarFilaConferencia = function () {
+      const tbody = document.getElementById("tabela-fila-conferencia");
+      const area = document.getElementById("filtro-area-fila")?.value || "TODAS";
+      const status = document.getElementById("filtro-status-fila")?.value || "EM_ANALISE";
+
+      const filtrados = state.documentos.filter((d) => {
+        const cat = state.catalogo.find((c) => c.id === d.catalogoId);
+        const docArea = cat?.area || d.area || "SST";
+        const matchArea = area === "TODAS" || docArea === area;
+        const matchStatus = status === "TODOS" || d.status === status;
+        return matchArea && matchStatus;
+      });
+
+      if (filtrados.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-6 px-4 text-center text-xs text-slate-400">Nenhum documento na fila para o filtro selecionado.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtrados.map((d) => {
+        const trab = state.trabalhadores.find((t) => t.id === d.trabalhadorId);
+        const cat = state.catalogo.find((c) => c.id === d.catalogoId);
+        return `
+          <tr>
+            <td class="py-3 px-4 text-xs font-bold">${cat?.area || "SST"}</td>
+            <td class="py-3 px-4">${trab?.nome || "—"}<div class="text-xs text-slate-400">${trab?.empresa || ""}</div></td>
+            <td class="py-3 px-4 font-medium">${cat?.nome || d.catalogoId}<div class="text-xs text-slate-400">${d.observacao || ""}</div></td>
+            <td class="py-3 px-4 text-xs text-slate-500">${d.validade || "Sem validade"}</td>
+            <td class="py-3 px-4 text-xs font-semibold">${d.status}</td>
+            <td class="py-3 px-4 text-right space-x-2">
+              <button onclick="avaliarDocumento('${d.id}', 'APROVADO')" class="px-2 py-1 rounded bg-emerald-600 text-white text-xs">Aprovar</button>
+              <button onclick="avaliarDocumento('${d.id}', 'REPROVADO')" class="px-2 py-1 rounded bg-rose-600 text-white text-xs">Reprovar</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    };
+
+    window.avaliarDocumento = async function (docId, novoStatus) {
+      if (state.role === "empresa") {
+        alert("Apenas usuários com papel avaliador podem aprovar ou reprovar documentos.");
+        return;
+      }
+      await setDoc(doc(db, "documentos_postados", docId), { status: novoStatus }, { merge: true });
+    };
+
+    function renderizarPortalFornecedor() {
+      const container = document.getElementById("lista-portal-trabalhadores");
+      const selectEmpresa = document.getElementById("filtro-empresa-portal");
+      const empresas = [...new Set(state.trabalhadores.map((t) => t.empresa).filter(Boolean))];
+
+      const valorAtual = selectEmpresa.value;
+      selectEmpresa.innerHTML = `<option value="TODAS">Todas as empresas</option>` +
+        empresas.map((e) => `<option value="${e}">${e}</option>`).join("");
+      if (state.role === "empresa" && state.empresaId) {
+        selectEmpresa.value = state.empresaId;
+      } else if (empresas.includes(valorAtual)) {
+        selectEmpresa.value = valorAtual;
+      }
+
+      const filtroEmp = selectEmpresa.value;
+      const lista = state.trabalhadores.filter((t) => filtroEmp === "TODAS" || t.empresa === filtroEmp);
+
+      if (lista.length === 0) {
+        container.innerHTML = `<div class="p-6 text-center text-xs text-slate-400">Nenhum trabalhador cadastrado para este fornecedor.</div>`;
+        return;
+      }
+
+      container.innerHTML = lista.map((t) => `
+        <div class="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <p class="font-semibold text-slate-900">${t.nome} <span class="text-xs font-normal text-slate-500">(${t.cpf || ""})</span></p>
+            <p class="text-xs text-slate-500">${t.empresa} • ${t.funcao || ""}</p>
+          </div>
+          <button onclick="abrirModalPostarDocumento('${t.id}')"
+            class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-600 hover:bg-sky-500 text-white transition self-start sm:self-auto">
+            Enviar Documento
+          </button>
+        </div>
+      `).join("");
+    }
+
+    window.aoMudarEmpresaPortal = function () {
+      renderizarPortalFornecedor();
+    };
+
+    function renderizarCatalogoRegras() {
+      const tbody = document.getElementById("tabela-catalogo-regras");
+      tbody.innerHTML = state.catalogo.map((c) => `
+        <tr>
+          <td class="py-3 px-4 font-bold text-xs">${c.area}</td>
+          <td class="py-3 px-4 font-medium">${c.nome}</td>
+          <td class="py-3 px-4 text-xs">${c.obrigatorio ? "Sim" : "Opcional"}</td>
+          <td class="py-3 px-4 text-xs">${c.validadeDias || "Indeterminado"}</td>
+          <td class="py-3 px-4 text-right text-xs text-slate-400">Ativo</td>
+        </tr>
+      `).join("");
+    }
+
+    window.trocarAba = function (aba) {
+      ["equipe", "portal", "regras"].forEach((nome) => {
+        document.getElementById(`view-${nome}`).classList.toggle("hidden", nome !== aba);
+        const tab = document.getElementById(`tab-${nome}`);
+        if (nome === aba) {
+          tab.className = "py-3.5 text-sm font-semibold border-b-2 border-sky-600 text-sky-600 whitespace-nowrap transition";
+        } else {
+          tab.className = "py-3.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap transition";
+        }
+      });
+    };
+
+    window.abrirModalNuvemPerfis = function () {
+      document.getElementById("modal-nuvem").classList.remove("hidden");
+    };
+
+    window.abrirModalOperacao = function () {
+      document.getElementById("modal-operacao").classList.remove("hidden");
+    };
+
+    window.abrirModalNovoTrabalhador = function () {
+      if (state.role === "empresa" && state.empresaId) {
+        document.getElementById("input-trab-empresa").value = state.empresaId;
+      }
+      document.getElementById("modal-trabalhador").classList.remove("hidden");
+    };
+
+    window.abrirModalPostarDocumento = function (trabId) {
+      document.getElementById("post-doc-trab-id").value = trabId;
+      const sel = document.getElementById("post-doc-catalogo-id");
+      sel.innerHTML = state.catalogo.map((c) => `<option value="${c.id}">[${c.area}] ${c.nome}</option>`).join("");
+      document.getElementById("modal-postar-doc").classList.remove("hidden");
+    };
+
+    window.abrirModalNovoDocumentoCatalogo = function () {
+      alert("Catálogo padrão SST/DP ativo no sistema.");
+    };
+
+    window.fecharModal = function (id) {
+      document.getElementById(id).classList.add("hidden");
+    };
+
+    window.salvarNovoTrabalhador = async function (event) {
+      event.preventDefault();
+      const id = "trab_" + Date.now();
+      const novo = {
+        nome: document.getElementById("input-trab-nome").value.trim(),
+        cpf: document.getElementById("input-trab-cpf").value.trim(),
+        empresa: document.getElementById("input-trab-empresa").value.trim(),
+        funcao: document.getElementById("input-trab-funcao").value.trim(),
+        criadoPor: state.user?.uid || ""
+      };
+      await setDoc(doc(db, "trabalhadores", id), novo);
+      event.target.reset();
+      window.fecharModal("modal-trabalhador");
+    };
+
+    window.salvarPostagemDocumento = async function (event) {
+      event.preventDefault();
+      const id = "doc_" + Date.now();
+      const novoDoc = {
+        trabalhadorId: document.getElementById("post-doc-trab-id").value,
+        catalogoId: document.getElementById("post-doc-catalogo-id").value,
+        validade: document.getElementById("post-doc-validade").value || "",
+        observacao: document.getElementById("post-doc-obs").value.trim(),
+        status: "EM_ANALISE",
+        enviadoPor: state.user?.uid || ""
+      };
+      await setDoc(doc(db, "documentos_postados", id), novoDoc);
+      event.target.reset();
+      window.fecharModal("modal-postar-doc");
+    };
+
+    window.exportarCSV = function () {
+      const linhas = [["Nome", "CPF", "Empresa", "Funcao", "Status"]];
+      state.trabalhadores.forEach((t) => {
+        linhas.push([t.nome, t.cpf, t.empresa, t.funcao, calcularStatusTrabalhador(t).statusGeral]);
+      });
+      const csv = linhas.map((l) => l.join(";")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "mobiliasafe_sst_status.csv";
+      a.click();
+    };
+
+    window.baixarBackupJSON = function () {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "mobiliasafe_sst_backup.json";
+      a.click();
+    };
+  </script>
+</body>
+</html>
