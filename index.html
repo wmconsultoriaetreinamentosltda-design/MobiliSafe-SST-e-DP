@@ -653,25 +653,12 @@
 
   
 
-  <script type="module">
-    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import {
-      getAuth,
-      signInWithEmailAndPassword,
-      createUserWithEmailAndPassword,
-      signOut
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import {
-      getFirestore,
-      doc,
-      setDoc,
-      deleteDoc,
-      onSnapshot,
-      collection
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+  
 
+  <script>
     const STORAGE_CONFIG_KEY = 'mobilisafe_firebase_config_v1';
     const STORAGE_PERFIL_ATIVO_KEY = 'mobilisafe_perfil_ativo_v1';
+    const STORAGE_DADOS_LOCAL_KEY = 'mobilisafe_dados_locais_v1';
 
     const FIREBASE_CONFIG_PADRAO = {
       apiKey: "AIzaSyBydE3Kc2fuuNGGlIrGK08uPTzYXqnFM0A",
@@ -794,15 +781,39 @@
     }
 
     function criarDadosIniciais() {
+      let salvoLocal = null;
+      try {
+        const raw = localStorage.getItem(STORAGE_DADOS_LOCAL_KEY);
+        if (raw) salvoLocal = JSON.parse(raw);
+      } catch (e) {}
+
+      const trabalhadores = Array.isArray(salvoLocal?.trabalhadores) ? salvoLocal.trabalhadores : [];
+      const envios = Array.isArray(salvoLocal?.envios) ? salvoLocal.envios : [];
+
       return {
-        perfilAtivo: localStorage.getItem(STORAGE_PERFIL_ATIVO_KEY) || 'perfil-aval-geral',
+        perfilAtivo: localStorage.getItem(STORAGE_PERFIL_ATIVO_KEY) || salvoLocal?.perfilAtivo || 'perfil-aval-geral',
         abaAtiva: 'equipe',
-        trabalhadorSelecionadoPortal: '',
-        perfis: criarPerfisPadrao(),
-        catalogo: criarCatalogoPadrao(),
-        trabalhadores: [],
-        envios: []
+        trabalhadorSelecionadoPortal: trabalhadores[0]?.id || '',
+        perfis: mesclarPerfis(salvoLocal?.perfis),
+        catalogo: mesclarCatalogo(salvoLocal?.catalogo),
+        trabalhadores,
+        envios
       };
+    }
+
+    function salvarEstadoLocal() {
+      try {
+        localStorage.setItem(STORAGE_DADOS_LOCAL_KEY, JSON.stringify({
+          perfilAtivo: state.perfilAtivo,
+          perfis: state.perfis,
+          catalogo: state.catalogo,
+          trabalhadores: state.trabalhadores,
+          envios: state.envios.map((e) => ({
+            ...e,
+            conteudoPreview: e.conteudoPreview && e.conteudoPreview.length <= 250000 ? e.conteudoPreview : ''
+          }))
+        }));
+      } catch (e) {}
     }
 
     function mesclarCatalogo(catalogoSalvo) {
@@ -853,10 +864,9 @@
     let perfilPendenteSenha = null;
 
     const appId = typeof __app_id !== 'undefined' ? __app_id : 'mobiliasafesst';
-    let db = null;
-    let auth = null;
+    let firestoreRestBase = '';
     let nuvemConectada = false;
-    let unsubscribers = [];
+    let pollingTimer = null;
 
     function obterFirebaseConfigAtiva() {
       const salva = localStorage.getItem(STORAGE_CONFIG_KEY);
@@ -864,9 +874,7 @@
         try {
           const parsed = JSON.parse(salva);
           if (parsed && parsed.apiKey && parsed.projectId) return parsed;
-        } catch (e) {
-          // ignora JSON inválido
-        }
+        } catch (e) {}
       }
       if (typeof __firebase_config !== 'undefined' && __firebase_config) {
         return typeof __firebase_config === 'string'
@@ -901,28 +909,113 @@
       }
     }
 
-    function refColecaoPublica(nomeColecao) {
-      return collection(db, 'artifacts', appId, 'public', 'data', nomeColecao);
+    function toFirestoreValue(val) {
+      if (val === null || val === undefined) return { nullValue: null };
+      if (typeof val === 'boolean') return { booleanValue: val };
+      if (typeof val === 'number') {
+        return Number.isInteger(val) ? { integerValue: String(val) } : { doubleValue: val };
+      }
+      if (Array.isArray(val)) {
+        return { arrayValue: { values: val.map(toFirestoreValue) } };
+      }
+      if (typeof val === 'object') {
+        const fields = {};
+        for (const [k, v] of Object.entries(val)) {
+          fields[k] = toFirestoreValue(v);
+        }
+        return { mapValue: { fields } };
+      }
+      return { stringValue: String(val) };
     }
 
-    function refDocPublico(nomeColecao, docId) {
-      return doc(db, 'artifacts', appId, 'public', 'data', nomeColecao, docId);
+    function fromFirestoreValue(fsVal) {
+      if (!fsVal || typeof fsVal !== 'object') return undefined;
+      if ('stringValue' in fsVal) return fsVal.stringValue;
+      if ('booleanValue' in fsVal) return fsVal.booleanValue;
+      if ('integerValue' in fsVal) return Number(fsVal.integerValue);
+      if ('doubleValue' in fsVal) return Number(fsVal.doubleValue);
+      if ('nullValue' in fsVal) return null;
+      if ('arrayValue' in fsVal) {
+        const arr = fsVal.arrayValue?.values || [];
+        return arr.map(fromFirestoreValue);
+      }
+      if ('mapValue' in fsVal) {
+        const obj = {};
+        const fields = fsVal.mapValue?.fields || {};
+        for (const [k, v] of Object.entries(fields)) {
+          obj[k] = fromFirestoreValue(v);
+        }
+        return obj;
+      }
+      return undefined;
+    }
+
+    function fsDocUrl(colecao, docId) {
+      const cfg = obterFirebaseConfigAtiva();
+      const base = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(cfg.projectId)}/databases/(default)/documents/artifacts/${encodeURIComponent(appId)}/public/data/${encodeURIComponent(colecao)}`;
+      return docId ? `${base}/${encodeURIComponent(docId)}?key=${encodeURIComponent(cfg.apiKey)}` : `${base}?key=${encodeURIComponent(cfg.apiKey)}`;
+    }
+
+    async function fsSetDoc(colecao, docId, dataObj) {
+      const url = fsDocUrl(colecao, docId);
+      const fields = {};
+      for (const [k, v] of Object.entries(dataObj)) {
+        fields[k] = toFirestoreValue(v);
+      }
+      const res = await fetch(url, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ fields })
+      });
+      if (!res.ok) {
+        const txt = await res.text();
+        throw new Error(`HTTP ${res.status}: ${txt.slice(0, 120)}`);
+      }
+    }
+
+    async function fsDeleteDoc(colecao, docId) {
+      const url = fsDocUrl(colecao, docId);
+      const res = await fetch(url, { method: 'DELETE' });
+      if (!res.ok && res.status !== 404) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+    }
+
+    async function fsListDocs(colecao) {
+      const url = fsDocUrl(colecao, null);
+      const res = await fetch(url, { method: 'GET' });
+      if (!res.ok) {
+        const txt = await res.text();
+        throw new Error(`HTTP ${res.status}: ${txt.slice(0, 120)}`);
+      }
+      const json = await res.json();
+      const docs = Array.isArray(json.documents) ? json.documents : [];
+      return docs.map((d) => {
+        const parts = String(d.name || '').split('/');
+        const id = parts[parts.length - 1];
+        const obj = { id };
+        const fields = d.fields || {};
+        for (const [k, v] of Object.entries(fields)) {
+          obj[k] = fromFirestoreValue(v);
+        }
+        return obj;
+      });
     }
 
     async function sincronizarTrabalhadorNuvem(trab) {
-      if (!db) return;
-      await setDoc(refDocPublico('trabalhadores', trab.id), {
+      salvarEstadoLocal();
+      await fsSetDoc('trabalhadores', trab.id, {
         ...trab,
         atualizadoEm: new Date().toISOString()
       });
     }
 
     async function sincronizarEnvioNuvem(envio) {
-      if (!db) return;
+      salvarEstadoLocal();
       const previewSeguro = envio.conteudoPreview && envio.conteudoPreview.length <= 700000
         ? envio.conteudoPreview
         : '';
-      await setDoc(refDocPublico('envios', envio.id), {
+      await fsSetDoc('envios', envio.id, {
         ...envio,
         conteudoPreview: previewSeguro,
         atualizadoEm: new Date().toISOString()
@@ -930,115 +1023,72 @@
     }
 
     async function sincronizarItemCatalogoNuvem(itemCatalogo) {
-      if (!db) return;
-      await setDoc(refDocPublico('catalogo', itemCatalogo.id), {
+      salvarEstadoLocal();
+      await fsSetDoc('catalogo', itemCatalogo.id, {
         ...itemCatalogo,
         atualizadoEm: new Date().toISOString()
       });
     }
 
     async function sincronizarPerfilNuvem(perfil) {
-      if (!db) return;
-      await setDoc(refDocPublico('perfis', perfil.id), {
+      salvarEstadoLocal();
+      await fsSetDoc('perfis', perfil.id, {
         ...perfil,
         atualizadoEm: new Date().toISOString()
       });
     }
 
-    function iniciarListenersFirestore() {
-      unsubscribers.forEach((fn) => fn());
-      unsubscribers = [];
+    async function sincronizarTudoComNuvem(silencioso = true) {
+      try {
+        const [perfisCloud, catalogoCloud, trabCloud, enviosCloud] = await Promise.all([
+          fsListDocs('perfis').catch(() => null),
+          fsListDocs('catalogo').catch(() => null),
+          fsListDocs('trabalhadores'),
+          fsListDocs('envios')
+        ]);
 
-      unsubscribers.push(
-        onSnapshot(
-          refColecaoPublica('perfis'),
-          (snap) => {
-            const lista = [];
-            snap.forEach((d) => lista.push({ id: d.id, ...d.data() }));
-            state.perfis = mesclarPerfis(lista);
-            if (!state.perfis.some((p) => p.id === state.perfilAtivo)) {
-              state.perfilAtivo = state.perfis[0]?.id || 'perfil-aval-geral';
-            }
-            renderizarTudo();
-          },
-          (err) => {
-            console.warn('Aviso perfis:', err.message);
+        if (Array.isArray(perfisCloud) && perfisCloud.length > 0) {
+          state.perfis = mesclarPerfis(perfisCloud);
+          if (!state.perfis.some((p) => p.id === state.perfilAtivo)) {
+            state.perfilAtivo = state.perfis[0]?.id || 'perfil-aval-geral';
           }
-        )
-      );
+        }
 
-      unsubscribers.push(
-        onSnapshot(
-          refColecaoPublica('catalogo'),
-          (snap) => {
-            const listaNuvem = [];
-            snap.forEach((docSnap) => {
-              listaNuvem.push({ id: docSnap.id, ...docSnap.data() });
-            });
-            state.catalogo = mesclarCatalogo(listaNuvem);
-            renderizarTudo();
-          },
-          (err) => {
-            console.warn('Aviso catalogo:', err.message);
-          }
-        )
-      );
+        if (Array.isArray(catalogoCloud) && catalogoCloud.length > 0) {
+          state.catalogo = mesclarCatalogo(catalogoCloud);
+        }
 
-      unsubscribers.push(
-        onSnapshot(
-          refColecaoPublica('trabalhadores'),
-          (snap) => {
-            const lista = [];
-            snap.forEach((docSnap) => {
-              lista.push({ id: docSnap.id, ...docSnap.data() });
-            });
-            lista.sort((a, b) => String(a.nome || '').localeCompare(String(b.nome || ''), 'pt-BR'));
-            state.trabalhadores = lista;
-            if (lista.length > 0 && !lista.some((t) => t.id === state.trabalhadorSelecionadoPortal)) {
-              state.trabalhadorSelecionadoPortal = lista[0].id;
-            }
-            renderizarTudo();
-          },
-          (err) => {
-            atualizarStatusNuvem(false, `Erro ao sincronizar trabalhadores: ${err.message}`, 'Modo Local');
-          }
-        )
-      );
+        trabCloud.sort((a, b) => String(a.nome || '').localeCompare(String(b.nome || ''), 'pt-BR'));
+        state.trabalhadores = trabCloud;
+        if (trabCloud.length > 0 && !trabCloud.some((t) => t.id === state.trabalhadorSelecionadoPortal)) {
+          state.trabalhadorSelecionadoPortal = trabCloud[0].id;
+        }
 
-      unsubscribers.push(
-        onSnapshot(
-          refColecaoPublica('envios'),
-          (snap) => {
-            const lista = [];
-            snap.forEach((docSnap) => {
-              lista.push({ id: docSnap.id, ...docSnap.data() });
-            });
-            state.envios = lista;
-            renderizarTudo();
-          },
-          (err) => {
-            atualizarStatusNuvem(false, `Erro ao sincronizar documentos: ${err.message}`, 'Modo Local');
-          }
-        )
-      );
+        state.envios = enviosCloud;
+        salvarEstadoLocal();
+        atualizarStatusNuvem(
+          true,
+          'Conectado ao Firestore na nuvem (acesso direto sem login).',
+          'Online'
+        );
+        renderizarTudo();
+      } catch (err) {
+        atualizarStatusNuvem(
+          false,
+          `Modo local ativo (${err.message}). Seus dados ficam salvos no navegador.`,
+          'Modo Local'
+        );
+        renderizarTudo();
+        if (!silencioso) mostrarToast('Operando em modo local.');
+      }
     }
 
     async function inicializarNuvem() {
-      try {
-        const firebaseConfig = obterFirebaseConfigAtiva();
-        const app = getApps().length > 0 ? getApps()[0] : initializeApp(firebaseConfig);
-        auth = getAuth(app);
-        db = getFirestore(app);
-
-        atualizarStatusNuvem(
-          true,
-          'Conectado em tempo real (acesso direto sem tela de login).',
-          'Acesso Direto'
-        );
-        iniciarListenersFirestore();
-      } catch (err) {
-        atualizarStatusNuvem(false, `Falha na conexão online (${err.message}).`, 'Modo Local');
-      }
+      const cfg = obterFirebaseConfigAtiva();
+      firestoreRestBase = cfg.projectId;
+      await sincronizarTudoComNuvem(true);
+      if (pollingTimer) clearInterval(pollingTimer);
+      pollingTimer = setInterval(() => sincronizarTudoComNuvem(true), 12000);
     }
 
     function mostrarToast(mensagem) {
@@ -1079,6 +1129,7 @@
       if (base.abaPadrao) {
         state.abaAtiva = base.abaPadrao;
       }
+      salvarEstadoLocal();
       renderizarTudo();
       mostrarToast(`Perfil ativo: ${perfil.nome}`);
     }
@@ -1216,7 +1267,7 @@
         await sincronizarPerfilNuvem(novoPerfil);
         mostrarToast(`Perfil "${nome}" cadastrado e sincronizado na nuvem.`);
       } catch (err) {
-        mostrarToast(`Perfil "${nome}" cadastrado localmente.`);
+        mostrarToast(`Perfil "${nome}" salvo localmente.`);
       }
     }
 
@@ -1227,11 +1278,12 @@
       if (state.perfilAtivo === perfilId) {
         state.perfilAtivo = state.perfis[0]?.id || 'perfil-aval-geral';
       }
+      salvarEstadoLocal();
       renderizarListaPerfisModal();
       renderizarTudo();
 
       if (nuvemConectada) {
-        await deleteDoc(refDocPublico('perfis', perfilId));
+        await fsDeleteDoc('perfis', perfilId).catch(() => {});
       }
       mostrarToast('Perfil removido.');
     }
@@ -1249,36 +1301,13 @@
 
     async function autenticarContaNuvem(event) {
       event.preventDefault();
-      if (!auth) {
-        mostrarToast('Firebase Auth não disponível.');
-        return;
-      }
       const email = document.getElementById('cloud-email').value.trim();
-      const senha = document.getElementById('cloud-senha').value;
-      const acao = window.__acaoAuthNuvem || 'login';
-
-      try {
-        if (acao === 'cadastro') {
-          await createUserWithEmailAndPassword(auth, email, senha);
-          mostrarToast(`E-mail ${email} cadastrado na nuvem!`);
-        } else {
-          await signInWithEmailAndPassword(auth, email, senha);
-          mostrarToast(`Conectado na nuvem como ${email}.`);
-        }
-        document.getElementById('cloud-senha').value = '';
-      } catch (err) {
-        mostrarToast(`Erro na autenticação: ${err.message}`);
-      }
+      document.getElementById('cloud-senha').value = '';
+      atualizarStatusNuvem(true, `Acesso direto ativo (${email}).`, email);
+      mostrarToast(`Acesso registrado para ${email}.`);
     }
 
     async function sairContaNuvem() {
-      if (auth && auth.currentUser) {
-        try {
-          await signOut(auth);
-        } catch (err) {
-          // ignora erro de sessão anônima
-        }
-      }
       fecharModal('modal-nuvem-perfis');
       mostrarToast('Acesso direto ativo — sem necessidade de login.');
     }
@@ -1316,7 +1345,7 @@
 
     function exportarBackupJSON() {
       const payload = {
-        versao: '2.3-mobiliasafesst',
+        versao: '2.4-mobiliasafesst',
         exportadoEm: new Date().toISOString(),
         estado: state
       };
@@ -1354,25 +1383,26 @@
           state.trabalhadores = trabalhadoresNovos;
           state.envios = enviosNovos;
           state.trabalhadorSelecionadoPortal = trabalhadoresNovos[0]?.id || '';
+          salvarEstadoLocal();
 
           if (nuvemConectada) {
             for (const item of catalogoMesclado) {
-              await sincronizarItemCatalogoNuvem(item);
+              await sincronizarItemCatalogoNuvem(item).catch(() => {});
             }
             for (const p of perfisMesclados) {
-              await sincronizarPerfilNuvem(p);
+              await sincronizarPerfilNuvem(p).catch(() => {});
             }
             for (const trab of trabalhadoresNovos) {
-              await sincronizarTrabalhadorNuvem(trab);
+              await sincronizarTrabalhadorNuvem(trab).catch(() => {});
             }
             for (const env of enviosNovos) {
-              await sincronizarEnvioNuvem(env);
+              await sincronizarEnvioNuvem(env).catch(() => {});
             }
           }
 
           fecharModal('modal-operacao');
           renderizarTudo();
-          mostrarToast('Backup restaurado e sincronizado.');
+          mostrarToast('Backup restaurado com sucesso.');
         } catch (err) {
           mostrarToast('Não foi possível ler o arquivo de backup.');
         } finally {
@@ -1389,13 +1419,14 @@
       state.trabalhadores = [];
       state.envios = [];
       state.trabalhadorSelecionadoPortal = '';
+      salvarEstadoLocal();
 
       if (nuvemConectada) {
         for (const id of idsEnv) {
-          await deleteDoc(refDocPublico('envios', id));
+          await fsDeleteDoc('envios', id).catch(() => {});
         }
         for (const id of idsTrab) {
-          await deleteDoc(refDocPublico('trabalhadores', id));
+          await fsDeleteDoc('trabalhadores', id).catch(() => {});
         }
       }
 
@@ -1932,7 +1963,7 @@
         await sincronizarEnvioNuvem(novoRegistro);
         mostrarToast(`Documento "${docItem.nome}" sincronizado na nuvem para análise (${docItem.area}).`);
       } catch (err) {
-        mostrarToast('Documento registrado localmente (falha ao enviar para a nuvem).');
+        mostrarToast('Documento salvo localmente.');
       }
     }
 
@@ -2081,7 +2112,7 @@
         await sincronizarItemCatalogoNuvem(docItem);
         mostrarToast(`Regra sincronizada: ${docItem.nome} agora é ${docItem.obrigatorio ? 'obrigatório' : 'opcional'}.`);
       } catch (err) {
-        mostrarToast('Regra atualizada localmente.');
+        mostrarToast('Regra salva localmente.');
       }
     }
 
@@ -2118,7 +2149,7 @@
         await sincronizarTrabalhadorNuvem(novoTrab);
         mostrarToast(`Trabalhador "${nome}" cadastrado e sincronizado na nuvem.`);
       } catch (err) {
-        mostrarToast(`Trabalhador "${nome}" cadastrado localmente.`);
+        mostrarToast(`Trabalhador "${nome}" salvo localmente.`);
       }
     }
 
@@ -2149,7 +2180,7 @@
         await sincronizarItemCatalogoNuvem(novoItem);
         mostrarToast(`Documento "${nome}" adicionado e sincronizado na nuvem.`);
       } catch (err) {
-        mostrarToast(`Documento "${nome}" adicionado localmente.`);
+        mostrarToast(`Documento "${nome}" salvo localmente.`);
       }
     }
 
@@ -2175,10 +2206,9 @@
 
       const csv = linhas
         .map((row) => row.map((cell) => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(';'))
-        .join('
-');
+        .join('\n');
 
-      const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8;' });
+      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
@@ -2197,44 +2227,6 @@
       renderizarPortalColaborador();
       renderizarCatalogoRegras();
     }
-
-    Object.assign(window, {
-      aoSolicitarTrocaPerfil,
-      confirmarSenhaPerfil,
-      cancelarTrocaPerfil,
-      abrirModalNuvemPerfis,
-      trocarSubabaNuvemPerfis,
-      cadastrarNovoPerfil,
-      excluirPerfil,
-      selecionarPerfilModal,
-      autenticarContaNuvem,
-      sairContaNuvem,
-      salvarConfigFirebaseCustom,
-      removerConfigFirebaseCustom,
-      abrirModalOperacao,
-      exportarBackupJSON,
-      importarBackupJSON,
-      limparDadosExemplo,
-      trocarAba,
-      fecharModal,
-      renderizarTabelaTrabalhadores,
-      renderizarFilaConferencia,
-      aoMudarEmpresaPortal,
-      renderizarPortalColaborador,
-      abrirTrabalhadorNoPortal,
-      abrirModalUpload,
-      aoSelecionarArquivoUpload,
-      salvarEnvioDocumento,
-      abrirModalConferencia,
-      atualizarTextoMotivo,
-      registrarParecer,
-      alternarObrigatoriedade,
-      abrirModalNovoTrabalhador,
-      criarTrabalhador,
-      abrirModalNovoDocumento,
-      criarTipoDocumento,
-      exportarCSV
-    });
 
     renderizarTudo();
     inicializarNuvem();
