@@ -14,43 +14,6 @@
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen antialiased">
 
-  <!-- Tela de Login Obrigatório na Nuvem -->
-  <div id="overlay-login-nuvem" class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-md w-full overflow-hidden">
-      <div class="px-6 py-5 bg-slate-900 text-white flex items-center gap-3">
-        <div class="w-10 h-10 rounded-lg bg-sky-500 flex items-center justify-center font-bold text-slate-950 shrink-0">
-          MS
-        </div>
-        <div>
-          <h2 class="text-base font-bold leading-tight">MobiliaSafe SST — Acesso à Nuvem</h2>
-          <p class="text-xs text-slate-400 mt-0.5">Projeto: mobilesafe-sst-e-dp • Entre com sua conta individual</p>
-        </div>
-      </div>
-
-      <form id="form-login-overlay" class="p-6 space-y-4">
-        <div id="login-overlay-erro" class="hidden rounded-xl bg-rose-50 border border-rose-200 p-3 text-xs text-rose-800"></div>
-
-        <div>
-          <label for="login-overlay-email" class="block text-xs font-semibold text-slate-700 uppercase mb-1">E-mail</label>
-          <input id="login-overlay-email" type="email" required autocomplete="username" placeholder="usuario@empresa.com.br"
-            class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500" />
-        </div>
-
-        <div>
-          <label for="login-overlay-senha" class="block text-xs font-semibold text-slate-700 uppercase mb-1">Senha</label>
-          <input id="login-overlay-senha" type="password" required autocomplete="current-password" placeholder="••••••"
-            class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500" />
-        </div>
-
-        <button id="btn-login-overlay" type="submit"
-          class="w-full py-2.5 px-4 rounded-lg text-sm font-semibold bg-sky-600 hover:bg-sky-500 text-white transition">
-          Entrar na Plataforma
-        </button>
-      </form>
-    </div>
-  </div>
-
-
   <!-- Cabeçalho Superior -->
   <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
@@ -88,10 +51,6 @@
         <button onclick="exportarCSV()"
           class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-sky-600 hover:bg-sky-500 text-white transition whitespace-nowrap">
           Exportar CSV
-        </button>
-        <button id="btn-sair-nuvem" type="button"
-          class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-rose-600/90 hover:bg-rose-500 text-white transition whitespace-nowrap">
-          Sair
         </button>
       </div>
     </div>
@@ -700,13 +659,11 @@
       getAuth,
       signInWithEmailAndPassword,
       createUserWithEmailAndPassword,
-      signOut,
-      onAuthStateChanged
+      signOut
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import {
       getFirestore,
       doc,
-      getDoc,
       setDoc,
       deleteDoc,
       onSnapshot,
@@ -898,9 +855,6 @@
     const appId = typeof __app_id !== 'undefined' ? __app_id : 'mobiliasafesst';
     let db = null;
     let auth = null;
-    let cloudUser = null;
-    let cloudRole = null;
-    let cloudEmpresaId = null;
     let nuvemConectada = false;
     let unsubscribers = [];
 
@@ -922,18 +876,6 @@
       return FIREBASE_CONFIG_PADRAO;
     }
 
-    function mostrarErroOverlay(msg) {
-      const box = document.getElementById('login-overlay-erro');
-      if (!box) return;
-      if (!msg) {
-        box.classList.add('hidden');
-        box.textContent = '';
-      } else {
-        box.textContent = msg;
-        box.classList.remove('hidden');
-      }
-    }
-
     function atualizarStatusNuvem(conectado, detalhe, userInfo = '') {
       nuvemConectada = conectado;
       const badge = document.getElementById('badge-nuvem');
@@ -947,15 +889,15 @@
           badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Online (Nuvem)';
         } else {
           badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30';
-          badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>${escapeHTML(userInfo || 'Aguardando login')}`;
+          badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>${escapeHTML(userInfo || 'Modo Local')}`;
         }
       }
       if (detalheEl) detalheEl.textContent = detalhe;
-      if (sessaoEl) sessaoEl.textContent = userInfo ? `Sessão autenticada: ${userInfo}` : '';
+      if (sessaoEl) sessaoEl.textContent = userInfo ? `Acesso: ${userInfo}` : '';
       if (contaEl) {
         contaEl.textContent = userInfo
-          ? `Conectado como: ${userInfo} • Papel: ${cloudRole || '—'}`
-          : 'Não autenticado por e-mail/senha na nuvem.';
+          ? `Acesso ativo: ${userInfo}`
+          : 'Acesso direto sem login obrigatório.';
       }
     }
 
@@ -968,7 +910,7 @@
     }
 
     async function sincronizarTrabalhadorNuvem(trab) {
-      if (!db || !cloudUser) return;
+      if (!db) return;
       await setDoc(refDocPublico('trabalhadores', trab.id), {
         ...trab,
         atualizadoEm: new Date().toISOString()
@@ -976,7 +918,7 @@
     }
 
     async function sincronizarEnvioNuvem(envio) {
-      if (!db || !cloudUser) return;
+      if (!db) return;
       const previewSeguro = envio.conteudoPreview && envio.conteudoPreview.length <= 700000
         ? envio.conteudoPreview
         : '';
@@ -988,7 +930,7 @@
     }
 
     async function sincronizarItemCatalogoNuvem(itemCatalogo) {
-      if (!db || !cloudUser) return;
+      if (!db) return;
       await setDoc(refDocPublico('catalogo', itemCatalogo.id), {
         ...itemCatalogo,
         atualizadoEm: new Date().toISOString()
@@ -996,7 +938,7 @@
     }
 
     async function sincronizarPerfilNuvem(perfil) {
-      if (!db || !cloudUser) return;
+      if (!db) return;
       await setDoc(refDocPublico('perfis', perfil.id), {
         ...perfil,
         atualizadoEm: new Date().toISOString()
@@ -1058,7 +1000,7 @@
             renderizarTudo();
           },
           (err) => {
-            atualizarStatusNuvem(false, `Erro ao sincronizar trabalhadores: ${err.message}`);
+            atualizarStatusNuvem(false, `Erro ao sincronizar trabalhadores: ${err.message}`, 'Modo Local');
           }
         )
       );
@@ -1075,136 +1017,29 @@
             renderizarTudo();
           },
           (err) => {
-            atualizarStatusNuvem(false, `Erro ao sincronizar documentos: ${err.message}`);
+            atualizarStatusNuvem(false, `Erro ao sincronizar documentos: ${err.message}`, 'Modo Local');
           }
         )
       );
     }
 
-    function traduzirErroAuth(err) {
-      const code = err?.code || '';
-      if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
-        return 'E-mail ou senha inválidos. Verifique suas credenciais no Firebase Authentication.';
-      }
-      if (code === 'auth/invalid-email') {
-        return 'Formato de e-mail inválido.';
-      }
-      if (code === 'auth/too-many-requests') {
-        return 'Muitas tentativas seguidas. Aguarde alguns instantes e tente novamente.';
-      }
-      if (code === 'permission-denied') {
-        return 'Permissão negada no Firestore ao ler usuarios/{uid}. Verifique as Regras do banco de dados.';
-      }
-      return `Erro ao autenticar (${code || err?.message || 'desconhecido'}).`;
-    }
-
     async function inicializarNuvem() {
-      const overlay = document.getElementById('overlay-login-nuvem');
       try {
         const firebaseConfig = obterFirebaseConfigAtiva();
         const app = getApps().length > 0 ? getApps()[0] : initializeApp(firebaseConfig);
         auth = getAuth(app);
         db = getFirestore(app);
 
-        onAuthStateChanged(auth, async (user) => {
-          if (!user) {
-            cloudUser = null;
-            cloudRole = null;
-            cloudEmpresaId = null;
-            unsubscribers.forEach((fn) => fn());
-            unsubscribers = [];
-            if (overlay) overlay.classList.remove('hidden');
-            atualizarStatusNuvem(false, 'Entre com seu e-mail e senha para acessar o sistema.', 'Aguardando login');
-            return;
-          }
-
-          atualizarStatusNuvem(false, 'Verificando perfil em usuarios/{uid}...', 'Verificando...');
-
-          try {
-            const snap = await getDoc(doc(db, 'usuarios', user.uid));
-            if (!snap.exists()) {
-              mostrarErroOverlay(`Conta autenticada (UID: ${user.uid}), mas o documento usuarios/${user.uid} não existe no Firestore.`);
-              await signOut(auth);
-              return;
-            }
-
-            const dadosUsuario = snap.data() || {};
-            const role = String(dadosUsuario.role || '').toLowerCase();
-            if (role !== 'avaliador' && role !== 'empresa') {
-              mostrarErroOverlay(`O documento usuarios/${user.uid} precisa ter o campo role definido como "avaliador" ou "empresa".`);
-              await signOut(auth);
-              return;
-            }
-
-            cloudUser = user;
-            cloudRole = role;
-            cloudEmpresaId = dadosUsuario.empresaId || null;
-
-            if (role === 'empresa') {
-              state.perfilAtivo = 'perfil-fornecedor';
-              state.abaAtiva = 'portal';
-            } else {
-              state.perfilAtivo = 'perfil-aval-geral';
-              state.abaAtiva = 'equipe';
-            }
-
-            mostrarErroOverlay('');
-            if (overlay) overlay.classList.add('hidden');
-
-            const identificador = `${user.email || user.uid} (${role})`;
-            atualizarStatusNuvem(
-              true,
-              'Conectado em tempo real ao projeto mobilesafe-sst-e-dp.',
-              identificador
-            );
-
-            iniciarListenersFirestore();
-            renderizarTudo();
-          } catch (err) {
-            console.error('Erro ao validar perfil usuarios/{uid}:', err);
-            mostrarErroOverlay(traduzirErroAuth(err));
-            await signOut(auth);
-          }
-        });
+        atualizarStatusNuvem(
+          true,
+          'Conectado em tempo real (acesso direto sem tela de login).',
+          'Acesso Direto'
+        );
+        iniciarListenersFirestore();
       } catch (err) {
-        atualizarStatusNuvem(false, `Falha na conexão online (${err.message}).`);
-        mostrarErroOverlay(`Erro ao inicializar Firebase: ${err.message}`);
+        atualizarStatusNuvem(false, `Falha na conexão online (${err.message}).`, 'Modo Local');
       }
     }
-
-    document.getElementById('form-login-overlay')?.addEventListener('submit', async (event) => {
-      event.preventDefault();
-      mostrarErroOverlay('');
-
-      const email = document.getElementById('login-overlay-email')?.value.trim() || '';
-      const senha = document.getElementById('login-overlay-senha')?.value || '';
-      const btn = document.getElementById('btn-login-overlay');
-
-      if (!auth) {
-        mostrarErroOverlay('Firebase Auth não inicializado.');
-        return;
-      }
-
-      if (btn) {
-        btn.disabled = true;
-        btn.textContent = 'Entrando...';
-      }
-
-      try {
-        await signInWithEmailAndPassword(auth, email, senha);
-      } catch (err) {
-        mostrarErroOverlay(traduzirErroAuth(err));
-      } finally {
-        if (btn) {
-          btn.disabled = false;
-          btn.textContent = 'Entrar na Plataforma';
-        }
-      }
-    });
-
-    document.getElementById('btn-sair-nuvem')?.addEventListener('click', async () => {
-      await sairContaNuvem();
-    });
 
     function mostrarToast(mensagem) {
       const toast = document.getElementById('toast');
@@ -1437,13 +1272,15 @@
     }
 
     async function sairContaNuvem() {
-      if (!auth) return;
-      try {
-        await signOut(auth);
-        mostrarToast('Você saiu da conta na nuvem.');
-      } catch (err) {
-        mostrarToast(`Erro ao sair: ${err.message}`);
+      if (auth && auth.currentUser) {
+        try {
+          await signOut(auth);
+        } catch (err) {
+          // ignora erro de sessão anônima
+        }
       }
+      fecharModal('modal-nuvem-perfis');
+      mostrarToast('Acesso direto ativo — sem necessidade de login.');
     }
 
     function salvarConfigFirebaseCustom() {
@@ -2256,7 +2093,7 @@
       }
       document.getElementById('novo-trab-nome').value = '';
       document.getElementById('novo-trab-cpf').value = '';
-      document.getElementById('novo-trab-empresa').value = cloudRole === 'empresa' && cloudEmpresaId ? cloudEmpresaId : '';
+      document.getElementById('novo-trab-empresa').value = '';
       document.getElementById('novo-trab-funcao').value = '';
       document.getElementById('modal-trabalhador').classList.remove('hidden');
     }
@@ -2338,9 +2175,10 @@
 
       const csv = linhas
         .map((row) => row.map((cell) => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(';'))
-        .join('\n');
+        .join('
+');
 
-      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+      const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
