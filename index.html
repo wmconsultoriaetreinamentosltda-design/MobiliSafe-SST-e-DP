@@ -13,7 +13,59 @@
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen antialiased">
+  <!-- TELA INICIAL DE ACESSO (LOGO + PERFIL + SENHA) -->
+  <div id="tela-acesso-inicial" class="min-h-screen bg-slate-950 flex flex-col justify-between p-4 sm:p-6">
+    <div class="max-w-md w-full mx-auto my-auto bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="bg-slate-900 px-6 py-7 text-center border-b border-slate-800">
+        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-sky-400 to-sky-600 mx-auto flex items-center justify-center shadow-lg shadow-sky-500/20">
+          <svg id="login-logo-svg" class="w-9 h-9 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+          </svg>
+        </div>
+        <h1 class="text-xl font-bold text-white tracking-tight mt-4">MobiliaSafe SST</h1>
+        <p class="text-xs text-slate-400 mt-1">Mobilização de Trabalhadores &amp; Conferência SST / DP</p>
+        <div class="mt-3 flex justify-center">
+          <span id="badge-nuvem-login" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30">
+            <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+            Conectando...
+          </span>
+        </div>
+      </div>
 
+      <form onsubmit="entrarPelaTelaInicial(event)" class="p-6 space-y-4">
+        <div>
+          <label for="login-perfil-select" class="block text-xs font-semibold text-slate-700 uppercase mb-1.5">
+            Perfil / Usuário de Acesso
+          </label>
+          <select id="login-perfil-select" onchange="aoSelecionarPerfilLogin()"
+            class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl bg-white font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500">
+          </select>
+        </div>
+
+        <div>
+          <label for="login-senha-input" class="block text-xs font-semibold text-slate-700 uppercase mb-1.5">
+            Senha de Acesso
+          </label>
+          <input id="login-senha-input" type="password" placeholder="Digite a senha do perfil"
+            class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          <p id="login-dica-senha" class="text-[11px] text-slate-500 mt-1.5"></p>
+        </div>
+
+        <div id="login-erro-box" class="hidden rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-xs font-medium text-rose-700"></div>
+
+        <button type="submit"
+          class="w-full py-2.5 px-4 rounded-xl text-sm font-semibold bg-sky-600 hover:bg-sky-500 text-white shadow-sm transition cursor-pointer">
+          Acessar Sistema
+        </button>
+      </form>
+    </div>
+
+    <p class="text-center text-xs text-slate-500 mt-6">
+      www.mobiliasafesst.com.br • Controle Integrado de Mobilização SST &amp; DP
+    </p>
+  </div>
+
+  <div id="app-principal" class="hidden">
   <!-- Cabeçalho Superior -->
   <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
@@ -52,6 +104,10 @@
           class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-sky-600 hover:bg-sky-500 text-white transition whitespace-nowrap">
           Exportar CSV
         </button>
+        <button onclick="encerrarSessaoInicial()"
+          class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-rose-600/90 hover:bg-rose-500 text-white transition whitespace-nowrap">
+          Sair
+        </button>
       </div>
     </div>
   </header>
@@ -76,10 +132,8 @@
 
   <!-- Conteúdo Principal -->
   <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-
     <!-- ABA 1: EQUIPE PRÓPRIA (ANÁLISE SST & DP) -->
     <section id="view-equipe" class="space-y-6">
-      <!-- KPIs -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
           <p class="text-xs font-medium text-slate-500 uppercase tracking-wide">Trabalhadores Cadastrados</p>
@@ -99,7 +153,6 @@
         </div>
       </div>
 
-      <!-- Tabela Consolidada por Trabalhador -->
       <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div>
@@ -137,7 +190,6 @@
         </div>
       </div>
 
-      <!-- Fila de Conferência SST & DP -->
       <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div>
@@ -201,7 +253,6 @@
         </button>
       </div>
 
-      <!-- Checklist Separado por DP e SST -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
         <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
           <div class="px-5 py-4 bg-indigo-50/70 border-b border-slate-200 flex items-center justify-between gap-2">
@@ -250,13 +301,11 @@
         </div>
       </div>
     </section>
-
   </main>
 
-  <!-- Toast de Feedback -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-slate-900 text-white text-sm px-4 py-3 rounded-xl shadow-lg border border-slate-700"></div>
 
-  <!-- MODAL 1: CONFERÊNCIA DE DOCUMENTO (EQUIPE DE AVALIAÇÃO) -->
+  <!-- MODAIS -->
   <div id="modal-conferencia" class="fixed inset-0 z-40 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-hidden flex flex-col">
       <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-4">
@@ -266,7 +315,6 @@
         </div>
         <button onclick="fecharModal('modal-conferencia')" class="text-slate-400 hover:text-slate-700 text-xl font-bold px-2">×</button>
       </div>
-
       <div class="p-6 overflow-y-auto grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div class="space-y-3">
           <div class="flex items-center justify-between text-xs text-slate-500">
@@ -275,16 +323,13 @@
           </div>
           <div id="conf-preview-container" class="border border-slate-200 rounded-xl bg-slate-50 min-h-[260px] flex items-center justify-center p-4 overflow-auto"></div>
         </div>
-
         <div class="space-y-4">
           <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 text-xs space-y-1">
             <p><span class="font-semibold text-slate-700">Área responsável:</span> <span id="conf-area"></span></p>
             <p><span class="font-semibold text-slate-700">Validade informada:</span> <span id="conf-validade"></span></p>
             <p><span class="font-semibold text-slate-700">Status atual:</span> <span id="conf-status-atual"></span></p>
           </div>
-
           <div id="conf-aviso-permissao" class="hidden rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-800"></div>
-
           <div>
             <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Motivo Padronizado (obrigatório para reprovar)</label>
             <select id="conf-motivo-select" onchange="atualizarTextoMotivo()"
@@ -297,13 +342,11 @@
               <option value="Escopo ou carga horária incompatível com a atividade">Escopo ou carga horária incompatível com a atividade</option>
             </select>
           </div>
-
           <div>
             <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Observações / Detalhes do Parecer</label>
             <textarea id="conf-observacao" rows="3" placeholder="Descreva o ajuste necessário para o fornecedor..."
               class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500"></textarea>
           </div>
-
           <div class="flex items-center justify-end gap-3 pt-2">
             <button id="btn-reprovar-doc" onclick="registrarParecer('REPROVADO')"
               class="px-4 py-2 rounded-lg text-sm font-semibold bg-rose-600 hover:bg-rose-500 text-white transition">
@@ -319,7 +362,6 @@
     </div>
   </div>
 
-  <!-- MODAL 2: ENVIO / REENVIO DE DOCUMENTO -->
   <div id="modal-upload" class="fixed inset-0 z-40 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-lg w-full overflow-hidden">
       <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
@@ -329,44 +371,34 @@
         </div>
         <button onclick="fecharModal('modal-upload')" class="text-slate-400 hover:text-slate-700 text-xl font-bold px-2">×</button>
       </div>
-
       <form onsubmit="salvarEnvioDocumento(event)" class="p-6 space-y-4">
         <div id="upload-motivo-anterior" class="hidden rounded-xl bg-rose-50 border border-rose-200 p-3 text-xs text-rose-800"></div>
-
         <div>
           <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Arquivo do Documento (PDF, JPG, PNG)</label>
           <input id="upload-arquivo" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp" onchange="aoSelecionarArquivoUpload(this)"
             class="w-full text-sm text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-sky-50 file:text-sky-700 hover:file:bg-sky-100 border border-slate-300 rounded-lg p-1.5" />
           <p id="upload-arquivo-info" class="text-xs text-slate-500 mt-1">Selecione um arquivo PDF ou imagem.</p>
         </div>
-
         <div>
           <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Data de Validade (opcional)</label>
           <input id="upload-validade" type="date"
             class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500" />
         </div>
-
         <div>
           <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Observação do Envio</label>
           <input id="upload-obs" type="text" placeholder="Ex.: ASO admissional emitido em clínica credenciada"
             class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500" />
         </div>
-
         <div class="flex justify-end gap-2.5 pt-2">
           <button type="button" onclick="fecharModal('modal-upload')"
-            class="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
-            Cancelar
-          </button>
+            class="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 transition">Cancelar</button>
           <button type="submit"
-            class="px-4 py-2 rounded-lg text-sm font-semibold bg-sky-600 hover:bg-sky-500 text-white transition">
-            Enviar para Análise
-          </button>
+            class="px-4 py-2 rounded-lg text-sm font-semibold bg-sky-600 hover:bg-sky-500 text-white transition">Enviar para Análise</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- MODAL 3: NOVO TRABALHADOR -->
   <div id="modal-trabalhador" class="fixed inset-0 z-40 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-md w-full overflow-hidden">
       <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
@@ -405,7 +437,6 @@
     </div>
   </div>
 
-  <!-- MODAL 4: NOVO TIPO DE DOCUMENTO NO CATÁLOGO -->
   <div id="modal-documento" class="fixed inset-0 z-40 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-md w-full overflow-hidden">
       <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
@@ -445,7 +476,6 @@
     </div>
   </div>
 
-  <!-- MODAL 5: NUVEM, SENHAS E CADASTRO DE PERFIS -->
   <div id="modal-nuvem-perfis" class="fixed inset-0 z-40 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-hidden flex flex-col">
       <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
@@ -455,8 +485,6 @@
         </div>
         <button onclick="fecharModal('modal-nuvem-perfis')" class="text-slate-400 hover:text-slate-700 text-xl font-bold px-2">×</button>
       </div>
-
-      <!-- Sub-abas do Modal -->
       <div class="px-6 bg-slate-50 border-b border-slate-200 flex gap-5 overflow-x-auto">
         <button id="subtab-perfis" onclick="trocarSubabaNuvemPerfis('perfis')"
           class="py-3 text-xs font-semibold border-b-2 border-sky-600 text-sky-600 whitespace-nowrap">
@@ -471,9 +499,7 @@
           3. Configurar Nuvem (Firebase)
         </button>
       </div>
-
       <div class="p-6 overflow-y-auto space-y-5">
-        <!-- SUB-ABA 1: PERFIS & SENHAS -->
         <div id="painel-subtab-perfis" class="space-y-5">
           <form onsubmit="cadastrarNovoPerfil(event)" class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
             <p class="text-xs font-bold text-slate-800 uppercase">Cadastrar Novo Perfil de Acesso</p>
@@ -511,20 +537,17 @@
               </button>
             </div>
           </form>
-
           <div class="space-y-2.5">
             <p class="text-xs font-bold text-slate-700 uppercase">Perfis Cadastrados</p>
             <div id="lista-perfis-modal" class="space-y-2.5"></div>
           </div>
         </div>
 
-        <!-- SUB-ABA 2: CONTA NUVEM (E-MAIL / SENHA) -->
         <div id="painel-subtab-conta" class="hidden space-y-4">
           <div class="p-4 rounded-xl bg-sky-50 border border-sky-200 text-xs text-sky-900 space-y-1">
             <p class="font-bold">Autenticação na Nuvem</p>
             <p id="info-usuario-cloud">Sessão atual: anônima / não autenticada por e-mail.</p>
           </div>
-
           <form onsubmit="autenticarContaNuvem(event)" class="space-y-3">
             <div>
               <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">E-mail de Acesso à Nuvem</label>
@@ -553,7 +576,6 @@
           </form>
         </div>
 
-        <!-- SUB-ABA 3: CONFIGURAR FIREBASE -->
         <div id="painel-subtab-config" class="hidden space-y-4">
           <p class="text-xs text-slate-600">
             Ao publicar no domínio <code class="bg-slate-100 px-1.5 py-0.5 rounded">www.mobiliasafesst.com.br</code>, cole abaixo o JSON <code class="bg-slate-100 px-1.5 py-0.5 rounded">firebaseConfig</code> do seu projeto Firebase para conectar seu banco de dados na nuvem.
@@ -579,7 +601,6 @@
     </div>
   </div>
 
-  <!-- MODAL 6: CONFIRMAÇÃO DE SENHA DO PERFIL -->
   <div id="modal-senha-perfil" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-sm w-full overflow-hidden">
       <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
@@ -595,19 +616,14 @@
         </div>
         <div class="flex justify-end gap-2">
           <button type="button" onclick="cancelarTrocaPerfil()"
-            class="px-4 py-2 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100 transition">
-            Cancelar
-          </button>
+            class="px-4 py-2 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100 transition">Cancelar</button>
           <button type="submit"
-            class="px-4 py-2 rounded-lg text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white transition">
-            Entrar no Perfil
-          </button>
+            class="px-4 py-2 rounded-lg text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white transition">Entrar no Perfil</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- MODAL 7: DADOS / BACKUP PARA UTILIZAÇÃO -->
   <div id="modal-operacao" class="fixed inset-0 z-40 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-lg w-full overflow-hidden">
       <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
@@ -632,13 +648,11 @@
             </label>
           </div>
         </div>
-
         <div class="p-4 rounded-xl bg-sky-50/70 border border-sky-200 space-y-1.5">
           <p class="text-xs font-semibold text-sky-900 uppercase">Sincronização Online na Nuvem</p>
           <p id="status-detalhe-nuvem" class="text-xs text-sky-800">Verificando conexão com o banco de dados compartilhado...</p>
           <p id="id-sessao-nuvem" class="text-[11px] text-sky-700 font-mono break-all"></p>
         </div>
-
         <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-200 space-y-2">
           <p class="text-xs font-semibold text-amber-900 uppercase">Iniciar Operação Sem Dados de Exemplo</p>
           <p class="text-xs text-amber-800">Remove os trabalhadores e envios de demonstração da base compartilhada, mantendo o catálogo de documentos e perfis prontos para cadastrar sua equipe real.</p>
@@ -650,10 +664,7 @@
       </div>
     </div>
   </div>
-
-  
-
-  
+  </div>
 
   <script>
     const STORAGE_CONFIG_KEY = 'mobilisafe_firebase_config_v1';
@@ -699,38 +710,10 @@
 
     function criarPerfisPadrao() {
       return [
-        {
-          id: 'perfil-aval-geral',
-          nome: 'Equipe de Avaliação (SST + DP)',
-          email: 'avaliacao@mobiliasafesst.com.br',
-          papel: 'AVALIADOR_GERAL',
-          senha: '',
-          padrao: true
-        },
-        {
-          id: 'perfil-aval-sst',
-          nome: 'Equipe de Avaliação (SST)',
-          email: 'sst@mobiliasafesst.com.br',
-          papel: 'AVALIADOR_SST',
-          senha: '',
-          padrao: true
-        },
-        {
-          id: 'perfil-aval-dp',
-          nome: 'Equipe de Avaliação (DP)',
-          email: 'dp@mobiliasafesst.com.br',
-          papel: 'AVALIADOR_DP',
-          senha: '',
-          padrao: true
-        },
-        {
-          id: 'perfil-fornecedor',
-          nome: 'Fornecedor (Postagem de Docs)',
-          email: 'fornecedor@parceiro.com.br',
-          papel: 'FORNECEDOR',
-          senha: '',
-          padrao: true
-        }
+        { id: 'perfil-aval-geral', nome: 'Equipe de Avaliação (SST + DP)', email: 'avaliacao@mobiliasafesst.com.br', papel: 'AVALIADOR_GERAL', senha: '', padrao: true },
+        { id: 'perfil-aval-sst', nome: 'Equipe de Avaliação (SST)', email: 'sst@mobiliasafesst.com.br', papel: 'AVALIADOR_SST', senha: '', padrao: true },
+        { id: 'perfil-aval-dp', nome: 'Equipe de Avaliação (DP)', email: 'dp@mobiliasafesst.com.br', papel: 'AVALIADOR_DP', senha: '', padrao: true },
+        { id: 'perfil-fornecedor', nome: 'Fornecedor (Postagem de Docs)', email: 'fornecedor@parceiro.com.br', papel: 'FORNECEDOR', senha: '', padrao: true }
       ];
     }
 
@@ -830,9 +813,7 @@
         };
       });
       for (const extra of mapaSalvo.values()) {
-        if (extra && extra.id && extra.nome) {
-          resultado.push(extra);
-        }
+        if (extra && extra.id && extra.nome) resultado.push(extra);
       }
       return resultado;
     }
@@ -844,15 +825,10 @@
         const existente = mapaSalvo.get(pPadrao.id);
         if (!existente) return pPadrao;
         mapaSalvo.delete(pPadrao.id);
-        return {
-          ...pPadrao,
-          ...existente
-        };
+        return { ...pPadrao, ...existente };
       });
       for (const extra of mapaSalvo.values()) {
-        if (extra && extra.id && extra.nome) {
-          resultado.push(extra);
-        }
+        if (extra && extra.id && extra.nome) resultado.push(extra);
       }
       return resultado;
     }
@@ -877,9 +853,7 @@
         } catch (e) {}
       }
       if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-        return typeof __firebase_config === 'string'
-          ? JSON.parse(__firebase_config)
-          : __firebase_config;
+        return typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
       }
       return FIREBASE_CONFIG_PADRAO;
     }
@@ -891,94 +865,16 @@
       const sessaoEl = document.getElementById('id-sessao-nuvem');
       const contaEl = document.getElementById('info-usuario-cloud');
 
-      if (badge) {
-        if (conectado) {
-          badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
-          badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Online (Nuvem)';
-        } else {
-          badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30';
-          badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>${escapeHTML(userInfo || 'Modo Local')}`;
-        }
-      }
-      if (detalheEl) detalheEl.textContent = detalhe;
-      if (sessaoEl) sessaoEl.textContent = userInfo ? `Acesso: ${userInfo}` : '';
+      const loginBadge = document.getElementById('badge-nuvem-login');
+      const targetClass = conectado
+        ? 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+        : 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30';
+      const targetHtml = conectado
+        ? '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Online (Nuvem)'
+        : `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>${escapeHTML(userInfo \vert{}\vert{} 'Modo Local')}`; if (badge) { badge.className = targetClass; badge.innerHTML = targetHtml; } if (loginBadge) { loginBadge.className = targetClass; loginBadge.innerHTML = targetHtml; } if (detalheEl) detalheEl.textContent = detalhe; if (sessaoEl) sessaoEl.textContent = userInfo ? `Acesso: ${userInfo}` : '';
       if (contaEl) {
-        contaEl.textContent = userInfo
-          ? `Acesso ativo: ${userInfo}`
-          : 'Acesso direto sem login obrigatório.';
-      }
-    }
-
-    function toFirestoreValue(val) {
-      if (val === null || val === undefined) return { nullValue: null };
-      if (typeof val === 'boolean') return { booleanValue: val };
-      if (typeof val === 'number') {
-        return Number.isInteger(val) ? { integerValue: String(val) } : { doubleValue: val };
-      }
-      if (Array.isArray(val)) {
-        return { arrayValue: { values: val.map(toFirestoreValue) } };
-      }
-      if (typeof val === 'object') {
-        const fields = {};
-        for (const [k, v] of Object.entries(val)) {
-          fields[k] = toFirestoreValue(v);
-        }
-        return { mapValue: { fields } };
-      }
-      return { stringValue: String(val) };
-    }
-
-    function fromFirestoreValue(fsVal) {
-      if (!fsVal || typeof fsVal !== 'object') return undefined;
-      if ('stringValue' in fsVal) return fsVal.stringValue;
-      if ('booleanValue' in fsVal) return fsVal.booleanValue;
-      if ('integerValue' in fsVal) return Number(fsVal.integerValue);
-      if ('doubleValue' in fsVal) return Number(fsVal.doubleValue);
-      if ('nullValue' in fsVal) return null;
-      if ('arrayValue' in fsVal) {
-        const arr = fsVal.arrayValue?.values || [];
-        return arr.map(fromFirestoreValue);
-      }
-      if ('mapValue' in fsVal) {
-        const obj = {};
-        const fields = fsVal.mapValue?.fields || {};
-        for (const [k, v] of Object.entries(fields)) {
-          obj[k] = fromFirestoreValue(v);
-        }
-        return obj;
-      }
-      return undefined;
-    }
-
-    function fsDocUrl(colecao, docId) {
-      const cfg = obterFirebaseConfigAtiva();
-      const base = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(cfg.projectId)}/databases/(default)/documents/artifacts/${encodeURIComponent(appId)}/public/data/${encodeURIComponent(colecao)}`;
-      return docId ? `${base}/${encodeURIComponent(docId)}?key=${encodeURIComponent(cfg.apiKey)}` : `${base}?key=${encodeURIComponent(cfg.apiKey)}`;
-    }
-
-    async function fsSetDoc(colecao, docId, dataObj) {
-      const url = fsDocUrl(colecao, docId);
-      const fields = {};
-      for (const [k, v] of Object.entries(dataObj)) {
-        fields[k] = toFirestoreValue(v);
-      }
-      const res = await fetch(url, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ fields })
-      });
-      if (!res.ok) {
-        const txt = await res.text();
-        throw new Error(`HTTP ${res.status}: ${txt.slice(0, 120)}`);
-      }
-    }
-
-    async function fsDeleteDoc(colecao, docId) {
-      const url = fsDocUrl(colecao, docId);
-      const res = await fetch(url, { method: 'DELETE' });
-      if (!res.ok && res.status !== 404) {
-        throw new Error(`HTTP ${res.status}`);
-      }
+        contaEl.textContent = userInfo ? `Acesso ativo: ${userInfo}` : 'Acesso direto sem login obrigatório.'; } }  function toFirestoreValue(val) { if (val === null \vert{}\vert{} val === undefined) return { nullValue: null }; if (typeof val === 'boolean') return { booleanValue: val }; if (typeof val === 'number') return Number.isInteger(val) ? { integerValue: String(val) } : { doubleValue: val }; if (Array.isArray(val)) return { arrayValue: { values: val.map(toFirestoreValue) } }; if (typeof val === 'object') { const fields = {}; for (const [k, v] of Object.entries(val)) fields[k] = toFirestoreValue(v); return { mapValue: { fields } }; } return { stringValue: String(val) }; }  function fromFirestoreValue(fsVal) { if (!fsVal \vert{}\vert{} typeof fsVal !== 'object') return undefined; if ('stringValue' in fsVal) return fsVal.stringValue; if ('booleanValue' in fsVal) return fsVal.booleanValue; if ('integerValue' in fsVal) return Number(fsVal.integerValue); if ('doubleValue' in fsVal) return Number(fsVal.doubleValue); if ('nullValue' in fsVal) return null; if ('arrayValue' in fsVal) return (fsVal.arrayValue?.values \vert{}\vert{} []).map(fromFirestoreValue); if ('mapValue' in fsVal) { const obj = {}; const fields = fsVal.mapValue?.fields \vert{}\vert{} {}; for (const [k, v] of Object.entries(fields)) obj[k] = fromFirestoreValue(v); return obj; } return undefined; }  function fsDocUrl(colecao, docId) { const cfg = obterFirebaseConfigAtiva(); const base = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(cfg.projectId)}/databases/(default)/documents/artifacts/${encodeURIComponent(appId)}/public/data/${encodeURIComponent(colecao)}`;
+      return docId ? `${base}/${encodeURIComponent(docId)}?key=${encodeURIComponent(cfg.apiKey)}` : `${base}?key=${encodeURIComponent(cfg.apiKey)}`; }  async function fsSetDoc(colecao, docId, dataObj) { const url = fsDocUrl(colecao, docId); const fields = {}; for (const [k, v] of Object.entries(dataObj)) fields[k] = toFirestoreValue(v); const res = await fetch(url, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fields }) }); if (!res.ok) { const txt = await res.text(); throw new Error(`HTTP ${res.status}: ${txt.slice(0, 120)}`); } }  async function fsDeleteDoc(colecao, docId) { const url = fsDocUrl(colecao, docId); const res = await fetch(url, { method: 'DELETE' }); if (!res.ok && res.status !== 404) throw new Error(`HTTP ${res.status}`);
     }
 
     async function fsListDocs(colecao) {
@@ -986,7 +882,7 @@
       const res = await fetch(url, { method: 'GET' });
       if (!res.ok) {
         const txt = await res.text();
-        throw new Error(`HTTP ${res.status}: ${txt.slice(0, 120)}`);
+        throw new Error(`HTTP ${res.status}:${txt.slice(0, 120)}`);
       }
       const json = await res.json();
       const docs = Array.isArray(json.documents) ? json.documents : [];
@@ -995,47 +891,30 @@
         const id = parts[parts.length - 1];
         const obj = { id };
         const fields = d.fields || {};
-        for (const [k, v] of Object.entries(fields)) {
-          obj[k] = fromFirestoreValue(v);
-        }
+        for (const [k, v] of Object.entries(fields)) obj[k] = fromFirestoreValue(v);
         return obj;
       });
     }
 
     async function sincronizarTrabalhadorNuvem(trab) {
       salvarEstadoLocal();
-      await fsSetDoc('trabalhadores', trab.id, {
-        ...trab,
-        atualizadoEm: new Date().toISOString()
-      });
+      await fsSetDoc('trabalhadores', trab.id, { ...trab, atualizadoEm: new Date().toISOString() });
     }
 
     async function sincronizarEnvioNuvem(envio) {
       salvarEstadoLocal();
-      const previewSeguro = envio.conteudoPreview && envio.conteudoPreview.length <= 700000
-        ? envio.conteudoPreview
-        : '';
-      await fsSetDoc('envios', envio.id, {
-        ...envio,
-        conteudoPreview: previewSeguro,
-        atualizadoEm: new Date().toISOString()
-      });
+      const previewSeguro = envio.conteudoPreview && envio.conteudoPreview.length <= 700000 ? envio.conteudoPreview : '';
+      await fsSetDoc('envios', envio.id, { ...envio, conteudoPreview: previewSeguro, atualizadoEm: new Date().toISOString() });
     }
 
     async function sincronizarItemCatalogoNuvem(itemCatalogo) {
       salvarEstadoLocal();
-      await fsSetDoc('catalogo', itemCatalogo.id, {
-        ...itemCatalogo,
-        atualizadoEm: new Date().toISOString()
-      });
+      await fsSetDoc('catalogo', itemCatalogo.id, { ...itemCatalogo, atualizadoEm: new Date().toISOString() });
     }
 
     async function sincronizarPerfilNuvem(perfil) {
       salvarEstadoLocal();
-      await fsSetDoc('perfis', perfil.id, {
-        ...perfil,
-        atualizadoEm: new Date().toISOString()
-      });
+      await fsSetDoc('perfis', perfil.id, { ...perfil, atualizadoEm: new Date().toISOString() });
     }
 
     async function sincronizarTudoComNuvem(silencioso = true) {
@@ -1053,1183 +932,17 @@
             state.perfilAtivo = state.perfis[0]?.id || 'perfil-aval-geral';
           }
         }
-
         if (Array.isArray(catalogoCloud) && catalogoCloud.length > 0) {
           state.catalogo = mesclarCatalogo(catalogoCloud);
         }
-
         trabCloud.sort((a, b) => String(a.nome || '').localeCompare(String(b.nome || ''), 'pt-BR'));
         state.trabalhadores = trabCloud;
         if (trabCloud.length > 0 && !trabCloud.some((t) => t.id === state.trabalhadorSelecionadoPortal)) {
           state.trabalhadorSelecionadoPortal = trabCloud[0].id;
         }
-
         state.envios = enviosCloud;
         salvarEstadoLocal();
-        atualizarStatusNuvem(
-          true,
-          'Conectado ao Firestore na nuvem (acesso direto sem login).',
-          'Online'
-        );
+        atualizarStatusNuvem(true, 'Conectado ao Firestore na nuvem (acesso direto sem login).', 'Online');
         renderizarTudo();
       } catch (err) {
-        atualizarStatusNuvem(
-          false,
-          `Modo local ativo (${err.message}). Seus dados ficam salvos no navegador.`,
-          'Modo Local'
-        );
-        renderizarTudo();
-        if (!silencioso) mostrarToast('Operando em modo local.');
-      }
-    }
-
-    async function inicializarNuvem() {
-      const cfg = obterFirebaseConfigAtiva();
-      firestoreRestBase = cfg.projectId;
-      await sincronizarTudoComNuvem(true);
-      if (pollingTimer) clearInterval(pollingTimer);
-      pollingTimer = setInterval(() => sincronizarTudoComNuvem(true), 12000);
-    }
-
-    function mostrarToast(mensagem) {
-      const toast = document.getElementById('toast');
-      if (!toast) return;
-      toast.textContent = mensagem;
-      toast.classList.remove('hidden');
-      clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => {
-        toast.classList.add('hidden');
-      }, 3400);
-    }
-
-    function getPerfilAtivo() {
-      const perfil = state.perfis.find((p) => p.id === state.perfilAtivo) || state.perfis[0];
-      const base = PAPEIS_BASE[perfil?.papel] || PAPEIS_BASE.AVALIADOR_GERAL;
-      return {
-        ...base,
-        ...perfil
-      };
-    }
-
-    function renderizarSeletorPerfil() {
-      const select = document.getElementById('seletor-perfil');
-      if (!select) return;
-      select.innerHTML = state.perfis.map((p) => {
-        const cadeado = p.senha ? ' 🔒' : '';
-        return `<option value="${p.id}" ${p.id === state.perfilAtivo ? 'selected' : ''}>${escapeHTML(p.nome)}${cadeado}</option>`;
-      }).join('');
-    }
-
-    function aplicarTrocaPerfil(perfilId) {
-      const perfil = state.perfis.find((p) => p.id === perfilId);
-      if (!perfil) return;
-      state.perfilAtivo = perfil.id;
-      localStorage.setItem(STORAGE_PERFIL_ATIVO_KEY, perfil.id);
-      const base = PAPEIS_BASE[perfil.papel] || PAPEIS_BASE.AVALIADOR_GERAL;
-      if (base.abaPadrao) {
-        state.abaAtiva = base.abaPadrao;
-      }
-      salvarEstadoLocal();
-      renderizarTudo();
-      mostrarToast(`Perfil ativo: ${perfil.nome}`);
-    }
-
-    function aoSolicitarTrocaPerfil(perfilId) {
-      const perfil = state.perfis.find((p) => p.id === perfilId);
-      if (!perfil) return;
-      if (perfil.senha && perfil.id !== state.perfilAtivo) {
-        perfilPendenteSenha = perfil.id;
-        document.getElementById('texto-senha-perfil').textContent =
-          `O perfil "${perfil.nome}" está protegido. Informe a senha cadastrada para continuar.`;
-        document.getElementById('input-senha-perfil').value = '';
-        document.getElementById('modal-senha-perfil').classList.remove('hidden');
-        setTimeout(() => document.getElementById('input-senha-perfil')?.focus(), 50);
-        return;
-      }
-      aplicarTrocaPerfil(perfilId);
-    }
-
-    function confirmarSenhaPerfil(event) {
-      event.preventDefault();
-      if (!perfilPendenteSenha) return;
-      const perfil = state.perfis.find((p) => p.id === perfilPendenteSenha);
-      const digitada = document.getElementById('input-senha-perfil').value;
-      if (!perfil || digitada !== perfil.senha) {
-        mostrarToast('Senha incorreta para este perfil.');
-        return;
-      }
-      const alvoId = perfil.id;
-      perfilPendenteSenha = null;
-      fecharModal('modal-senha-perfil');
-      fecharModal('modal-nuvem-perfis');
-      aplicarTrocaPerfil(alvoId);
-    }
-
-    function cancelarTrocaPerfil() {
-      perfilPendenteSenha = null;
-      fecharModal('modal-senha-perfil');
-      renderizarSeletorPerfil();
-    }
-
-    function abrirModalNuvemPerfis(subaba = 'perfis') {
-      const salva = localStorage.getItem(STORAGE_CONFIG_KEY) || JSON.stringify(FIREBASE_CONFIG_PADRAO, null, 2);
-      const txtConfig = document.getElementById('input-firebase-config');
-      if (txtConfig && salva) txtConfig.value = salva;
-
-      renderizarListaPerfisModal();
-      trocarSubabaNuvemPerfis(subaba);
-      document.getElementById('modal-nuvem-perfis').classList.remove('hidden');
-    }
-
-    function trocarSubabaNuvemPerfis(subaba) {
-      const subabas = ['perfis', 'conta', 'config'];
-      for (const s of subabas) {
-        const btn = document.getElementById(`subtab-${s}`);
-        const painel = document.getElementById(`painel-subtab-${s}`);
-        if (!btn || !painel) continue;
-        const ativa = s === subaba;
-        painel.classList.toggle('hidden', !ativa);
-        btn.classList.toggle('border-sky-600', ativa);
-        btn.classList.toggle('text-sky-600', ativa);
-        btn.classList.toggle('font-semibold', ativa);
-        btn.classList.toggle('border-transparent', !ativa);
-        btn.classList.toggle('text-slate-500', !ativa);
-      }
-    }
-
-    function renderizarListaPerfisModal() {
-      const container = document.getElementById('lista-perfis-modal');
-      if (!container) return;
-
-      container.innerHTML = state.perfis.map((p) => {
-        const ativo = p.id === state.perfilAtivo;
-        const base = PAPEIS_BASE[p.papel] || PAPEIS_BASE.AVALIADOR_GERAL;
-        const badgeSenha = p.senha
-          ? '<span class="text-[11px] font-medium px-2 py-0.5 rounded bg-amber-100 text-amber-800">Com senha</span>'
-          : '<span class="text-[11px] font-medium px-2 py-0.5 rounded bg-slate-100 text-slate-600">Sem senha</span>';
-
-        const btnExcluir = !p.padrao
-          ? `<button onclick="excluirPerfil('${p.id}')"
-               class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-rose-700 hover:bg-rose-50 border border-rose-200 transition">
-               Excluir
-             </button>`
-          : '';
-
-        return `
-          <div class="p-3.5 rounded-xl border ${ativo ? 'border-sky-500 bg-sky-50/40' : 'border-slate-200 bg-white'} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="min-w-0">
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="font-bold text-sm text-slate-900">${escapeHTML(p.nome)}</span>
-                ${ativo ? '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-sky-600 text-white">Ativo</span>' : ''}
-                ${badgeSenha}
-              </div>
-              <p class="text-xs text-slate-500 mt-0.5">${escapeHTML(base.rotulo)} • ${escapeHTML(p.email || '')}</p>
-            </div>
-            <div class="flex items-center gap-2 shrink-0">
-              ${btnExcluir}
-              <button onclick="selecionarPerfilModal('${p.id}')"
-                class="px-3 py-1.5 rounded-lg text-xs font-semibold ${ativo ? 'bg-slate-200 text-slate-700' : 'bg-slate-900 hover:bg-slate-800 text-white'} transition">
-                ${ativo ? 'Selecionado' : 'Entrar'}
-              </button>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    async function cadastrarNovoPerfil(event) {
-      event.preventDefault();
-      const nome = document.getElementById('cad-perfil-nome').value.trim();
-      const papel = document.getElementById('cad-perfil-papel').value;
-      const email = document.getElementById('cad-perfil-email').value.trim();
-      const senha = document.getElementById('cad-perfil-senha').value;
-      if (!nome || !email) return;
-
-      const novoId = `perfil-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-      const novoPerfil = {
-        id: novoId,
-        nome,
-        papel,
-        email,
-        senha: senha || '',
-        padrao: false
-      };
-
-      state.perfis.push(novoPerfil);
-      document.getElementById('cad-perfil-nome').value = '';
-      document.getElementById('cad-perfil-email').value = '';
-      document.getElementById('cad-perfil-senha').value = '';
-
-      renderizarListaPerfisModal();
-      renderizarSeletorPerfil();
-
-      try {
-        await sincronizarPerfilNuvem(novoPerfil);
-        mostrarToast(`Perfil "${nome}" cadastrado e sincronizado na nuvem.`);
-      } catch (err) {
-        mostrarToast(`Perfil "${nome}" salvo localmente.`);
-      }
-    }
-
-    async function excluirPerfil(perfilId) {
-      const alvo = state.perfis.find((p) => p.id === perfilId);
-      if (!alvo || alvo.padrao) return;
-      state.perfis = state.perfis.filter((p) => p.id !== perfilId);
-      if (state.perfilAtivo === perfilId) {
-        state.perfilAtivo = state.perfis[0]?.id || 'perfil-aval-geral';
-      }
-      salvarEstadoLocal();
-      renderizarListaPerfisModal();
-      renderizarTudo();
-
-      if (nuvemConectada) {
-        await fsDeleteDoc('perfis', perfilId).catch(() => {});
-      }
-      mostrarToast('Perfil removido.');
-    }
-
-    function selecionarPerfilModal(perfilId) {
-      const perfil = state.perfis.find((p) => p.id === perfilId);
-      if (!perfil) return;
-      if (perfil.senha && perfil.id !== state.perfilAtivo) {
-        aoSolicitarTrocaPerfil(perfilId);
-        return;
-      }
-      fecharModal('modal-nuvem-perfis');
-      aplicarTrocaPerfil(perfilId);
-    }
-
-    async function autenticarContaNuvem(event) {
-      event.preventDefault();
-      const email = document.getElementById('cloud-email').value.trim();
-      document.getElementById('cloud-senha').value = '';
-      atualizarStatusNuvem(true, `Acesso direto ativo (${email}).`, email);
-      mostrarToast(`Acesso registrado para ${email}.`);
-    }
-
-    async function sairContaNuvem() {
-      fecharModal('modal-nuvem-perfis');
-      mostrarToast('Acesso direto ativo — sem necessidade de login.');
-    }
-
-    function salvarConfigFirebaseCustom() {
-      const raw = document.getElementById('input-firebase-config').value.trim();
-      if (!raw) {
-        mostrarToast('Cole o JSON firebaseConfig antes de salvar.');
-        return;
-      }
-      try {
-        const parsed = JSON.parse(raw);
-        if (!parsed.apiKey || !parsed.projectId) {
-          mostrarToast('O JSON precisa conter pelo menos "apiKey" e "projectId".');
-          return;
-        }
-        localStorage.setItem(STORAGE_CONFIG_KEY, JSON.stringify(parsed));
-        mostrarToast('Configuração salva! Recarregando para conectar sua nuvem...');
-        setTimeout(() => window.location.reload(), 900);
-      } catch (err) {
-        mostrarToast('JSON inválido. Verifique as chaves e aspas do firebaseConfig.');
-      }
-    }
-
-    function removerConfigFirebaseCustom() {
-      localStorage.removeItem(STORAGE_CONFIG_KEY);
-      mostrarToast('Configuração customizada removida. Recarregando...');
-      setTimeout(() => window.location.reload(), 900);
-    }
-
-    function abrirModalOperacao() {
-      const el = document.getElementById('modal-operacao');
-      if (el) el.classList.remove('hidden');
-    }
-
-    function exportarBackupJSON() {
-      const payload = {
-        versao: '2.4-mobiliasafesst',
-        exportadoEm: new Date().toISOString(),
-        estado: state
-      };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `backup_mobiliasafesst_${new Date().toISOString().slice(0, 10)}.json`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
-      mostrarToast('Backup JSON baixado com sucesso.');
-    }
-
-    function importarBackupJSON(input) {
-      const file = input.files && input.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = async () => {
-        try {
-          const parsed = JSON.parse(String(reader.result || '{}'));
-          const origem = parsed && parsed.estado ? parsed.estado : parsed;
-          if (!origem || !Array.isArray(origem.trabalhadores)) {
-            mostrarToast('Arquivo de backup inválido.');
-            return;
-          }
-          const catalogoMesclado = mesclarCatalogo(origem.catalogo);
-          const perfisMesclados = mesclarPerfis(origem.perfis);
-          const trabalhadoresNovos = origem.trabalhadores;
-          const enviosNovos = Array.isArray(origem.envios) ? origem.envios : [];
-
-          state.catalogo = catalogoMesclado;
-          state.perfis = perfisMesclados;
-          state.trabalhadores = trabalhadoresNovos;
-          state.envios = enviosNovos;
-          state.trabalhadorSelecionadoPortal = trabalhadoresNovos[0]?.id || '';
-          salvarEstadoLocal();
-
-          if (nuvemConectada) {
-            for (const item of catalogoMesclado) {
-              await sincronizarItemCatalogoNuvem(item).catch(() => {});
-            }
-            for (const p of perfisMesclados) {
-              await sincronizarPerfilNuvem(p).catch(() => {});
-            }
-            for (const trab of trabalhadoresNovos) {
-              await sincronizarTrabalhadorNuvem(trab).catch(() => {});
-            }
-            for (const env of enviosNovos) {
-              await sincronizarEnvioNuvem(env).catch(() => {});
-            }
-          }
-
-          fecharModal('modal-operacao');
-          renderizarTudo();
-          mostrarToast('Backup restaurado com sucesso.');
-        } catch (err) {
-          mostrarToast('Não foi possível ler o arquivo de backup.');
-        } finally {
-          input.value = '';
-        }
-      };
-      reader.readAsText(file);
-    }
-
-    async function limparDadosExemplo() {
-      const idsTrab = state.trabalhadores.map((t) => t.id);
-      const idsEnv = state.envios.map((e) => e.id);
-
-      state.trabalhadores = [];
-      state.envios = [];
-      state.trabalhadorSelecionadoPortal = '';
-      salvarEstadoLocal();
-
-      if (nuvemConectada) {
-        for (const id of idsEnv) {
-          await fsDeleteDoc('envios', id).catch(() => {});
-        }
-        for (const id of idsTrab) {
-          await fsDeleteDoc('trabalhadores', id).catch(() => {});
-        }
-      }
-
-      fecharModal('modal-operacao');
-      renderizarTudo();
-      mostrarToast('Dados removidos. Cadastre seus trabalhadores no Portal.');
-    }
-
-    function trocarAba(aba) {
-      state.abaAtiva = aba;
-      atualizarVisibilidadeAbas();
-      if (aba === 'equipe') {
-        renderizarEquipe();
-      } else if (aba === 'portal') {
-        renderizarPortalColaborador();
-      } else if (aba === 'regras') {
-        renderizarCatalogoRegras();
-      }
-    }
-
-    function atualizarVisibilidadeAbas() {
-      const views = {
-        equipe: document.getElementById('view-equipe'),
-        portal: document.getElementById('view-portal'),
-        regras: document.getElementById('view-regras')
-      };
-      const tabs = {
-        equipe: document.getElementById('tab-equipe'),
-        portal: document.getElementById('tab-portal'),
-        regras: document.getElementById('tab-regras')
-      };
-
-      for (const key of Object.keys(views)) {
-        if (!views[key] || !tabs[key]) continue;
-        const ativa = state.abaAtiva === key;
-        views[key].classList.toggle('hidden', !ativa);
-        tabs[key].classList.toggle('border-sky-600', ativa);
-        tabs[key].classList.toggle('text-sky-600', ativa);
-        tabs[key].classList.toggle('font-semibold', ativa);
-        tabs[key].classList.toggle('border-transparent', !ativa);
-        tabs[key].classList.toggle('text-slate-500', !ativa);
-        tabs[key].classList.toggle('font-medium', !ativa);
-      }
-    }
-
-    function fecharModal(id) {
-      const el = document.getElementById(id);
-      if (el) el.classList.add('hidden');
-    }
-
-    function escapeHTML(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
-
-    function buscarEnvio(trabalhadorId, docId) {
-      return state.envios.find((e) => e.trabalhadorId === trabalhadorId && e.docId === docId) || null;
-    }
-
-    function estaVencido(dataISO) {
-      if (!dataISO) return false;
-      const hoje = new Date().toISOString().slice(0, 10);
-      return String(dataISO).slice(0, 10) < hoje;
-    }
-
-    function calcularResumoTrabalhador(trabalhadorId) {
-      const obrigatorios = state.catalogo.filter((d) => d.obrigatorio);
-      const resumoArea = (area) => {
-        const docs = obrigatorios.filter((d) => d.area === area);
-        let aprovados = 0;
-        let reprovados = 0;
-        let pendentes = 0;
-
-        for (const docItem of docs) {
-          const env = buscarEnvio(trabalhadorId, docItem.id);
-          if (!env) {
-            pendentes++;
-          } else if (env.status === 'REPROVADO' || estaVencido(env.validade)) {
-            reprovados++;
-          } else if (env.status === 'APROVADO') {
-            aprovados++;
-          } else {
-            pendentes++;
-          }
-        }
-        return { total: docs.length, aprovados, reprovados, pendentes };
-      };
-
-      const dp = resumoArea('DP');
-      const sst = resumoArea('SST');
-      const totalReprovados = dp.reprovados + sst.reprovados;
-      const totalPendentes = dp.pendentes + sst.pendentes;
-
-      let statusGeral = 'APTO';
-      if (totalReprovados > 0) {
-        statusGeral = 'BLOQUEADO';
-      } else if (totalPendentes > 0) {
-        statusGeral = 'PENDENTE';
-      }
-
-      return { dp, sst, statusGeral };
-    }
-
-    function badgeStatusTrabalhador(status) {
-      if (status === 'APTO') {
-        return '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">Apto para Mobilizar</span>';
-      }
-      if (status === 'BLOQUEADO') {
-        return '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-800">Bloqueado / Reprovado</span>';
-      }
-      return '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">Pendente / Em Análise</span>';
-    }
-
-    function badgeStatusEnvio(env, docItem) {
-      if (!env) {
-        if (docItem && !docItem.obrigatorio) {
-          return '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600">Opcional (Não enviado)</span>';
-        }
-        return '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">Pendente de Envio</span>';
-      }
-      if (estaVencido(env.validade)) {
-        return '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-800">Vencido</span>';
-      }
-      if (env.status === 'APROVADO') {
-        return '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">Aprovado</span>';
-      }
-      if (env.status === 'REPROVADO') {
-        return '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-800">Reprovado</span>';
-      }
-      return '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-sky-100 text-sky-800">Em Análise</span>';
-    }
-
-    function renderizarKPIs() {
-      let aptos = 0;
-      let pendentes = 0;
-      let bloqueados = 0;
-
-      for (const trab of state.trabalhadores) {
-        const res = calcularResumoTrabalhador(trab.id);
-        if (res.statusGeral === 'APTO') aptos++;
-        else if (res.statusGeral === 'BLOQUEADO') bloqueados++;
-        else pendentes++;
-      }
-
-      document.getElementById('kpi-total').textContent = String(state.trabalhadores.length);
-      document.getElementById('kpi-aptos').textContent = String(aptos);
-      document.getElementById('kpi-pendentes').textContent = String(pendentes);
-      document.getElementById('kpi-bloqueados').textContent = String(bloqueados);
-    }
-
-    function abrirTrabalhadorNoPortal(trabalhadorId) {
-      const trab = state.trabalhadores.find((t) => t.id === trabalhadorId);
-      if (!trab) return;
-      state.trabalhadorSelecionadoPortal = trabalhadorId;
-      trocarAba('portal');
-      const selectEmp = document.getElementById('filtro-empresa-portal');
-      if (selectEmp) {
-        selectEmp.value = trab.empresa;
-        popularSelectTrabalhadoresPortal(trab.empresa, trabalhadorId);
-        renderizarPortalColaborador();
-      }
-    }
-
-    function renderizarTabelaTrabalhadores() {
-      const tbody = document.getElementById('tabela-trabalhadores');
-      if (!tbody) return;
-
-      const termo = (document.getElementById('busca-trabalhador')?.value || '').trim().toLowerCase();
-      const filtroStatus = document.getElementById('filtro-status-trabalhador')?.value || 'TODOS';
-
-      const linhas = state.trabalhadores
-        .map((trab) => ({ trab, res: calcularResumoTrabalhador(trab.id) }))
-        .filter(({ trab, res }) => {
-          if (filtroStatus !== 'TODOS' && res.statusGeral !== filtroStatus) return false;
-          if (!termo) return true;
-          return (
-            trab.nome.toLowerCase().includes(termo) ||
-            trab.cpf.toLowerCase().includes(termo) ||
-            trab.empresa.toLowerCase().includes(termo) ||
-            trab.funcao.toLowerCase().includes(termo)
-          );
-        });
-
-      if (linhas.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="6" class="py-6 px-4 text-center text-slate-500 text-sm">Nenhum trabalhador encontrado com os filtros atuais.</td></tr>';
-        return;
-      }
-
-      tbody.innerHTML = linhas.map(({ trab, res }) => `
-        <tr class="hover:bg-slate-50/80 transition">
-          <td class="py-3 px-4">
-            <p class="font-semibold text-slate-900">${escapeHTML(trab.nome)}</p>
-            <p class="text-xs text-slate-500">CPF: ${escapeHTML(trab.cpf)}</p>
-          </td>
-          <td class="py-3 px-4">
-            <p class="text-slate-800 font-medium">${escapeHTML(trab.empresa)}</p>
-            <p class="text-xs text-slate-500">${escapeHTML(trab.funcao)}</p>
-          </td>
-          <td class="py-3 px-4 text-xs font-medium text-slate-700">
-            ${res.dp.aprovados}/${res.dp.total} aprovados
-            ${res.dp.reprovados > 0 ? `<span class="text-rose-600 font-semibold">(${res.dp.reprovados} reprov.)</span>` : ''}
-          </td>
-          <td class="py-3 px-4 text-xs font-medium text-slate-700">
-            ${res.sst.aprovados}/${res.sst.total} aprovados
-            ${res.sst.reprovados > 0 ? `<span class="text-rose-600 font-semibold">(${res.sst.reprovados} reprov.)</span>` : ''}
-          </td>
-          <td class="py-3 px-4">${badgeStatusTrabalhador(res.statusGeral)}</td>
-          <td class="py-3 px-4 text-right">
-            <button onclick="abrirTrabalhadorNoPortal('${trab.id}')"
-              class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 transition">
-              Ver Checklist
-            </button>
-          </td>
-        </tr>
-      `).join('');
-    }
-
-    function renderizarFilaConferencia() {
-      const tbody = document.getElementById('tabela-fila-conferencia');
-      if (!tbody) return;
-
-      const areaFiltro = document.getElementById('filtro-area-fila')?.value || 'TODAS';
-      const statusFiltro = document.getElementById('filtro-status-fila')?.value || 'EM_ANALISE';
-
-      const itens = [];
-      for (const env of state.envios) {
-        const trab = state.trabalhadores.find((t) => t.id === env.trabalhadorId);
-        const docItem = state.catalogo.find((d) => d.id === env.docId);
-        if (!trab || !docItem) continue;
-        if (areaFiltro !== 'TODAS' && docItem.area !== areaFiltro) continue;
-        if (statusFiltro !== 'TODOS' && env.status !== statusFiltro) continue;
-        itens.push({ env, trab, docItem });
-      }
-
-      if (itens.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="6" class="py-6 px-4 text-center text-slate-500 text-sm">Nenhum documento encontrado para este filtro.</td></tr>';
-        return;
-      }
-
-      tbody.innerHTML = itens.map(({ env, trab, docItem }) => {
-        const badgeArea = docItem.area === 'SST'
-          ? '<span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-sky-100 text-sky-800">SST</span>'
-          : '<span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-800">DP</span>';
-
-        return `
-          <tr class="hover:bg-slate-50/80 transition">
-            <td class="py-3 px-4">${badgeArea}</td>
-            <td class="py-3 px-4">
-              <p class="font-semibold text-slate-900">${escapeHTML(trab.nome)}</p>
-              <p class="text-xs text-slate-500">${escapeHTML(trab.empresa)}</p>
-            </td>
-            <td class="py-3 px-4">
-              <p class="font-medium text-slate-800">${escapeHTML(docItem.nome)}</p>
-              <p class="text-xs text-slate-500 truncate max-w-xs">${escapeHTML(env.nomeArquivo || 'Documento.pdf')}</p>
-            </td>
-            <td class="py-3 px-4 text-xs text-slate-600">
-              <p>Postado: <span class="font-medium text-slate-800">${formatarDataBR(env.dataEnvio)}</span></p>
-              <p>Validade: <span class="${estaVencido(env.validade) ? 'text-rose-600 font-semibold' : ''}">${formatarDataBR(env.validade)}</span></p>
-            </td>
-            <td class="py-3 px-4">${badgeStatusEnvio(env, docItem)}</td>
-            <td class="py-3 px-4 text-right">
-              <button onclick="abrirModalConferencia('${trab.id}', '${docItem.id}')"
-                class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-600 hover:bg-sky-500 text-white transition">
-                Visualizar / Avaliar
-              </button>
-            </td>
-          </tr>
-        `;
-      }).join('');
-    }
-
-    function renderizarEquipe() {
-      renderizarKPIs();
-      renderizarTabelaTrabalhadores();
-      renderizarFilaConferencia();
-    }
-
-    function aoMudarEmpresaPortal() {
-      const empSel = document.getElementById('filtro-empresa-portal');
-      const empresa = empSel ? empSel.value : 'TODAS';
-      popularSelectTrabalhadoresPortal(empresa);
-      renderizarPortalColaborador();
-    }
-
-    function popularSelectTrabalhadoresPortal(empresaFiltro = 'TODAS', preferidoId = null) {
-      const selTrab = document.getElementById('seletor-trabalhador-portal');
-      if (!selTrab) return;
-
-      const filtrados = empresaFiltro && empresaFiltro !== 'TODAS'
-        ? state.trabalhadores.filter((t) => t.empresa === empresaFiltro)
-        : state.trabalhadores;
-
-      const lista = filtrados.length > 0 ? filtrados : state.trabalhadores;
-      const escolhido = preferidoId && lista.some((t) => t.id === preferidoId)
-        ? preferidoId
-        : (lista.some((t) => t.id === state.trabalhadorSelecionadoPortal) ? state.trabalhadorSelecionadoPortal : lista[0]?.id);
-
-      if (escolhido) {
-        state.trabalhadorSelecionadoPortal = escolhido;
-      }
-
-      selTrab.innerHTML = lista.map((t) =>
-        `<option value="${t.id}" ${t.id === escolhido ? 'selected' : ''}>${escapeHTML(t.nome)} — ${escapeHTML(t.funcao)}</option>`
-      ).join('');
-    }
-
-    function popularFiltrosPortal() {
-      const selEmp = document.getElementById('filtro-empresa-portal');
-      if (!selEmp) return;
-
-      const empresas = [...new Set(state.trabalhadores.map((t) => t.empresa))];
-      const trabAtual = state.trabalhadores.find((t) => t.id === state.trabalhadorSelecionadoPortal) || state.trabalhadores[0];
-      const empresaAtual = selEmp.value && (selEmp.value === 'TODAS' || empresas.includes(selEmp.value))
-        ? selEmp.value
-        : (trabAtual?.empresa || 'TODAS');
-
-      selEmp.innerHTML = `<option value="TODAS" ${empresaAtual === 'TODAS' ? 'selected' : ''}>Todas as empresas</option>` +
-        empresas.map((emp) => `<option value="${escapeHTML(emp)}" ${emp === empresaAtual ? 'selected' : ''}>${escapeHTML(emp)}</option>`).join('');
-
-      popularSelectTrabalhadoresPortal(empresaAtual, trabAtual?.id);
-    }
-
-    function renderizarPortalColaborador() {
-      popularFiltrosPortal();
-      const selTrab = document.getElementById('seletor-trabalhador-portal');
-      const trabId = selTrab ? selTrab.value : state.trabalhadorSelecionadoPortal;
-      state.trabalhadorSelecionadoPortal = trabId;
-
-      const trab = state.trabalhadores.find((t) => t.id === trabId) || state.trabalhadores[0];
-      const resumoEl = document.getElementById('resumo-trabalhador-portal');
-      if (!trab) {
-        if (resumoEl) {
-          resumoEl.innerHTML = 'Nenhum trabalhador cadastrado. Clique em <strong>+ Novo Trabalhador</strong> para iniciar.';
-        }
-        document.getElementById('lista-docs-dp').innerHTML = '<div class="p-6 text-center text-xs text-slate-500">Cadastre um trabalhador para lançar documentos de DP.</div>';
-        document.getElementById('lista-docs-sst').innerHTML = '<div class="p-6 text-center text-xs text-slate-500">Cadastre um trabalhador para lançar documentos de SST.</div>';
-        document.getElementById('contador-dp-portal').textContent = '0/0 obrigatórios aprovados';
-        document.getElementById('contador-sst-portal').textContent = '0/0 obrigatórios aprovados';
-        return;
-      }
-
-      if (resumoEl) {
-        const res = calcularResumoTrabalhador(trab.id);
-        resumoEl.innerHTML = `Empresa: <strong class="text-slate-700">${escapeHTML(trab.empresa)}</strong> • CPF: <strong class="text-slate-700">${escapeHTML(trab.cpf)}</strong> • ${badgeStatusTrabalhador(res.statusGeral)}`;
-      }
-
-      const renderColuna = (area, containerId, contadorId) => {
-        const container = document.getElementById(containerId);
-        const contador = document.getElementById(contadorId);
-        if (!container || !trab) return;
-
-        const docsArea = state.catalogo.filter((d) => d.area === area);
-        const obrigatoriosArea = docsArea.filter((d) => d.obrigatorio);
-        const aprovadosObrig = obrigatoriosArea.filter((d) => {
-          const e = buscarEnvio(trab.id, d.id);
-          return e && e.status === 'APROVADO' && !estaVencido(e.validade);
-        }).length;
-
-        if (contador) {
-          contador.textContent = `${aprovadosObrig}/${obrigatoriosArea.length} obrigatórios aprovados`;
-        }
-
-        container.innerHTML = docsArea.map((docItem) => {
-          const env = buscarEnvio(trab.id, docItem.id);
-          const tagObrigatorio = docItem.obrigatorio
-            ? '<span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-900 text-white">Obrigatório</span>'
-            : '<span class="text-[11px] font-medium px-2 py-0.5 rounded bg-slate-100 text-slate-600">Opcional / Sob demanda</span>';
-
-          const detalheEnvio = env
-            ? `<p class="text-xs text-slate-500 mt-1">Arquivo: <span class="font-medium text-slate-700">${escapeHTML(env.nomeArquivo || 'Documento.pdf')}</span> • Postado em ${formatarDataBR(env.dataEnvio)} • Validade: ${formatarDataBR(env.validade)}</p>`
-            : `<p class="text-xs text-slate-400 mt-1">Validade padrão: ${docItem.validadeDias} dias • Nenhum arquivo postado</p>`;
-
-          const motivoReprov = env && env.status === 'REPROVADO' && (env.motivoReprovacao || env.observacaoAvaliacao)
-            ? `<div class="mt-2 rounded-lg bg-rose-50 border border-rose-200 px-3 py-2 text-xs text-rose-800">
-                 <strong>Motivo da reprovação:</strong> ${escapeHTML(env.motivoReprovacao || 'Ajuste necessário')}
-                 ${env.observacaoAvaliacao ? `<div class="mt-0.5 text-rose-700">${escapeHTML(env.observacaoAvaliacao)}</div>` : ''}
-               </div>`
-            : '';
-
-          const botaoVer = env
-            ? `<button onclick="abrirModalConferencia('${trab.id}', '${docItem.id}')"
-                 class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-300 text-slate-700 hover:bg-slate-50 transition">
-                 Ver
-               </button>`
-            : '';
-
-          const rotuloBotaoEnvio = env ? 'Reenviar' : 'Postar';
-
-          return `
-            <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50/60 transition">
-              <div class="min-w-0 flex-1">
-                <div class="flex items-center gap-2 flex-wrap">
-                  <span class="font-semibold text-sm text-slate-900">${escapeHTML(docItem.nome)}</span>
-                  ${tagObrigatorio}
-                  ${badgeStatusEnvio(env, docItem)}
-                </div>
-                ${detalheEnvio}
-                ${motivoReprov}
-              </div>
-              <div class="flex items-center gap-2 shrink-0">
-                ${botaoVer}
-                <button onclick="abrirModalUpload('${trab.id}', '${docItem.id}')"
-                  class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-600 hover:bg-sky-500 text-white transition">
-                  ${rotuloBotaoEnvio}
-                </button>
-              </div>
-            </div>
-          `;
-        }).join('');
-      };
-
-      renderColuna('DP', 'lista-docs-dp', 'contador-dp-portal');
-      renderColuna('SST', 'lista-docs-sst', 'contador-sst-portal');
-    }
-
-    function abrirModalUpload(trabalhadorId, docId) {
-      const trab = state.trabalhadores.find((t) => t.id === trabalhadorId);
-      const docItem = state.catalogo.find((d) => d.id === docId);
-      if (!trab || !docItem) return;
-
-      contextoUpload = { trabalhadorId, docId };
-      arquivoTempUpload = null;
-
-      const envExistente = buscarEnvio(trabalhadorId, docId);
-      document.getElementById('upload-titulo-doc').textContent = `${envExistente ? 'Reenviar' : 'Postar'} — ${docItem.nome}`;
-      document.getElementById('upload-subtitulo').textContent = `${trab.nome} (${trab.empresa}) • Área: ${docItem.area}`;
-
-      const inputArquivo = document.getElementById('upload-arquivo');
-      if (inputArquivo) inputArquivo.value = '';
-      document.getElementById('upload-arquivo-info').textContent = 'Selecione um arquivo PDF ou imagem (até 700 KB para visualização direta na nuvem).';
-
-      document.getElementById('upload-validade').value = envExistente?.validade
-        ? String(envExistente.validade).slice(0, 10)
-        : recalcularValidadePadrao(docItem.validadeDias);
-
-      document.getElementById('upload-obs').value = envExistente?.observacaoEnvio || '';
-
-      const boxMotivo = document.getElementById('upload-motivo-anterior');
-      if (envExistente && envExistente.status === 'REPROVADO' && (envExistente.motivoReprovacao || envExistente.observacaoAvaliacao)) {
-        boxMotivo.innerHTML = `<strong>Última reprovação:</strong> ${escapeHTML(envExistente.motivoReprovacao || '')} ${envExistente.observacaoAvaliacao ? `— ${escapeHTML(envExistente.observacaoAvaliacao)}` : ''}`;
-        boxMotivo.classList.remove('hidden');
-      } else {
-        boxMotivo.classList.add('hidden');
-        boxMotivo.innerHTML = '';
-      }
-
-      document.getElementById('modal-upload').classList.remove('hidden');
-    }
-
-    function aoSelecionarArquivoUpload(input) {
-      const file = input.files && input.files[0];
-      const infoEl = document.getElementById('upload-arquivo-info');
-      if (!file) {
-        arquivoTempUpload = null;
-        if (infoEl) infoEl.textContent = 'Selecione um arquivo PDF ou imagem.';
-        return;
-      }
-
-      const tamanhoKB = Math.max(1, Math.round(file.size / 1024));
-      if (infoEl) infoEl.textContent = `Selecionado: ${file.name} (${tamanhoKB} KB)`;
-
-      arquivoTempUpload = {
-        nome: file.name,
-        tipo: file.type || 'application/octet-stream',
-        tamanhoKB,
-        dataUrl: ''
-      };
-
-      if (file.size <= 700 * 1024 && (file.type.startsWith('image/') || file.type === 'application/pdf')) {
-        const reader = new FileReader();
-        reader.onload = () => {
-          if (arquivoTempUpload && arquivoTempUpload.nome === file.name) {
-            arquivoTempUpload.dataUrl = typeof reader.result === 'string' ? reader.result : '';
-          }
-        };
-        reader.readAsDataURL(file);
-      }
-    }
-
-    async function salvarEnvioDocumento(event) {
-      event.preventDefault();
-      if (!contextoUpload) return;
-
-      const { trabalhadorId, docId } = contextoUpload;
-      const trab = state.trabalhadores.find((t) => t.id === trabalhadorId);
-      const docItem = state.catalogo.find((d) => d.id === docId);
-      if (!trab || !docItem) return;
-
-      const validadeInput = document.getElementById('upload-validade').value;
-      const obsInput = document.getElementById('upload-obs').value.trim();
-
-      const slugDoc = docId.replace(/[^a-zA-Z0-9_-]/g, '_');
-      const slugTrab = trab.nome.split(' ')[0] || 'Colaborador';
-      const nomeArquivo = arquivoTempUpload?.nome || `${slugDoc}_${slugTrab}.pdf`;
-      const tipoArquivo = arquivoTempUpload?.tipo || 'application/pdf';
-      const conteudoPreview = arquivoTempUpload?.dataUrl || '';
-      const validade = validadeInput || recalcularValidadePadrao(docItem.validadeDias);
-      const hoje = dataRelativa(0);
-
-      const idxExistente = state.envios.findIndex((e) => e.trabalhadorId === trabalhadorId && e.docId === docId);
-      const docEnvioId = idxExistente >= 0
-        ? state.envios[idxExistente].id
-        : `${trabalhadorId}__${docId}`;
-
-      const novoRegistro = {
-        id: docEnvioId,
-        trabalhadorId,
-        docId,
-        status: 'EM_ANALISE',
-        dataEnvio: hoje,
-        validade,
-        nomeArquivo,
-        tipoArquivo,
-        conteudoPreview,
-        observacaoEnvio: obsInput || `Postado via Portal Fornecedor por ${trab.empresa}`,
-        motivoReprovacao: '',
-        observacaoAvaliacao: ''
-      };
-
-      if (idxExistente >= 0) {
-        state.envios[idxExistente] = novoRegistro;
-      } else {
-        state.envios.push(novoRegistro);
-      }
-
-      fecharModal('modal-upload');
-      renderizarTudo();
-
-      try {
-        await sincronizarEnvioNuvem(novoRegistro);
-        mostrarToast(`Documento "${docItem.nome}" sincronizado na nuvem para análise (${docItem.area}).`);
-      } catch (err) {
-        mostrarToast('Documento salvo localmente.');
-      }
-    }
-
-    function abrirModalConferencia(trabalhadorId, docId) {
-      const trab = state.trabalhadores.find((t) => t.id === trabalhadorId);
-      const docItem = state.catalogo.find((d) => d.id === docId);
-      const env = buscarEnvio(trabalhadorId, docId);
-      if (!trab || !docItem || !env) return;
-
-      contextoConferencia = { trabalhadorId, docId };
-      const perfil = getPerfilAtivo();
-      const podeAvaliarArea = (perfil.podeAvaliar || []).includes(docItem.area);
-
-      document.getElementById('conf-titulo-doc').textContent = docItem.nome;
-      document.getElementById('conf-subtitulo').textContent = `${trab.nome} • ${trab.empresa} • ${trab.funcao}`;
-      document.getElementById('conf-nome-arquivo').textContent = env.nomeArquivo || 'Documento.pdf';
-      document.getElementById('conf-data-envio').textContent = `Postado em ${formatarDataBR(env.dataEnvio)}`;
-      document.getElementById('conf-area').textContent = docItem.area === 'SST' ? 'Segurança do Trabalho (SST)' : 'Departamento Pessoal (DP)';
-      document.getElementById('conf-validade').textContent = formatarDataBR(env.validade);
-      document.getElementById('conf-status-atual').innerHTML = badgeStatusEnvio(env, docItem);
-
-      const previewBox = document.getElementById('conf-preview-container');
-      if (env.conteudoPreview && String(env.tipoArquivo || '').startsWith('image/')) {
-        previewBox.innerHTML = `<img src="${env.conteudoPreview}" alt="${escapeHTML(env.nomeArquivo)}" class="max-h-72 w-auto rounded-lg object-contain" />`;
-      } else if (env.conteudoPreview && env.tipoArquivo === 'application/pdf') {
-        previewBox.innerHTML = `<iframe src="${env.conteudoPreview}" class="w-full h-72 rounded-lg border border-slate-200" title="Pré-visualização PDF"></iframe>`;
-      } else {
-        previewBox.innerHTML = `
-          <div class="text-center space-y-2 max-w-xs">
-            <div class="mx-auto w-12 h-12 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center font-bold text-sm">DOC</div>
-            <p class="text-sm font-semibold text-slate-800 break-all">${escapeHTML(env.nomeArquivo || 'Arquivo.pdf')}</p>
-            <p class="text-xs text-slate-500">${escapeHTML(env.observacaoEnvio || 'Comprovante digital registrado no sistema.')}</p>
-          </div>
-        `;
-      }
-
-      const avisoPerm = document.getElementById('conf-aviso-permissao');
-      const btnAprovar = document.getElementById('btn-aprovar-doc');
-      const btnReprovar = document.getElementById('btn-reprovar-doc');
-
-      if (!podeAvaliarArea) {
-        avisoPerm.textContent = `Seu perfil atual (${perfil.nome}) não possui permissão para avaliar documentos da área ${docItem.area}. Altere o perfil no topo para registrar parecer.`;
-        avisoPerm.classList.remove('hidden');
-        btnAprovar.disabled = true;
-        btnReprovar.disabled = true;
-        btnAprovar.classList.add('opacity-50', 'cursor-not-allowed');
-        btnReprovar.classList.add('opacity-50', 'cursor-not-allowed');
-      } else {
-        avisoPerm.classList.add('hidden');
-        btnAprovar.disabled = false;
-        btnReprovar.disabled = false;
-        btnAprovar.classList.remove('opacity-50', 'cursor-not-allowed');
-        btnReprovar.classList.remove('opacity-50', 'cursor-not-allowed');
-      }
-
-      document.getElementById('conf-motivo-select').value = env.motivoReprovacao || '';
-      document.getElementById('conf-observacao').value = env.observacaoAvaliacao || '';
-
-      document.getElementById('modal-conferencia').classList.remove('hidden');
-    }
-
-    function atualizarTextoMotivo() {
-      const select = document.getElementById('conf-motivo-select');
-      const obs = document.getElementById('conf-observacao');
-      if (select && obs && select.value && !obs.value.trim()) {
-        obs.value = select.value;
-      }
-    }
-
-    async function registrarParecer(novoStatus) {
-      if (!contextoConferencia) return;
-      const { trabalhadorId, docId } = contextoConferencia;
-      const docItem = state.catalogo.find((d) => d.id === docId);
-      const env = buscarEnvio(trabalhadorId, docId);
-      if (!docItem || !env) return;
-
-      const perfil = getPerfilAtivo();
-      if (!(perfil.podeAvaliar || []).includes(docItem.area)) {
-        mostrarToast(`Sem permissão para avaliar ${docItem.area}.`);
-        return;
-      }
-
-      const motivoSelect = document.getElementById('conf-motivo-select').value;
-      const observacao = document.getElementById('conf-observacao').value.trim();
-
-      if (novoStatus === 'REPROVADO' && !motivoSelect && !observacao) {
-        mostrarToast('Selecione um motivo ou preencha a observação para reprovar.');
-        return;
-      }
-
-      env.status = novoStatus;
-      if (novoStatus === 'REPROVADO') {
-        env.motivoReprovacao = motivoSelect || observacao;
-        env.observacaoAvaliacao = observacao || motivoSelect;
-      } else {
-        env.motivoReprovacao = '';
-        env.observacaoAvaliacao = observacao || `Aprovado por ${perfil.nome}`;
-      }
-
-      fecharModal('modal-conferencia');
-      renderizarTudo();
-
-      try {
-        await sincronizarEnvioNuvem(env);
-        mostrarToast(novoStatus === 'APROVADO' ? 'Documento aprovado na nuvem.' : 'Documento reprovado e sincronizado.');
-      } catch (err) {
-        mostrarToast('Parecer salvo localmente.');
-      }
-    }
-
-    function renderizarCatalogoRegras() {
-      const tbody = document.getElementById('tabela-catalogo-regras');
-      if (!tbody) return;
-
-      tbody.innerHTML = state.catalogo.map((docItem) => {
-        const badgeArea = docItem.area === 'SST'
-          ? '<span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-sky-100 text-sky-800">SST</span>'
-          : '<span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-800">DP</span>';
-
-        return `
-          <tr class="hover:bg-slate-50/80 transition">
-            <td class="py-3 px-4 font-medium text-slate-900">${escapeHTML(docItem.nome)}</td>
-            <td class="py-3 px-4">${badgeArea}</td>
-            <td class="py-3 px-4 text-slate-600">${Number(docItem.validadeDias) || 365} dias</td>
-            <td class="py-3 px-4">
-              <button onclick="alternarObrigatoriedade('${docItem.id}')"
-                class="px-3 py-1 rounded-full text-xs font-semibold transition ${docItem.obrigatorio ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
-                ${docItem.obrigatorio ? 'Sim (Bloqueante)' : 'Não (Opcional)'}
-              </button>
-            </td>
-          </tr>
-        `;
-      }).join('');
-    }
-
-    async function alternarObrigatoriedade(docId) {
-      const docItem = state.catalogo.find((d) => d.id === docId);
-      if (!docItem) return;
-      docItem.obrigatorio = !docItem.obrigatorio;
-      renderizarCatalogoRegras();
-      renderizarKPIs();
-      renderizarTabelaTrabalhadores();
-      renderizarPortalColaborador();
-
-      try {
-        await sincronizarItemCatalogoNuvem(docItem);
-        mostrarToast(`Regra sincronizada: ${docItem.nome} agora é ${docItem.obrigatorio ? 'obrigatório' : 'opcional'}.`);
-      } catch (err) {
-        mostrarToast('Regra salva localmente.');
-      }
-    }
-
-    function abrirModalNovoTrabalhador() {
-      const datalist = document.getElementById('lista-empresas-sugeridas');
-      if (datalist) {
-        const empresas = [...new Set(state.trabalhadores.map((t) => t.empresa))];
-        datalist.innerHTML = empresas.map((e) => `<option value="${escapeHTML(e)}"></option>`).join('');
-      }
-      document.getElementById('novo-trab-nome').value = '';
-      document.getElementById('novo-trab-cpf').value = '';
-      document.getElementById('novo-trab-empresa').value = '';
-      document.getElementById('novo-trab-funcao').value = '';
-      document.getElementById('modal-trabalhador').classList.remove('hidden');
-    }
-
-    async function criarTrabalhador(event) {
-      event.preventDefault();
-      const nome = document.getElementById('novo-trab-nome').value.trim();
-      const cpf = document.getElementById('novo-trab-cpf').value.trim();
-      const empresa = document.getElementById('novo-trab-empresa').value.trim();
-      const funcao = document.getElementById('novo-trab-funcao').value.trim();
-      if (!nome || !cpf || !empresa || !funcao) return;
-
-      const novoId = `trab-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-      const novoTrab = { id: novoId, nome, cpf, empresa, funcao };
-      state.trabalhadores.push(novoTrab);
-      state.trabalhadorSelecionadoPortal = novoId;
-
-      fecharModal('modal-trabalhador');
-      renderizarTudo();
-
-      try {
-        await sincronizarTrabalhadorNuvem(novoTrab);
-        mostrarToast(`Trabalhador "${nome}" cadastrado e sincronizado na nuvem.`);
-      } catch (err) {
-        mostrarToast(`Trabalhador "${nome}" salvo localmente.`);
-      }
-    }
-
-    function abrirModalNovoDocumento() {
-      document.getElementById('novo-doc-nome').value = '';
-      document.getElementById('novo-doc-area').value = 'SST';
-      document.getElementById('novo-doc-validade').value = '365';
-      document.getElementById('novo-doc-obrigatorio').checked = true;
-      document.getElementById('modal-documento').classList.remove('hidden');
-    }
-
-    async function criarTipoDocumento(event) {
-      event.preventDefault();
-      const nome = document.getElementById('novo-doc-nome').value.trim();
-      const area = document.getElementById('novo-doc-area').value;
-      const validadeDias = Math.max(1, Number(document.getElementById('novo-doc-validade').value) || 365);
-      const obrigatorio = document.getElementById('novo-doc-obrigatorio').checked;
-      if (!nome) return;
-
-      const novoId = `custom-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-      const novoItem = { id: novoId, nome, area, validadeDias, obrigatorio };
-      state.catalogo.push(novoItem);
-
-      fecharModal('modal-documento');
-      renderizarTudo();
-
-      try {
-        await sincronizarItemCatalogoNuvem(novoItem);
-        mostrarToast(`Documento "${nome}" adicionado e sincronizado na nuvem.`);
-      } catch (err) {
-        mostrarToast(`Documento "${nome}" salvo localmente.`);
-      }
-    }
-
-    function exportarCSV() {
-      const linhas = [
-        ['Trabalhador', 'CPF', 'Empresa', 'Funcao', 'Status_Geral', 'DP_Aprovados_Obrig', 'DP_Total_Obrig', 'SST_Aprovados_Obrig', 'SST_Total_Obrig']
-      ];
-
-      for (const trab of state.trabalhadores) {
-        const res = calcularResumoTrabalhador(trab.id);
-        linhas.push([
-          trab.nome,
-          trab.cpf,
-          trab.empresa,
-          trab.funcao,
-          res.statusGeral,
-          res.dp.aprovados,
-          res.dp.total,
-          res.sst.aprovados,
-          res.sst.total
-        ]);
-      }
-
-      const csv = linhas
-        .map((row) => row.map((cell) => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(';'))
-        .join('\n');
-
-      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `mobiliasafesst_${new Date().toISOString().slice(0, 10)}.csv`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
-      mostrarToast('Relatório CSV exportado.');
-    }
-
-    function renderizarTudo() {
-      renderizarSeletorPerfil();
-      atualizarVisibilidadeAbas();
-      renderizarEquipe();
-      renderizarPortalColaborador();
-      renderizarCatalogoRegras();
-    }
-
-    renderizarTudo();
-    inicializarNuvem();
-  </script>
-</body>
-</html>
+        atualizarStatusNuvem(false, `Modo
