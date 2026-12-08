@@ -104,7 +104,7 @@
       </div>
     </header>
 
-    <!-- Navegação por Abas (Exibida conforme hierarquia real) -->
+    <!-- Navegação por Abas -->
     <nav class="bg-white border-b border-slate-200">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-6 overflow-x-auto">
         <button id="tab-liberacoes" onclick="trocarAba('liberacoes')"
@@ -503,14 +503,14 @@
       <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
         <div>
           <h3 class="text-base font-bold text-slate-900">Gestão de Logins e Empresas (Admin Único)</h3>
-          <p class="text-xs text-slate-500 mt-0.5">Crie o e-mail e senha de cada empresa; ao entrar, ela verá somente seus próprios dados</p>
+          <p class="text-xs text-slate-500 mt-0.5">Crie ou vincule o e-mail e senha de cada empresa diretamente pelo painel</p>
         </div>
         <button onclick="fecharModal('modal-acessos')" class="text-slate-400 hover:text-slate-700 text-xl font-bold px-2">×</button>
       </div>
 
       <div class="p-6 overflow-y-auto space-y-5">
         <form onsubmit="criarLoginEmpresaNuvem(event)" class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
-          <p class="text-xs font-bold text-slate-800 uppercase">Cadastrar Novo Login (Auth + Permissão no Banco)</p>
+          <p class="text-xs font-bold text-slate-800 uppercase">Cadastrar ou Vincular Login de Empresa</p>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label class="block text-[11px] font-semibold text-slate-600 uppercase mb-1">Tipo de Acesso</label>
@@ -533,22 +533,28 @@
                 class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white" />
             </div>
             <div>
-              <label class="block text-[11px] font-semibold text-slate-600 uppercase mb-1">Senha Inicial (mín. 6 caracteres)</label>
+              <label class="block text-[11px] font-semibold text-slate-600 uppercase mb-1">Senha (mín. 6 caracteres)</label>
               <input id="novo-user-senha" type="text" required minlength="6" placeholder="Senha123"
                 class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white" />
             </div>
           </div>
-          <div class="flex items-center justify-between pt-1">
-            <span class="text-[11px] text-slate-500">Cria a conta no Firebase Auth e grava em <code>usuarios/{uid}</code> sem deslogar você.</span>
-            <button type="submit"
+          <div class="flex items-center justify-between gap-3 pt-1">
+            <span class="text-[11px] text-slate-500">Se o e-mail já existir no Auth com essa senha, ele será vinculado automaticamente à empresa.</span>
+            <button id="btn-criar-login-empresa" type="submit"
               class="px-4 py-2 rounded-lg text-xs font-semibold bg-sky-600 hover:bg-sky-500 text-white transition shrink-0">
-              Criar Login
+              Salvar Login
             </button>
           </div>
         </form>
 
         <div class="space-y-2">
-          <p class="text-xs font-bold text-slate-800 uppercase">Usuários e Empresas Cadastrados no Banco</p>
+          <div class="flex items-center justify-between">
+            <p class="text-xs font-bold text-slate-800 uppercase">Usuários e Empresas Cadastrados no Banco</p>
+            <button type="button" onclick="recarregarUsuariosModal()"
+              class="text-xs font-semibold text-sky-600 hover:text-sky-700">
+              Atualizar lista
+            </button>
+          </div>
           <div id="lista-usuarios-nuvem" class="divide-y divide-slate-200 border border-slate-200 rounded-xl overflow-hidden bg-white text-xs"></div>
         </div>
       </div>
@@ -568,9 +574,7 @@
       measurementId: "G-H8JN9BWZZ2"
     };
 
-    // Opcional: informe o e-mail do Administrador Único para garantia adicional
     const EMAIL_ADMIN_UNICO = '';
-
     const APP_ID = 'mobiliasafesst';
 
     function criarCatalogoPadrao() {
@@ -601,7 +605,7 @@
       ];
     }
 
-    let sessao = null; // { idToken, refreshToken, uid, email, expiresAt, papel, empresa, admin }
+    let sessao = null;
     let state = {
       abaAtiva: 'empresa',
       catalogo: criarCatalogoPadrao(),
@@ -792,13 +796,19 @@
         headers,
         body: JSON.stringify({ fields })
       });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      if (!res.ok) {
+        const txt = await res.text();
+        throw new Error(`HTTP ${res.status}: ${txt.slice(0, 120)}`);
+      }
     }
 
     async function fsListRaiz(colecao) {
       const headers = await headersAuth();
       const res = await fetch(urlDocRaiz(colecao, null), { method: 'GET', headers });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      if (!res.ok) {
+        const txt = await res.text();
+        throw new Error(`HTTP ${res.status}: ${txt.slice(0, 120)}`);
+      }
       const json = await res.json();
       return (Array.isArray(json.documents) ? json.documents : []).map(decodeDoc);
     }
@@ -881,7 +891,6 @@
           throw new Error('E-mail ou senha inválidos.');
         }
 
-        // Limpa estado em memória antes de carregar a nova conta
         state.trabalhadores = [];
         state.envios = [];
         state.usuarios = [];
@@ -1080,6 +1089,9 @@
       if (ehAvaliador()) renderizarCentralLiberacoes();
       renderizarPortalEmpresa();
       if (ehAdmin()) renderizarCatalogoRegras();
+      if (!document.getElementById('modal-acessos').classList.contains('hidden')) {
+        renderizarListaUsuariosNuvem();
+      }
     }
 
     // ==================== CÁLCULOS E HELPERS ====================
@@ -1169,7 +1181,7 @@
       el.textContent = msg;
       el.classList.remove('hidden');
       clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 3500);
+      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 4000);
     }
 
     function fecharModal(id) {
@@ -1791,11 +1803,23 @@
 
     // ==================== GESTÃO DE ACESSOS E EMPRESAS (ADMIN ÚNICO) ====================
 
-    function abrirModalAcessos() {
+    async function abrirModalAcessos() {
       if (!ehAdmin()) return;
       alternarCampoEmpresaNovoUser();
-      renderizarListaUsuariosNuvem();
       document.getElementById('modal-acessos').classList.remove('hidden');
+      await recarregarUsuariosModal();
+    }
+
+    async function recarregarUsuariosModal() {
+      if (!ehAdmin()) return;
+      const lista = document.getElementById('lista-usuarios-nuvem');
+      lista.innerHTML = '<div class="p-4 text-center text-slate-500">Carregando usuários cadastrados...</div>';
+      try {
+        state.usuarios = await fsListRaiz('usuarios');
+        renderizarListaUsuariosNuvem();
+      } catch (err) {
+        lista.innerHTML = `<div class="p-4 text-center text-rose-600">Erro ao carregar usuários: ${escapeHTML(err.message)}</div>`;
+      }
     }
 
     function alternarCampoEmpresaNovoUser() {
@@ -1811,7 +1835,7 @@
     function renderizarListaUsuariosNuvem() {
       const lista = document.getElementById('lista-usuarios-nuvem');
       if (!state.usuarios || state.usuarios.length === 0) {
-        lista.innerHTML = '<div class="p-4 text-center text-slate-500">Nenhum usuário listado.</div>';
+        lista.innerHTML = '<div class="p-4 text-center text-slate-500">Nenhum usuário cadastrado em /usuarios.</div>';
         return;
       }
       lista.innerHTML = state.usuarios.map((u) => {
@@ -1837,25 +1861,45 @@
       const empresa = document.getElementById('novo-user-empresa').value.trim();
       const email = document.getElementById('novo-user-email').value.trim();
       const senha = document.getElementById('novo-user-senha').value.trim();
+      const btn = document.getElementById('btn-criar-login-empresa');
 
       if (papel === 'FORNECEDOR' && !empresa) {
         mostrarToast('Informe o nome exato da empresa.');
         return;
       }
 
+      btn.disabled = true;
+      btn.textContent = 'Salvando...';
+
       try {
-        // 1. Cria a conta no Firebase Auth (sem substituir a sessão atual do Admin)
+        let novoUid = '';
+
+        // 1. Tenta criar a conta no Firebase Auth (sem alterar a sessão atual do Admin)
         const resAuth = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${encodeURIComponent(FIREBASE_CONFIG.apiKey)}`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ email, password: senha, returnSecureToken: false })
         });
         const dataAuth = await resAuth.json();
-        if (!resAuth.ok || !dataAuth.localId) {
+
+        if (resAuth.ok && dataAuth.localId) {
+          novoUid = dataAuth.localId;
+        } else if (dataAuth?.error?.message === 'EMAIL_EXISTS') {
+          // Se o e-mail já existia no Auth, autentica silenciosamente apenas para recuperar o UID e vincular no Firestore
+          const resSignIn = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${encodeURIComponent(FIREBASE_CONFIG.apiKey)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password: senha, returnSecureToken: false })
+          });
+          const dataSignIn = await resSignIn.json();
+          if (!resSignIn.ok || !dataSignIn.localId) {
+            throw new Error('Este e-mail já existe no Firebase Auth com outra senha. Informe a senha correta dele ou use outro e-mail.');
+          }
+          novoUid = dataSignIn.localId;
+        } else {
           throw new Error(dataAuth?.error?.message || 'Erro ao criar conta no Firebase Auth.');
         }
 
-        const novoUid = dataAuth.localId;
         const dadosUsuarioDoc = {
           email,
           papel,
@@ -1867,15 +1911,24 @@
         // 2. Grava o vínculo de hierarquia e empresa em usuarios/{uid} usando o token do Admin
         await fsSetRaiz('usuarios', novoUid, dadosUsuarioDoc);
 
-        state.usuarios.push({ id: novoUid, ...dadosUsuarioDoc });
+        const idxExistente = state.usuarios.findIndex((u) => u.id === novoUid);
+        if (idxExistente >= 0) {
+          state.usuarios[idxExistente] = { id: novoUid, ...dadosUsuarioDoc };
+        } else {
+          state.usuarios.push({ id: novoUid, ...dadosUsuarioDoc });
+        }
+
         document.getElementById('novo-user-email').value = '';
         document.getElementById('novo-user-senha').value = '';
         document.getElementById('novo-user-empresa').value = '';
 
         renderizarListaUsuariosNuvem();
-        mostrarToast(`Login criado com sucesso para ${email}!`);
+        mostrarToast(`Acesso salvo e vinculado com sucesso para ${email}!`);
       } catch (err) {
-        mostrarToast(`Falha ao criar login: ${err.message}`);
+        mostrarToast(err.message || 'Falha ao cadastrar login.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Salvar Login';
       }
     }
 
