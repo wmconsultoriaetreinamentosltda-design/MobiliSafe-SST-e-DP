@@ -582,7 +582,7 @@
   </div>
 
   <script>
-    const STORAGE_AUTH_KEY = 'mobiliasafe_auth_session_v4';
+    const STORAGE_AUTH_KEY = 'mobiliasafe_auth_session_v5';
 
     const FIREBASE_CONFIG = {
       apiKey: "AIzaSyBydE3Kc2fuuNGGlIrGK08uPTzYXqnFM0A",
@@ -704,7 +704,7 @@
     let contextoUpload = null;
     let arquivoTempUpload = null;
 
-    // ==================== HIERARQUIA & PERMISSÕES ====================
+    // ==================== HIERARQUIA & PERMISSÕES (LIBERAÇÃO TOTAL AO ADMIN) ====================
 
     function normalizarPapel(valor, email = '', docUser = {}) {
       const em = String(email || '').trim().toLowerCase();
@@ -723,7 +723,7 @@
     }
 
     function ehAdmin() {
-      return sessao?.papel === 'ADMIN';
+      return sessao?.papel === 'ADMIN' || sessao?.admin === true;
     }
 
     function ehAvaliadorSST() {
@@ -735,11 +735,11 @@
     }
 
     function ehAvaliador() {
-      return ehAvaliadorSST() || ehAvaliadorDP();
+      return ehAdmin() || ehAvaliadorSST() || ehAvaliadorDP();
     }
 
     function ehFornecedor() {
-      return sessao?.papel === 'FORNECEDOR';
+      return !ehAdmin() && sessao?.papel === 'FORNECEDOR';
     }
 
     function empresaDoUsuario() {
@@ -747,8 +747,8 @@
     }
 
     function podeLiberarArea(area) {
-      if (ehFornecedor()) return false;
       if (ehAdmin()) return true;
+      if (ehFornecedor()) return false;
       if (area === 'SST' && sessao?.papel === 'AVALIADOR_SST') return true;
       if (area === 'DP' && sessao?.papel === 'AVALIADOR_DP') return true;
       return false;
@@ -1159,15 +1159,15 @@
       btnAcessos.classList.toggle('hidden', !admin);
       if (btnExcluirPortal) btnExcluirPortal.classList.toggle('hidden', !admin);
 
-      if (fornecedor) {
+      if (admin) {
+        tabEmpresa.textContent = 'Visualizar por Empresa';
+        badgeHierarquia.textContent = 'Administrador Total';
+        ident.textContent = `${sessao.email} • Todas as funções liberadas (Admin: SST, DP, Cadastros, Catálogo e Acessos)`;
+      } else if (fornecedor) {
         state.abaAtiva = 'empresa';
         tabEmpresa.textContent = `Minha Empresa (${empresaDoUsuario()})`;
         badgeHierarquia.textContent = `Empresa: ${empresaDoUsuario()}`;
         ident.textContent = `${sessao.email} • Acesso exclusivo aos colaboradores e documentos de ${empresaDoUsuario()}`;
-      } else if (admin) {
-        tabEmpresa.textContent = 'Visualizar por Empresa';
-        badgeHierarquia.textContent = 'Administrador Único';
-        ident.textContent = `${sessao.email} • Controle Total de Liberações (SST & DP) e Empresas`;
       } else {
         tabEmpresa.textContent = 'Visualizar por Empresa';
         const areaTxt = sessao?.papel === 'AVALIADOR_SST' ? 'SST' : 'DP';
@@ -1564,7 +1564,7 @@
       }
     }
 
-    // ==================== PORTAL DA EMPRESA (ISOLADO POR LOGIN) ====================
+    // ==================== PORTAL DA EMPRESA ====================
 
     function renderizarPortalEmpresa(empresaPreferida = null, trabalhadorPreferido = null) {
       const selEmp = document.getElementById('seletor-empresa-portal');
@@ -1671,11 +1671,11 @@
           const btnVer = env
             ? `<button onclick="abrirModalConferencia('${trab.id}', '${docItem.id}')"
                  class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-300 text-slate-700 hover:bg-slate-50 transition">
-                 ${!ehFornecedor() && podeLiberarArea(docItem.area) ? 'Liberar / Ver' : 'Ver'}
+                 ${podeLiberarArea(docItem.area) ? 'Liberar / Ver' : 'Ver'}
                </button>`
             : '';
 
-          const btnEnviar = ehFornecedor()
+          const btnEnviar = (ehFornecedor() || ehAdmin())
             ? `<button onclick="abrirModalUpload('${trab.id}', '${docItem.id}')"
                  class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-600 hover:bg-sky-500 text-white transition">
                  ${env ? 'Reenviar' : 'Enviar'}
@@ -1706,7 +1706,7 @@
       montarColuna('SST', 'lista-docs-sst', 'contador-sst-portal');
     }
 
-    // ==================== POSTAGEM DE DOCUMENTOS (FORNECEDOR) ====================
+    // ==================== POSTAGEM DE DOCUMENTOS ====================
 
     function abrirModalUpload(trabalhadorId, docId) {
       const trab = state.trabalhadores.find((t) => t.id === trabalhadorId);
@@ -1810,7 +1810,7 @@
       }
     }
 
-    // ==================== CONFERÊNCIA E LIBERAÇÃO (ADMIN / AVALIADORES) ====================
+    // ==================== CONFERÊNCIA E LIBERAÇÃO ====================
 
     function abrirModalConferencia(trabalhadorId, docId) {
       const trab = state.trabalhadores.find((t) => t.id === trabalhadorId);
@@ -1824,7 +1824,7 @@
       }
 
       contextoConferencia = { trabalhadorId, docId };
-      const podeAvaliar = !ehFornecedor() && podeLiberarArea(docItem.area);
+      const podeAvaliar = podeLiberarArea(docItem.area);
 
       document.getElementById('conf-titulo-doc').textContent = docItem.nome;
       document.getElementById('conf-subtitulo').textContent = `${trab.empresa} • ${trab.nome} (${formatarVinculo(trab.vinculo)} • ${trab.funcao})`;
@@ -1859,20 +1859,10 @@
       selMotivo.value = env.motivoReprovacao || '';
       txtObs.value = env.observacaoAvaliacao || '';
 
-      if (ehFornecedor()) {
-        aviso.textContent = 'Perfil Fornecedor: você pode apenas consultar o documento e o parecer. A aprovação ou reprovação é exclusiva da equipe avaliadora / Administrador.';
-        aviso.classList.remove('hidden');
-
-        selMotivo.disabled = true;
-        txtObs.disabled = true;
-        selMotivo.classList.add('bg-slate-100', 'cursor-not-allowed');
-        txtObs.classList.add('bg-slate-100', 'cursor-not-allowed');
-
-        acoesAvaliador.classList.add('hidden');
-        btnAprovar.disabled = true;
-        btnReprovar.disabled = true;
-      } else if (!podeAvaliar) {
-        aviso.textContent = 'Modo visualização: somente o Administrador ou Avaliador da área pode liberar ou reprovar este documento.';
+      if (!podeAvaliar) {
+        aviso.textContent = ehFornecedor()
+          ? 'Perfil Fornecedor: você pode apenas consultar o documento e o parecer. A aprovação ou reprovação é exclusiva da equipe avaliadora / Administrador.'
+          : 'Modo visualização: somente o Administrador ou Avaliador da área pode liberar ou reprovar este documento.';
         aviso.classList.remove('hidden');
 
         selMotivo.disabled = true;
@@ -1900,17 +1890,13 @@
     }
 
     function atualizarTextoMotivo() {
-      if (ehFornecedor()) return;
+      if (!ehAvaliador()) return;
       const sel = document.getElementById('conf-motivo-select');
       const obs = document.getElementById('conf-observacao');
       if (sel.value && !obs.value.trim()) obs.value = sel.value;
     }
 
     async function registrarParecer(novoStatus) {
-      if (ehFornecedor()) {
-        mostrarToast('Perfil Fornecedor não tem permissão para aprovar ou reprovar documentos.');
-        return;
-      }
       if (novoStatus !== 'APROVADO' && novoStatus !== 'REPROVADO') return;
       if (!contextoConferencia) return;
 
