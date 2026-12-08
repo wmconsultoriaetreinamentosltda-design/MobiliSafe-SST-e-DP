@@ -129,7 +129,7 @@
       <section id="view-liberacoes" class="hidden space-y-6">
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
-            <p class="text-xs font-medium text-slate-500 uppercase tracking-wide">Total de Trabalhadores</p>
+            <p class="text-xs font-medium text-slate-500 uppercase tracking-wide">Total de Colaboradores</p>
             <p id="kpi-total" class="text-2xl font-bold text-slate-900 mt-1">0</p>
           </div>
           <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
@@ -146,12 +146,12 @@
           </div>
         </div>
 
-        <!-- Tabela Geral de Trabalhadores por Empresa -->
+        <!-- Tabela Geral de Colaboradores por Empresa -->
         <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
           <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div>
-              <h2 class="text-base font-bold text-slate-900">Situação de Mobilização por Trabalhador</h2>
-              <p class="text-xs text-slate-500 mt-0.5">Visão consolidada do Administrador sobre todas as empresas cadastradas</p>
+              <h2 class="text-base font-bold text-slate-900">Situação de Mobilização por Colaborador</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Liberação ocorre somente após todos os documentos obrigatórios (DP + SST) liberados</p>
             </div>
             <div class="flex flex-col sm:flex-row gap-2.5">
               <select id="filtro-empresa-admin" onchange="renderizarCentralLiberacoes()"
@@ -175,7 +175,7 @@
             <table class="w-full text-left border-collapse">
               <thead>
                 <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600 uppercase">
-                  <th class="py-3 px-4">Trabalhador</th>
+                  <th class="py-3 px-4">Colaborador</th>
                   <th class="py-3 px-4">Empresa / Vínculo &amp; Função</th>
                   <th class="py-3 px-4">DP (Obrig.)</th>
                   <th class="py-3 px-4">SST (Obrig.)</th>
@@ -217,7 +217,7 @@
               <thead>
                 <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600 uppercase">
                   <th class="py-3 px-4">Área</th>
-                  <th class="py-3 px-4">Empresa / Trabalhador</th>
+                  <th class="py-3 px-4">Empresa / Colaborador</th>
                   <th class="py-3 px-4">Documento</th>
                   <th class="py-3 px-4">Envio / Validade</th>
                   <th class="py-3 px-4">Status</th>
@@ -242,7 +242,7 @@
             </div>
 
             <div class="flex items-center gap-2">
-              <span class="text-xs font-semibold uppercase text-slate-500">Trabalhador:</span>
+              <span class="text-xs font-semibold uppercase text-slate-500">Colaborador:</span>
               <select id="seletor-trabalhador-portal" onchange="renderizarChecklistTrabalhador()"
                 class="px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500">
               </select>
@@ -253,12 +253,12 @@
 
           <div class="flex items-center gap-2 shrink-0 flex-wrap">
             <button id="btn-excluir-trab-portal" onclick="excluirTrabalhadorAtualPortal()"
-              class="hidden px-3.5 py-2 rounded-lg text-sm font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition">
-              Excluir Cadastro
+              class="hidden px-3.5 py-2 rounded-lg text-sm font-semibold bg-rose-600 hover:bg-rose-500 text-white transition">
+              Excluir Colaborador
             </button>
             <button onclick="abrirModalNovoTrabalhador()"
               class="px-4 py-2 rounded-lg text-sm font-semibold bg-slate-900 hover:bg-slate-800 text-white transition">
-              + Cadastrar Trabalhador
+              + Cadastrar Colaborador
             </button>
           </div>
         </div>
@@ -288,7 +288,7 @@
           <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h2 class="text-base font-bold text-slate-900">Catálogo de Documentos &amp; Bloqueio de Mobilização</h2>
-              <p class="text-xs text-slate-500 mt-0.5">Sequência numérica do 1 ao último: inicia em DP e segue até SST</p>
+              <p class="text-xs text-slate-500 mt-0.5">Sequência numérica do 1 ao último (DP → SST). A liberação só ocorre quando todos os obrigatórios estiverem liberados.</p>
             </div>
             <button onclick="abrirModalNovoDocumento()"
               class="px-4 py-2 rounded-lg text-sm font-semibold bg-sky-600 hover:bg-sky-500 text-white transition shrink-0">
@@ -428,11 +428,11 @@
     </div>
   </div>
 
-  <!-- MODAL 3: CADASTRAR TRABALHADOR / PRESTADOR -->
+  <!-- MODAL 3: CADASTRAR COLABORADOR / PRESTADOR -->
   <div id="modal-trabalhador" class="fixed inset-0 z-40 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-md w-full overflow-hidden">
       <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
-        <h3 class="text-base font-bold text-slate-900">Cadastrar Trabalhador / Prestador</h3>
+        <h3 class="text-base font-bold text-slate-900">Cadastrar Colaborador / Prestador</h3>
         <button onclick="fecharModal('modal-trabalhador')" class="text-slate-400 hover:text-slate-700 text-xl font-bold px-2">×</button>
       </div>
       <form onsubmit="criarTrabalhador(event)" class="p-6 space-y-4">
@@ -582,7 +582,7 @@
   </div>
 
   <script>
-    const STORAGE_AUTH_KEY = 'mobiliasafe_auth_session_v3';
+    const STORAGE_AUTH_KEY = 'mobiliasafe_auth_session_v4';
 
     const FIREBASE_CONFIG = {
       apiKey: "AIzaSyBydE3Kc2fuuNGGlIrGK08uPTzYXqnFM0A",
@@ -608,6 +608,7 @@
       return mapa[String(vinculo || 'CLT').toUpperCase()] || 'CLT';
     }
 
+    // Sequência única 1, 2, 3... começando em DP e terminando no último item de SST (sem duplicidade)
     function criarCatalogoPadrao() {
       return [
         { id: 'doc-8', nome: '1. Registro Geral (RG)', area: 'DP', validadeDias: 3650, obrigatorio: true },
@@ -636,14 +637,41 @@
         { id: 'nr-33', nome: '23. Treinamento Normativo — NR-33 (Espaço Confinado)', area: 'SST', validadeDias: 365, obrigatorio: false },
         { id: 'nr-35', nome: '24. Treinamento Normativo — NR-35 (Trabalho em Altura)', area: 'SST', validadeDias: 730, obrigatorio: false },
         { id: 'sst-epi-termo', nome: '25. Termo de Responsabilidade e Orientação de EPI (NR-06)', area: 'SST', validadeDias: 365, obrigatorio: false },
-        { id: 'sst-pgr', nome: '26. PGR — Programa de Gerenciamento de Riscos', area: 'SST', validadeDias: 365, obrigatorio: false },
-        { id: 'sst-pcmso', nome: '27. PCMSO — Programa de Controle Médico de Saúde Ocupacional', area: 'SST', validadeDias: 365, obrigatorio: false }
+        { id: 'sst-pgr', nome: '26. PGR — Programa de Gerenciamento de Riscos', area: 'SST', validadeDias: 365, obrigatorio: false }
       ];
     }
 
+    function limparCatalogoSemDuplicatas(lista) {
+      const idsProibidos = new Set(['sst-apr-pt', 'sst-pgr-pcmso', 'sst-pcmso']);
+      const vistosPorId = new Set();
+      const vistosPorTitulo = new Set();
+      const limpos = [];
+
+      for (const item of lista) {
+        if (!item || !item.id || idsProibidos.has(item.id)) continue;
+        if (vistosPorId.has(item.id)) continue;
+
+        const baseTitulo = String(item.nome || '')
+          .replace(/^\d+\.\s*/, '')
+          .trim()
+          .toLowerCase();
+
+        if (!baseTitulo) continue;
+        if (baseTitulo.includes('pcmso')) continue;
+        if (vistosPorTitulo.has(baseTitulo)) continue;
+
+        vistosPorId.add(item.id);
+        vistosPorTitulo.add(baseTitulo);
+        limpos.push(item);
+      }
+
+      return limpos;
+    }
+
     function renumerarCatalogoSequencial(lista) {
+      const limpos = limparCatalogoSemDuplicatas(lista);
       const ordemArea = { DP: 0, SST: 1 };
-      const ordenados = [...lista].sort((a, b) => {
+      const ordenados = [...limpos].sort((a, b) => {
         const pa = ordemArea[a.area] ?? 9;
         const pb = ordemArea[b.area] ?? 9;
         if (pa !== pb) return pa - pb;
@@ -1020,16 +1048,19 @@
         state.abaAtiva = ehAvaliador() ? 'liberacoes' : 'empresa';
       }
 
-      const idsObsoletos = new Set(['sst-apr-pt', 'sst-pgr-pcmso']);
+      const idsProibidos = new Set(['sst-apr-pt', 'sst-pgr-pcmso', 'sst-pcmso']);
       const catCloud = await fsListArtifact('catalogo').catch(() => []);
       if (Array.isArray(catCloud) && catCloud.length > 0) {
+        for (const c of catCloud) {
+          const ehPcmso = idsProibidos.has(c.id) || String(c.nome || '').toLowerCase().includes('pcmso');
+          if (ehPcmso && ehAdmin()) {
+            await fsDeleteArtifact('catalogo', c.id).catch(() => {});
+          }
+        }
+
         const padrao = criarCatalogoPadrao();
         const mapa = new Map();
-        for (const c of catCloud) {
-          if (idsObsoletos.has(c.id)) {
-            if (ehAdmin()) await fsDeleteArtifact('catalogo', c.id).catch(() => {});
-            continue;
-          }
+        for (const c of limparCatalogoSemDuplicatas(catCloud)) {
           mapa.set(c.id, c);
         }
         const mesclado = padrao.map((p) => {
@@ -1126,13 +1157,13 @@
       tabLiberacoes.classList.toggle('hidden', !avaliador);
       tabCatalogo.classList.toggle('hidden', !admin);
       btnAcessos.classList.toggle('hidden', !admin);
-      btnExcluirPortal.classList.toggle('hidden', !admin);
+      if (btnExcluirPortal) btnExcluirPortal.classList.toggle('hidden', !admin);
 
       if (fornecedor) {
         state.abaAtiva = 'empresa';
         tabEmpresa.textContent = `Minha Empresa (${empresaDoUsuario()})`;
         badgeHierarquia.textContent = `Empresa: ${empresaDoUsuario()}`;
-        ident.textContent = `${sessao.email} • Acesso exclusivo aos trabalhadores e documentos de ${empresaDoUsuario()}`;
+        ident.textContent = `${sessao.email} • Acesso exclusivo aos colaboradores e documentos de ${empresaDoUsuario()}`;
       } else if (admin) {
         tabEmpresa.textContent = 'Visualizar por Empresa';
         badgeHierarquia.textContent = 'Administrador Único';
@@ -1218,6 +1249,7 @@
       return state.envios.find((e) => e.trabalhadorId === trabalhadorId && e.docId === docId) || null;
     }
 
+    // A liberação (APTO) só existe quando TODOS os documentos obrigatórios estiverem APROVADOS e não vencidos
     function calcularResumoTrabalhador(trabalhadorId) {
       const obrigatorios = state.catalogo.filter((d) => d.obrigatorio);
       const calcArea = (area) => {
@@ -1234,10 +1266,21 @@
       };
       const dp = calcArea('DP');
       const sst = calcArea('SST');
-      let statusGeral = 'APTO';
-      if (dp.reprovados + sst.reprovados > 0) statusGeral = 'BLOQUEADO';
-      else if (dp.pendentes + sst.pendentes > 0) statusGeral = 'PENDENTE';
-      return { dp, sst, statusGeral };
+
+      const totalObrigatorios = dp.total + sst.total;
+      const totalAprovadosObrigatorios = dp.aprovados + sst.aprovados;
+      const totalReprovadosObrigatorios = dp.reprovados + sst.reprovados;
+
+      let statusGeral = 'PENDENTE';
+      if (totalReprovadosObrigatorios > 0) {
+        statusGeral = 'BLOQUEADO';
+      } else if (totalObrigatorios > 0 && totalAprovadosObrigatorios === totalObrigatorios) {
+        statusGeral = 'APTO';
+      } else {
+        statusGeral = 'PENDENTE';
+      }
+
+      return { dp, sst, statusGeral, totalObrigatorios, totalAprovadosObrigatorios };
     }
 
     function badgeStatusTrabalhador(status) {
@@ -1247,7 +1290,7 @@
       if (status === 'BLOQUEADO') {
         return '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-800">Bloqueado / Reprovado</span>';
       }
-      return '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">Pendente / Em Análise</span>';
+      return '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">Pendente (Aguarda Todos Obrig.)</span>';
     }
 
     function badgeStatusEnvio(env, docItem) {
@@ -1290,7 +1333,7 @@
       const trab = state.trabalhadores.find((t) => t.id === trabalhadorId);
       if (!trab) return;
 
-      const ok = confirm(`Deseja realmente apagar o cadastro de "${trab.nome}" (${trab.empresa}) e todos os documentos enviados por ele?`);
+      const ok = confirm(`Deseja realmente apagar o colaborador "${trab.nome}" (${trab.empresa}) e todos os documentos enviados por ele?`);
       if (!ok) return;
 
       try {
@@ -1307,9 +1350,9 @@
         }
 
         renderizarTudo();
-        mostrarToast(`Cadastro de "${trab.nome}" apagado.`);
+        mostrarToast(`Colaborador "${trab.nome}" excluído com sucesso.`);
       } catch (err) {
-        mostrarToast(`Erro ao apagar cadastro: ${err.message}`);
+        mostrarToast(`Erro ao excluir colaborador: ${err.message}`);
       }
     }
 
@@ -1317,7 +1360,7 @@
       if (!ehAdmin()) return;
       const trabId = document.getElementById('seletor-trabalhador-portal')?.value;
       if (!trabId) {
-        mostrarToast('Selecione um trabalhador para excluir.');
+        mostrarToast('Selecione um colaborador para excluir.');
         return;
       }
       await excluirTrabalhador(trabId);
@@ -1414,7 +1457,7 @@
         });
 
       if (filtrados.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="6" class="py-6 px-4 text-center text-slate-500">Nenhum trabalhador encontrado.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="6" class="py-6 px-4 text-center text-slate-500">Nenhum colaborador encontrado.</td></tr>';
         return;
       }
 
@@ -1444,7 +1487,7 @@
             </button>
             ${ehAdmin() ? `
               <button onclick="excluirTrabalhador('${t.id}')"
-                class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition">
+                class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white transition">
                 Excluir
               </button>
             ` : ''}
@@ -1540,7 +1583,7 @@
 
         selTrab.innerHTML = meusTrabs.length > 0
           ? meusTrabs.map((t) => `<option value="${t.id}" ${t.id === escolhido ? 'selected' : ''}>${escapeHTML(t.nome)} — ${escapeHTML(formatarVinculo(t.vinculo))} / ${escapeHTML(t.funcao)}</option>`).join('')
-          : '<option value="">Nenhum trabalhador cadastrado</option>';
+          : '<option value="">Nenhum colaborador cadastrado</option>';
       } else {
         selEmp.disabled = false;
         const empresas = [...new Set(state.trabalhadores.map((t) => t.empresa).filter(Boolean))].sort();
@@ -1562,7 +1605,7 @@
 
         selTrab.innerHTML = trabsDaEmpresa.length > 0
           ? trabsDaEmpresa.map((t) => `<option value="${t.id}" ${t.id === trabEscolhido ? 'selected' : ''}>${escapeHTML(t.nome)} — ${escapeHTML(formatarVinculo(t.vinculo))} / ${escapeHTML(t.funcao)}</option>`).join('')
-          : '<option value="">Nenhum trabalhador nesta empresa</option>';
+          : '<option value="">Nenhum colaborador nesta empresa</option>';
       }
 
       renderizarChecklistTrabalhador();
@@ -1585,16 +1628,16 @@
       }
 
       if (!trab) {
-        resumoEl.innerHTML = 'Clique em <strong>+ Cadastrar Trabalhador</strong> para iniciar a mobilização.';
-        document.getElementById('lista-docs-dp').innerHTML = '<div class="p-6 text-center text-xs text-slate-500">Nenhum trabalhador selecionado.</div>';
-        document.getElementById('lista-docs-sst').innerHTML = '<div class="p-6 text-center text-xs text-slate-500">Nenhum trabalhador selecionado.</div>';
+        resumoEl.innerHTML = 'Clique em <strong>+ Cadastrar Colaborador</strong> para iniciar a mobilização.';
+        document.getElementById('lista-docs-dp').innerHTML = '<div class="p-6 text-center text-xs text-slate-500">Nenhum colaborador selecionado.</div>';
+        document.getElementById('lista-docs-sst').innerHTML = '<div class="p-6 text-center text-xs text-slate-500">Nenhum colaborador selecionado.</div>';
         document.getElementById('contador-dp-portal').textContent = '0/0 obrigatórios';
         document.getElementById('contador-sst-portal').textContent = '0/0 obrigatórios';
         return;
       }
 
       const res = calcularResumoTrabalhador(trab.id);
-      resumoEl.innerHTML = `Vínculo: <strong class="text-slate-700">${escapeHTML(formatarVinculo(trab.vinculo))}</strong> • CPF: <strong class="text-slate-700">${escapeHTML(trab.cpf)}</strong> • ${badgeStatusTrabalhador(res.statusGeral)}`;
+      resumoEl.innerHTML = `Vínculo: <strong class="text-slate-700">${escapeHTML(formatarVinculo(trab.vinculo))}</strong> • CPF: <strong class="text-slate-700">${escapeHTML(trab.cpf)}</strong> • Obrigatórios liberados: <strong class="text-slate-700">${res.totalAprovadosObrigatorios}/${res.totalObrigatorios}</strong> • ${badgeStatusTrabalhador(res.statusGeral)}`;
 
       const montarColuna = (area, containerId, contadorId) => {
         const container = document.getElementById(containerId);
@@ -1671,7 +1714,7 @@
       if (!trab || !docItem) return;
 
       if (ehFornecedor() && trab.empresa !== empresaDoUsuario()) {
-        mostrarToast('Acesso negado para trabalhador de outra empresa.');
+        mostrarToast('Acesso negado para colaborador de outra empresa.');
         return;
       }
 
@@ -1730,7 +1773,7 @@
       if (!trab || !docItem) return;
 
       if (ehFornecedor() && trab.empresa !== empresaDoUsuario()) {
-        mostrarToast('Acesso negado para trabalhador de outra empresa.');
+        mostrarToast('Acesso negado para colaborador de outra empresa.');
         return;
       }
 
@@ -1906,13 +1949,20 @@
         Object.assign(env, atualizado);
         fecharModal('modal-conferencia');
         renderizarTudo();
-        mostrarToast(novoStatus === 'APROVADO' ? 'Documento liberado com sucesso!' : 'Documento reprovado.');
+        const resTrab = calcularResumoTrabalhador(trabalhadorId);
+        if (novoStatus === 'APROVADO' && resTrab.statusGeral === 'APTO') {
+          mostrarToast('Documento liberado! Todos os obrigatórios foram atendidos e o colaborador está APTO.');
+        } else if (novoStatus === 'APROVADO') {
+          mostrarToast(`Documento liberado (${resTrab.totalAprovadosObrigatorios}/${resTrab.totalObrigatorios} obrigatórios liberados).`);
+        } else {
+          mostrarToast('Documento reprovado.');
+        }
       } catch (err) {
         mostrarToast(`Erro ao salvar liberação: ${err.message}`);
       }
     }
 
-    // ==================== CADASTRO DE TRABALHADOR ====================
+    // ==================== CADASTRO DE COLABORADOR ====================
 
     function abrirModalNovoTrabalhador() {
       document.getElementById('novo-trab-nome').value = '';
@@ -1965,7 +2015,7 @@
         renderizarTudo();
         mostrarToast(`"${nome}" (${formatarVinculo(vinculo)}) cadastrado em ${empresa}.`);
       } catch (err) {
-        mostrarToast(`Erro ao cadastrar trabalhador: ${err.message}`);
+        mostrarToast(`Erro ao cadastrar colaborador: ${err.message}`);
       }
     }
 
@@ -2197,7 +2247,7 @@
 
     function exportarCSV() {
       const linhas = [
-        ['Empresa', 'Trabalhador', 'CPF', 'Vinculo', 'Funcao', 'Status_Liberacao', 'DP_Liberados', 'DP_Total', 'SST_Liberados', 'SST_Total']
+        ['Empresa', 'Colaborador', 'CPF', 'Vinculo', 'Funcao', 'Status_Liberacao', 'DP_Liberados', 'DP_Total', 'SST_Liberados', 'SST_Total']
       ];
       for (const t of state.trabalhadores) {
         const r = calcularResumoTrabalhador(t.id);
