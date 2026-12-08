@@ -1231,14 +1231,19 @@
         };
         salvarSessaoLocal(sessaoAtualizada);
 
-        await fsSetRaiz('usuarios', sessao.uid, {
-          precisaTrocarSenha: false,
-          senhaAlteradaEm: new Date().toISOString()
-        });
+        let avisoRegraFs = '';
+        try {
+          await fsSetRaiz('usuarios', sessao.uid, {
+            precisaTrocarSenha: false,
+            senhaAlteradaEm: new Date().toISOString()
+          });
+        } catch (fsErr) {
+          avisoRegraFs = ' (Ajuste a regra do Firestore para gravar o status no banco.)';
+        }
 
         await carregarPerfilESincronizar(true);
         exibirAppPrincipal();
-        mostrarToast('Nova senha definida com sucesso! Bem-vindo ao MobiliaSafe SST.');
+        mostrarToast(`Nova senha definida com sucesso! Bem-vindo ao MobiliaSafe SST.${avisoRegraFs}`);
       } catch (err) {
         erroEl.textContent = err.message || 'Falha ao salvar a nova senha.';
         erroEl.classList.remove('hidden');
@@ -1336,7 +1341,7 @@
 
       const papelReal = normalizarPapel(docUser.papel, sessao.email, docUser);
       const empresaReal = String(docUser.empresa || '').trim();
-      const precisaTrocar = docUser.precisaTrocarSenha === true || sessao.precisaTrocarSenha === true;
+      const precisaTrocar = sessao.precisaTrocarSenha === false ? false : (docUser.precisaTrocarSenha === true);
 
       if (papelReal === 'FORNECEDOR' && !empresaReal) {
         throw new Error('Seu usuário de empresa ainda não possui o nome da empresa vinculado no cadastro.');
