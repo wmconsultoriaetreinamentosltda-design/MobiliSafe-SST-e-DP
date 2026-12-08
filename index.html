@@ -62,6 +62,57 @@
     </p>
   </div>
 
+  <!-- TELA OBRIGATÓRIA DE TROCA DE SENHA NO PRIMEIRO ACESSO -->
+  <div id="tela-troca-senha" class="hidden min-h-screen bg-slate-950 flex flex-col justify-between p-4 sm:p-6">
+    <div class="max-w-md w-full mx-auto my-auto bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="bg-slate-900 px-6 py-7 text-center border-b border-slate-800">
+        <div class="w-14 h-14 rounded-2xl bg-amber-400 mx-auto flex items-center justify-center shadow-lg shadow-amber-500/20 font-bold text-slate-950 text-lg">
+          !
+        </div>
+        <h2 class="text-lg font-bold text-white tracking-tight mt-4">Alteração Obrigatória de Senha</h2>
+        <p class="text-xs text-slate-400 mt-1">Por segurança, defina uma nova senha pessoal no seu primeiro acesso</p>
+      </div>
+
+      <form onsubmit="salvarNovaSenhaPrimeiroAcesso(event)" class="p-6 space-y-4">
+        <div class="rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 text-xs text-amber-800">
+          Conta: <strong id="troca-senha-email" class="font-semibold"></strong>
+        </div>
+
+        <div>
+          <label for="nova-senha-primeiro-acesso" class="block text-xs font-semibold text-slate-700 uppercase mb-1.5">
+            Nova Senha (mín. 6 caracteres)
+          </label>
+          <input id="nova-senha-primeiro-acesso" type="password" required minlength="6" autocomplete="new-password" placeholder="Digite sua nova senha"
+            class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500" />
+        </div>
+
+        <div>
+          <label for="confirmar-senha-primeiro-acesso" class="block text-xs font-semibold text-slate-700 uppercase mb-1.5">
+            Confirmar Nova Senha
+          </label>
+          <input id="confirmar-senha-primeiro-acesso" type="password" required minlength="6" autocomplete="new-password" placeholder="Repita a nova senha"
+            class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500" />
+        </div>
+
+        <div id="troca-senha-erro" class="hidden rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-xs font-medium text-rose-700"></div>
+
+        <button id="btn-salvar-nova-senha" type="submit"
+          class="w-full py-2.5 px-4 rounded-xl text-sm font-semibold bg-sky-600 hover:bg-sky-500 text-white shadow-sm transition cursor-pointer">
+          Salvar Nova Senha e Acessar
+        </button>
+
+        <button type="button" onclick="sairDoSistema()"
+          class="w-full py-2 px-4 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+          Sair sem alterar
+        </button>
+      </form>
+    </div>
+
+    <p class="text-center text-xs text-slate-500 mt-6">
+      www.mobiliasafesst.com.br • Segurança de Acesso
+    </p>
+  </div>
+
   <!-- APLICAÇÃO PRINCIPAL -->
   <div id="app-principal" class="hidden">
     <!-- Cabeçalho -->
@@ -553,7 +604,7 @@
                 class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white" />
             </div>
             <div>
-              <label class="block text-[11px] font-semibold text-slate-600 uppercase mb-1">Senha (mín. 6 caracteres)</label>
+              <label class="block text-[11px] font-semibold text-slate-600 uppercase mb-1">Senha Inicial (mín. 6 caracteres)</label>
               <input id="novo-user-senha" type="text" required minlength="6" placeholder="Senha123"
                 class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white" />
             </div>
@@ -567,6 +618,10 @@
             <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
               <input id="novo-user-incluir-senha-email" type="checkbox" checked class="rounded border-slate-300 text-sky-600 focus:ring-sky-500" />
               <span>Incluir login e senha no e-mail enviado</span>
+            </label>
+            <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer sm:col-span-2">
+              <input id="novo-user-exigir-troca-senha" type="checkbox" checked class="rounded border-slate-300 text-sky-600 focus:ring-sky-500" />
+              <span>Exigir troca obrigatória da senha inicial no primeiro acesso</span>
             </label>
           </div>
 
@@ -1015,7 +1070,85 @@
       return rows.filter((r) => r && r.document).map((r) => decodeDoc(r.document));
     }
 
-    // ==================== FLUXO DE LOGIN E SINCRONIZAÇÃO ====================
+    // ==================== FLUXO DE LOGIN, TROCA DE SENHA E SINCRONIZAÇÃO ====================
+
+    function exibirTelaTrocaSenha() {
+      if (pollingTimer) clearInterval(pollingTimer);
+      document.getElementById('tela-login').classList.add('hidden');
+      document.getElementById('app-principal').classList.add('hidden');
+      document.getElementById('tela-troca-senha').classList.remove('hidden');
+      document.getElementById('troca-senha-email').textContent = sessao?.email || '';
+      document.getElementById('nova-senha-primeiro-acesso').value = '';
+      document.getElementById('confirmar-senha-primeiro-acesso').value = '';
+      document.getElementById('troca-senha-erro').classList.add('hidden');
+    }
+
+    async function salvarNovaSenhaPrimeiroAcesso(event) {
+      event.preventDefault();
+      if (!sessao || !sessao.idToken || !sessao.uid) return;
+
+      const novaSenha = document.getElementById('nova-senha-primeiro-acesso').value;
+      const confirmarSenha = document.getElementById('confirmar-senha-primeiro-acesso').value;
+      const erroEl = document.getElementById('troca-senha-erro');
+      const btn = document.getElementById('btn-salvar-nova-senha');
+
+      erroEl.classList.add('hidden');
+
+      if (novaSenha.length < 6) {
+        erroEl.textContent = 'A nova senha deve ter pelo menos 6 caracteres.';
+        erroEl.classList.remove('hidden');
+        return;
+      }
+
+      if (novaSenha !== confirmarSenha) {
+        erroEl.textContent = 'As senhas digitadas não conferem.';
+        erroEl.classList.remove('hidden');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Atualizando senha...';
+
+      try {
+        const tokenAtual = await renovarTokenSeNecessario();
+        const resUpdate = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:update?key=${encodeURIComponent(FIREBASE_CONFIG.apiKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            idToken: tokenAtual,
+            password: novaSenha,
+            returnSecureToken: true
+          })
+        });
+        const dataUpdate = await resUpdate.json();
+        if (!resUpdate.ok) {
+          throw new Error(dataUpdate?.error?.message || 'Não foi possível atualizar a senha no Firebase Auth.');
+        }
+
+        salvarSessaoLocal({
+          ...sessao,
+          idToken: dataUpdate.idToken || tokenAtual,
+          refreshToken: dataUpdate.refreshToken || sessao.refreshToken,
+          expiresAt: Date.now() + (Number(dataUpdate.expiresIn || 3600) * 1000),
+          precisaTrocarSenha: false
+        });
+
+        await fsSetRaiz('usuarios', sessao.uid, {
+          precisaTrocarSenha: false,
+          senhaAlteradaEm: new Date().toISOString()
+        });
+
+        await carregarPerfilESincronizar(true);
+        exibirAppPrincipal();
+        mostrarToast('Nova senha definida com sucesso! Bem-vindo ao MobiliaSafe SST.');
+      } catch (err) {
+        erroEl.textContent = err.message || 'Falha ao salvar a nova senha.';
+        erroEl.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Salvar Nova Senha e Acessar';
+      }
+    }
 
     async function fazerLogin(event) {
       event.preventDefault();
@@ -1051,11 +1184,39 @@
           email: data.email || email,
           expiresAt: Date.now() + (Number(data.expiresIn || 3600) * 1000),
           papel: 'FORNECEDOR',
-          empresa: ''
+          empresa: '',
+          precisaTrocarSenha: false
         });
 
-        await carregarPerfilESincronizar(true);
+        const docUser = await fsGetRaiz('usuarios', sessao.uid);
+        if (!docUser) {
+          throw new Error(`Conta autenticada, mas sem permissão cadastrada em usuarios/${sessao.uid}. Solicite liberação ao Administrador.`);
+        }
+
+        const papelReal = normalizarPapel(docUser.papel, sessao.email, docUser);
+        const empresaReal = String(docUser.empresa || '').trim();
+        const precisaTrocar = docUser.precisaTrocarSenha === true;
+
+        if (papelReal === 'FORNECEDOR' && !empresaReal) {
+          throw new Error('Seu usuário de empresa ainda não possui o nome da empresa vinculado no cadastro.');
+        }
+
+        salvarSessaoLocal({
+          ...sessao,
+          papel: papelReal,
+          empresa: empresaReal,
+          admin: papelReal === 'ADMIN',
+          precisaTrocarSenha: precisaTrocar
+        });
+
         document.getElementById('login-senha').value = '';
+
+        if (precisaTrocar) {
+          exibirTelaTrocaSenha();
+          return;
+        }
+
+        await carregarPerfilESincronizar(true);
         exibirAppPrincipal();
       } catch (err) {
         salvarSessaoLocal(null);
@@ -1077,6 +1238,7 @@
 
       const papelReal = normalizarPapel(docUser.papel, sessao.email, docUser);
       const empresaReal = String(docUser.empresa || '').trim();
+      const precisaTrocar = docUser.precisaTrocarSenha === true;
 
       if (papelReal === 'FORNECEDOR' && !empresaReal) {
         throw new Error('Seu usuário de empresa ainda não possui o nome da empresa vinculado no cadastro.');
@@ -1086,8 +1248,14 @@
         ...sessao,
         papel: papelReal,
         empresa: empresaReal,
-        admin: papelReal === 'ADMIN'
+        admin: papelReal === 'ADMIN',
+        precisaTrocarSenha: precisaTrocar
       });
+
+      if (precisaTrocar) {
+        exibirTelaTrocaSenha();
+        return;
+      }
 
       if (primeiraCarga) {
         state.abaAtiva = ehAvaliador() ? 'liberacoes' : 'empresa';
@@ -1163,11 +1331,12 @@
 
     function exibirAppPrincipal() {
       document.getElementById('tela-login').classList.add('hidden');
+      document.getElementById('tela-troca-senha').classList.add('hidden');
       document.getElementById('app-principal').classList.remove('hidden');
 
       if (pollingTimer) clearInterval(pollingTimer);
       pollingTimer = setInterval(() => {
-        if (sessao?.idToken) {
+        if (sessao?.idToken && !sessao?.precisaTrocarSenha) {
           carregarPerfilESincronizar(false).catch(() => {});
         }
       }, 15000);
@@ -1181,6 +1350,7 @@
       state.usuarios = [];
       state.trabalhadorSelecionadoPortal = '';
       document.getElementById('app-principal').classList.add('hidden');
+      document.getElementById('tela-troca-senha').classList.add('hidden');
       document.getElementById('tela-login').classList.remove('hidden');
     }
 
@@ -2189,7 +2359,7 @@
 
     // ==================== DISPARO AUTOMÁTICO DE E-MAIL (EMAILJS + REGISTRO /mail) ====================
 
-    async function enviarEmailLiberacaoAcesso({ uid, email, papel, empresa, senha, incluirSenha }) {
+    async function enviarEmailLiberacaoAcesso({ uid, email, papel, empresa, senha, incluirSenha, exigirTrocaSenha }) {
       const portalUrl = window.location.origin && window.location.origin !== 'null'
         ? `${window.location.origin}${window.location.pathname}`
         : 'https://www.mobiliasafesst.com.br';
@@ -2200,9 +2370,13 @@
         ? senha
         : '(Utilize a senha definida no cadastro pelo administrador)';
 
+      const avisoTroca = exigirTrocaSenha
+        ? 'No primeiro acesso, o sistema solicitará a definição de uma nova senha.'
+        : 'Você poderá acessar diretamente com a senha informada.';
+
       const linhaSenha = incluirSenha && senha
-        ? `Senha de acesso: ${senha}\n(Recomendamos alterar sua senha após o primeiro acesso.)`
-        : 'Senha: utilize a senha definida no cadastro pelo administrador.';
+        ? `Senha inicial: ${senha}\n(${avisoTroca})`
+        : `Senha: utilize a senha definida no cadastro pelo administrador. (${avisoTroca})`;
 
       const assunto = empresa
         ? `MobiliaSafe SST — Acesso liberado (${empresa})`
@@ -2232,7 +2406,8 @@
             <p style="margin:4px 0;"><strong>Login (E-mail):</strong> ${escapeHTML(email)}</p>
             <p style="margin:4px 0;"><strong>Perfil:</strong> ${escapeHTML(perfilTexto)}</p>
             ${empresa ? `<p style="margin:4px 0;"><strong>Empresa:</strong> ${escapeHTML(empresa)}</p>` : ''}
-            <p style="margin:8px 0;"><strong>Senha:</strong> <code style="background:#f1f5f9;padding:2px 6px;border-radius:4px;">${escapeHTML(senhaParaEmail)}</code></p>
+            <p style="margin:8px 0;"><strong>Senha inicial:</strong> <code style="background:#f1f5f9;padding:2px 6px;border-radius:4px;">${escapeHTML(senhaParaEmail)}</code></p>
+            <p style="margin:6px 0 0;font-size:12px;color:#475569;">${escapeHTML(avisoTroca)}</p>
           </div>
           <p style="margin:0 0 18px;">
             <a href="${escapeHTML(portalUrl)}" style="display:inline-block;background:#0284c7;color:#ffffff;text-decoration:none;font-weight:bold;padding:10px 18px;border-radius:8px;font-size:14px;">
@@ -2256,6 +2431,7 @@
           email,
           papel,
           empresa: empresa || '',
+          exigirTrocaSenha: Boolean(exigirTrocaSenha),
           portalUrl,
           criadoPor: sessao?.email || '',
           criadoEm: new Date().toISOString()
@@ -2339,12 +2515,15 @@
       lista.innerHTML = state.usuarios.map((u) => {
         const papel = u.papel || (u.admin ? 'ADMIN' : 'FORNECEDOR');
         const emp = u.empresa ? ` • Empresa: <strong>${escapeHTML(u.empresa)}</strong>` : '';
+        const badgeTroca = u.precisaTrocarSenha === true
+          ? ' • <span class="text-amber-700 font-semibold">Troca de senha pendente</span>'
+          : '';
         const ehProprio = u.id === sessao?.uid;
         return `
           <div class="p-3 flex items-center justify-between gap-2">
             <div class="min-w-0">
               <p class="font-semibold text-slate-900 truncate">${escapeHTML(u.email || u.id)}</p>
-              <p class="text-slate-600">Perfil: <span class="font-medium">${escapeHTML(papel)}</span>${emp}</p>
+              <p class="text-slate-600">Perfil: <span class="font-medium">${escapeHTML(papel)}</span>${emp}${badgeTroca}</p>
             </div>
             <div class="flex items-center gap-2 shrink-0">
               <span class="hidden sm:inline text-[11px] font-mono text-slate-400">${escapeHTML(u.id)}</span>
@@ -2370,6 +2549,7 @@
       const senha = document.getElementById('novo-user-senha').value.trim();
       const enviarEmail = document.getElementById('novo-user-enviar-email').checked;
       const incluirSenha = document.getElementById('novo-user-incluir-senha-email').checked;
+      const exigirTrocaSenha = document.getElementById('novo-user-exigir-troca-senha').checked;
       const btn = document.getElementById('btn-criar-login-empresa');
 
       if (papel === 'FORNECEDOR' && !empresa) {
@@ -2413,6 +2593,7 @@
           papel,
           empresa: empresaFinal,
           admin: papel === 'ADMIN',
+          precisaTrocarSenha: exigirTrocaSenha,
           criadoEm: new Date().toISOString()
         };
 
@@ -2427,7 +2608,8 @@
               papel,
               empresa: empresaFinal,
               senha,
-              incluirSenha
+              incluirSenha,
+              exigirTrocaSenha
             });
             avisoEmail = ' E-mail enviado automaticamente para a caixa de entrada!';
           } catch (mailErr) {
@@ -2486,8 +2668,14 @@
       if (salva) {
         sessao = salva;
         try {
+          if (sessao.precisaTrocarSenha) {
+            exibirTelaTrocaSenha();
+            return;
+          }
           await carregarPerfilESincronizar(true);
-          exibirAppPrincipal();
+          if (!sessao?.precisaTrocarSenha) {
+            exibirAppPrincipal();
+          }
         } catch (e) {
           sairDoSistema();
         }
