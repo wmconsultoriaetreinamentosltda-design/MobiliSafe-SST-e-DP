@@ -638,7 +638,6 @@
       return mapa[String(papel || '').toUpperCase()] || papel;
     }
 
-    // Sequência única 1, 2, 3... começando em DP e terminando no último item de SST (sem duplicidade)
     function criarCatalogoPadrao() {
       return [
         { id: 'doc-8', nome: '1. Registro Geral (RG)', area: 'DP', validadeDias: 3650, obrigatorio: true },
@@ -2244,7 +2243,6 @@
         </div>
       `;
 
-      // 1. Grava registro de auditoria na coleção /mail
       await fsAddRaiz(COLECAO_FILA_EMAIL, {
         to: [email],
         message: {
@@ -2264,7 +2262,6 @@
         }
       }).catch(() => {});
 
-      // 2. Disparo real imediato via API REST do EmailJS
       const configurado = Boolean(
         EMAILJS_CONFIG.SERVICE_ID &&
         EMAILJS_CONFIG.TEMPLATE_ID &&
@@ -2499,4 +2496,3 @@
   </script>
 </body>
 </html>
-```[cite: 11]
