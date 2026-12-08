@@ -13,7 +13,7 @@
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen antialiased">
-  <!-- TELA INICIAL DE ACESSO (LOGO + PERFIL + SENHA) -->
+  <!-- TELA INICIAL DE ACESSO (E-MAIL + SENHA NA NUVEM) -->
   <div id="tela-acesso-inicial" class="min-h-screen bg-slate-950 flex flex-col justify-between p-4 sm:p-6">
     <div class="max-w-md w-full mx-auto my-auto bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
       <div class="bg-slate-900 px-6 py-7 text-center border-b border-slate-800">
@@ -35,31 +35,39 @@
       <form onsubmit="entrarPelaTelaInicial(event)" class="p-6 space-y-4">
         <div>
           <label for="login-perfil-select" class="block text-xs font-semibold text-slate-700 uppercase mb-1.5">
-            Perfil / Usuário de Acesso
+            Perfil de Referência (Opcional)
           </label>
           <select id="login-perfil-select" onchange="aoSelecionarPerfilLogin()"
             class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl bg-white font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500">
-            <option value="perfil-aval-geral" selected>Equipe de Avaliação (SST + DP) (Equipe de Avaliação (SST + DP))</option>
-            <option value="perfil-aval-sst">Equipe de Avaliação (SST) (Equipe de Avaliação (SST))</option>
-            <option value="perfil-aval-dp">Equipe de Avaliação (DP) (Equipe de Avaliação (DP))</option>
-            <option value="perfil-fornecedor">Fornecedor (Postagem de Docs) (Fornecedor (Postagem de Docs))</option>
+            <option value="perfil-aval-geral" selected>Equipe de Avaliação (SST + DP)</option>
+            <option value="perfil-aval-sst">Equipe de Avaliação (SST)</option>
+            <option value="perfil-aval-dp">Equipe de Avaliação (DP)</option>
+            <option value="perfil-fornecedor">Fornecedor (Postagem de Docs)</option>
           </select>
+        </div>
+
+        <div>
+          <label for="login-email-input" class="block text-xs font-semibold text-slate-700 uppercase mb-1.5">
+            E-mail Cadastrado na Nuvem
+          </label>
+          <input id="login-email-input" type="email" required placeholder="usuario@empresa.com.br"
+            class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500" />
         </div>
 
         <div>
           <label for="login-senha-input" class="block text-xs font-semibold text-slate-700 uppercase mb-1.5">
             Senha de Acesso
           </label>
-          <input id="login-senha-input" type="password" placeholder="Digite a senha do perfil"
+          <input id="login-senha-input" type="password" required placeholder="Digite sua senha do Firebase"
             class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500" />
-          <p id="login-dica-senha" class="text-[11px] text-slate-500 mt-1.5">Perfil padrão: utilize a senha inicial definida para o sistema (123456).</p>
+          <p id="login-dica-senha" class="text-[11px] text-slate-500 mt-1.5">A hierarquia será carregada automaticamente de <code>usuarios/{uid}</code> após o login.</p>
         </div>
 
         <div id="login-erro-box" class="hidden rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-xs font-medium text-rose-700"></div>
 
         <button type="submit"
           class="w-full py-2.5 px-4 rounded-xl text-sm font-semibold bg-sky-600 hover:bg-sky-500 text-white shadow-sm transition cursor-pointer">
-          Acessar Sistema
+          Entrar na Nuvem
         </button>
       </form>
     </div>
@@ -112,7 +120,6 @@
           class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-rose-600/90 hover:bg-rose-500 text-white transition whitespace-nowrap">
           Sair
         </button>
-
       </div>
     </div>
   </header>
@@ -137,10 +144,8 @@
 
   <!-- Conteúdo Principal -->
   <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-
     <!-- ABA 1: EQUIPE PRÓPRIA (ANÁLISE SST & DP) -->
     <section id="view-equipe" class="space-y-6">
-      <!-- KPIs -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
           <p class="text-xs font-medium text-slate-500 uppercase tracking-wide">Trabalhadores Cadastrados</p>
@@ -160,7 +165,6 @@
         </div>
       </div>
 
-      <!-- Tabela Consolidada por Trabalhador -->
       <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div>
@@ -198,7 +202,6 @@
         </div>
       </div>
 
-      <!-- Fila de Conferência SST & DP -->
       <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div>
@@ -262,7 +265,6 @@
         </button>
       </div>
 
-      <!-- Checklist Separado por DP e SST -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
         <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
           <div class="px-5 py-4 bg-indigo-50/70 border-b border-slate-200 flex items-center justify-between gap-2">
@@ -311,13 +313,12 @@
         </div>
       </div>
     </section>
-
   </main>
 
   <!-- Toast de Feedback -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-slate-900 text-white text-sm px-4 py-3 rounded-xl shadow-lg border border-slate-700"></div>
 
-  <!-- MODAL 1: CONFERÊNCIA DE DOCUMENTO (EQUIPE DE AVALIAÇÃO) -->
+  <!-- MODAL 1: CONFERÊNCIA DE DOCUMENTO -->
   <div id="modal-conferencia" class="fixed inset-0 z-40 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-hidden flex flex-col">
       <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-4">
@@ -517,7 +518,6 @@
         <button onclick="fecharModal('modal-nuvem-perfis')" class="text-slate-400 hover:text-slate-700 text-xl font-bold px-2">×</button>
       </div>
 
-      <!-- Sub-abas do Modal -->
       <div class="px-6 bg-slate-50 border-b border-slate-200 flex gap-5 overflow-x-auto">
         <button id="subtab-perfis" onclick="trocarSubabaNuvemPerfis('perfis')"
           class="py-3 text-xs font-semibold border-b-2 border-sky-600 text-sky-600 whitespace-nowrap">
@@ -529,95 +529,69 @@
         </button>
         <button id="subtab-config" onclick="trocarSubabaNuvemPerfis('config')"
           class="py-3 text-xs font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap">
-          3. Configurar Nuvem (Firebase)
+          3. Configurar Nuvem
         </button>
       </div>
 
       <div class="p-6 overflow-y-auto space-y-5">
-        <!-- SUB-ABA 1: PERFIS & SENHAS -->
         <div id="painel-subtab-perfis" class="space-y-5">
+          <div id="lista-perfis-modal" class="space-y-2.5"></div>
+
           <form onsubmit="cadastrarNovoPerfil(event)" class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
-            <p class="text-xs font-bold text-slate-800 uppercase">Cadastrar Novo Perfil de Acesso</p>
+            <p class="text-xs font-bold text-slate-800 uppercase">Cadastrar Novo Perfil / Usuário</p>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Nome do Usuário / Empresa</label>
-                <input id="cad-perfil-nome" type="text" required placeholder="Ex.: João Silva (SST) ou Construtora X"
-                  class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Papel / Permissão</label>
-                <select id="cad-perfil-papel"
-                  class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-sky-500">
-                  <option value="AVALIADOR_GERAL">Equipe de Avaliação (SST + DP)</option>
-                  <option value="AVALIADOR_SST">Equipe de Avaliação (SST)</option>
-                  <option value="AVALIADOR_DP">Equipe de Avaliação (DP)</option>
-                  <option value="FORNECEDOR">Fornecedor (Postagem de Docs)</option>
-                </select>
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">E-mail ou Login</label>
-                <input id="cad-perfil-email" type="text" required placeholder="usuario@empresa.com.br"
-                  class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Senha do Perfil (opcional)</label>
-                <input id="cad-perfil-senha" type="password" placeholder="Deixe vazio para acesso livre"
-                  class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
-              </div>
+              <input id="cad-perfil-nome" type="text" required placeholder="Nome do perfil (ex.: SST Obra Norte)"
+                class="px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white" />
+              <select id="cad-perfil-papel"
+                class="px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white">
+                <option value="AVALIADOR_GERAL">Equipe de Avaliação (SST + DP)</option>
+                <option value="AVALIADOR_SST">Equipe de Avaliação (SST)</option>
+                <option value="AVALIADOR_DP">Equipe de Avaliação (DP)</option>
+                <option value="FORNECEDOR">Fornecedor (Postagem de Docs)</option>
+              </select>
+              <input id="cad-perfil-email" type="email" required placeholder="E-mail do usuário"
+                class="px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white" />
+              <input id="cad-perfil-senha" type="password" placeholder="Senha opcional (local)"
+                class="px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white" />
             </div>
             <div class="flex justify-end">
               <button type="submit"
-                class="px-4 py-2 rounded-lg text-xs font-semibold bg-sky-600 hover:bg-sky-500 text-white transition">
-                + Cadastrar Perfil
+                class="px-4 py-2 rounded-lg text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white transition">
+                Salvar Perfil
               </button>
             </div>
           </form>
-
-          <div class="space-y-2.5">
-            <p class="text-xs font-bold text-slate-700 uppercase">Perfis Cadastrados</p>
-            <div id="lista-perfis-modal" class="space-y-2.5"></div>
-          </div>
         </div>
 
-        <!-- SUB-ABA 2: CONTA NUVEM (E-MAIL / SENHA) -->
         <div id="painel-subtab-conta" class="hidden space-y-4">
-          <div class="p-4 rounded-xl bg-sky-50 border border-sky-200 text-xs text-sky-900 space-y-1">
-            <p class="font-bold">Autenticação na Nuvem</p>
-            <p id="info-usuario-cloud">Sessão atual: anônima / não autenticada por e-mail.</p>
-          </div>
-
+          <p id="info-usuario-cloud" class="text-xs text-slate-700 font-medium"></p>
           <form onsubmit="autenticarContaNuvem(event)" class="space-y-3">
             <div>
-              <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">E-mail de Acesso à Nuvem</label>
-              <input id="cloud-email" type="email" required placeholder="seuemail@empresa.com.br"
-                class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500" />
+              <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">E-mail (Firebase Auth)</label>
+              <input id="cloud-email" type="email" required placeholder="usuario@dominio.com"
+                class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Senha (mínimo 6 caracteres)</label>
-              <input id="cloud-senha" type="password" minlength="6" required placeholder="••••••"
-                class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500" />
+              <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Senha</label>
+              <input id="cloud-senha" type="password" required placeholder="Digite a senha"
+                class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
             </div>
-            <div class="flex flex-wrap gap-2 pt-1">
-              <button type="submit" data-acao="login" onclick="window.__acaoAuthNuvem='login'"
-                class="px-4 py-2 rounded-lg text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white transition">
-                Entrar com E-mail e Senha
-              </button>
-              <button type="submit" data-acao="cadastro" onclick="window.__acaoAuthNuvem='cadastro'"
-                class="px-4 py-2 rounded-lg text-xs font-semibold bg-sky-600 hover:bg-sky-500 text-white transition">
-                Cadastrar Novo E-mail na Nuvem
-              </button>
+            <div class="flex items-center justify-between pt-2">
               <button type="button" onclick="sairContaNuvem()"
-                class="px-4 py-2 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
-                Sair da Conta
+                class="px-3 py-2 rounded-lg text-xs font-medium text-rose-700 hover:bg-rose-50 border border-rose-200 transition">
+                Encerrar Sessão Nuvem
+              </button>
+              <button type="submit"
+                class="px-4 py-2 rounded-lg text-xs font-semibold bg-sky-600 hover:bg-sky-500 text-white transition">
+                Entrar na Nuvem
               </button>
             </div>
           </form>
         </div>
 
-        <!-- SUB-ABA 3: CONFIGURAR FIREBASE -->
         <div id="painel-subtab-config" class="hidden space-y-4">
           <p class="text-xs text-slate-600">
-            Ao publicar no domínio <code class="bg-slate-100 px-1.5 py-0.5 rounded">www.mobiliasafesst.com.br</code>, cole abaixo o JSON <code class="bg-slate-100 px-1.5 py-0.5 rounded">firebaseConfig</code> do seu projeto Firebase para conectar seu banco de dados na nuvem.
+            Ao publicar no domínio <code class="bg-slate-100 px-1.5 py-0.5 rounded">www.mobiliasafesst.com.br</code>, o projeto padrão <code>mobilesafe-sst-e-dp</code> já está configurado. Cole abaixo apenas se quiser sobrescrever o JSON <code class="bg-slate-100 px-1.5 py-0.5 rounded">firebaseConfig</code>.
           </p>
           <div>
             <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Configuração Firebase (JSON)</label>
@@ -711,18 +685,13 @@
       </div>
     </div>
   </div>
-
-  
-
-  
-
-  
   </div>
 
   <script>
     const STORAGE_CONFIG_KEY = 'mobilisafe_firebase_config_v1';
     const STORAGE_PERFIL_ATIVO_KEY = 'mobilisafe_perfil_ativo_v1';
     const STORAGE_DADOS_LOCAL_KEY = 'mobilisafe_dados_locais_v1';
+    const STORAGE_AUTH_SESSION_KEY = 'mobilisafe_firebase_auth_v1';
 
     const FIREBASE_CONFIG_PADRAO = {
       apiKey: "AIzaSyBydE3Kc2fuuNGGlIrGK08uPTzYXqnFM0A",
@@ -760,6 +729,17 @@
         podeAvaliar: []
       }
     };
+
+    function normalizarPapelHierarquia(valor) {
+      const bruto = String(valor || '').trim().toUpperCase();
+      if (!bruto) return null;
+      if (bruto.includes('GERAL') || bruto === 'ADMIN') return 'AVALIADOR_GERAL';
+      if (bruto.includes('SST')) return 'AVALIADOR_SST';
+      if (bruto.includes('DP')) return 'AVALIADOR_DP';
+      if (bruto.includes('FORNECEDOR')) return 'FORNECEDOR';
+      if (PAPEIS_BASE[bruto]) return bruto;
+      return null;
+    }
 
     function criarPerfisPadrao() {
       return [
@@ -844,42 +824,6 @@
       ];
     }
 
-    function criarDadosIniciais() {
-      let salvoLocal = null;
-      try {
-        const raw = localStorage.getItem(STORAGE_DADOS_LOCAL_KEY);
-        if (raw) salvoLocal = JSON.parse(raw);
-      } catch (e) {}
-
-      const trabalhadores = Array.isArray(salvoLocal?.trabalhadores) ? salvoLocal.trabalhadores : [];
-      const envios = Array.isArray(salvoLocal?.envios) ? salvoLocal.envios : [];
-
-      return {
-        perfilAtivo: localStorage.getItem(STORAGE_PERFIL_ATIVO_KEY) || salvoLocal?.perfilAtivo || 'perfil-aval-geral',
-        abaAtiva: 'equipe',
-        trabalhadorSelecionadoPortal: trabalhadores[0]?.id || '',
-        perfis: mesclarPerfis(salvoLocal?.perfis),
-        catalogo: mesclarCatalogo(salvoLocal?.catalogo),
-        trabalhadores,
-        envios
-      };
-    }
-
-    function salvarEstadoLocal() {
-      try {
-        localStorage.setItem(STORAGE_DADOS_LOCAL_KEY, JSON.stringify({
-          perfilAtivo: state.perfilAtivo,
-          perfis: state.perfis,
-          catalogo: state.catalogo,
-          trabalhadores: state.trabalhadores,
-          envios: state.envios.map((e) => ({
-            ...e,
-            conteudoPreview: e.conteudoPreview && e.conteudoPreview.length <= 250000 ? e.conteudoPreview : ''
-          }))
-        }));
-      } catch (e) {}
-    }
-
     function mesclarCatalogo(catalogoSalvo) {
       const padrao = criarCatalogoPadrao();
       const mapaSalvo = new Map((Array.isArray(catalogoSalvo) ? catalogoSalvo : []).map((item) => [item.id, item]));
@@ -921,6 +865,42 @@
       return resultado;
     }
 
+    function criarDadosIniciais() {
+      let salvoLocal = null;
+      try {
+        const raw = localStorage.getItem(STORAGE_DADOS_LOCAL_KEY);
+        if (raw) salvoLocal = JSON.parse(raw);
+      } catch (e) {}
+
+      const trabalhadores = Array.isArray(salvoLocal?.trabalhadores) ? salvoLocal.trabalhadores : [];
+      const envios = Array.isArray(salvoLocal?.envios) ? salvoLocal.envios : [];
+
+      return {
+        perfilAtivo: localStorage.getItem(STORAGE_PERFIL_ATIVO_KEY) || salvoLocal?.perfilAtivo || 'perfil-aval-geral',
+        abaAtiva: 'equipe',
+        trabalhadorSelecionadoPortal: trabalhadores[0]?.id || '',
+        perfis: mesclarPerfis(salvoLocal?.perfis),
+        catalogo: mesclarCatalogo(salvoLocal?.catalogo),
+        trabalhadores,
+        envios
+      };
+    }
+
+    function salvarEstadoLocal() {
+      try {
+        localStorage.setItem(STORAGE_DADOS_LOCAL_KEY, JSON.stringify({
+          perfilAtivo: state.perfilAtivo,
+          perfis: state.perfis,
+          catalogo: state.catalogo,
+          trabalhadores: state.trabalhadores,
+          envios: state.envios.map((e) => ({
+            ...e,
+            conteudoPreview: e.conteudoPreview && e.conteudoPreview.length <= 250000 ? e.conteudoPreview : ''
+          }))
+        }));
+      } catch (e) {}
+    }
+
     let state = criarDadosIniciais();
     let contextoConferencia = null;
     let contextoUpload = null;
@@ -931,6 +911,7 @@
     let firestoreRestBase = '';
     let nuvemConectada = false;
     let pollingTimer = null;
+    let sessaoAuthNuvem = null; // { idToken, refreshToken, uid, email, expiresAt, usuarioDoc }
 
     function obterFirebaseConfigAtiva() {
       const salva = localStorage.getItem(STORAGE_CONFIG_KEY);
@@ -948,20 +929,103 @@
       return FIREBASE_CONFIG_PADRAO;
     }
 
+    function salvarSessaoAuth(sessao) {
+      sessaoAuthNuvem = sessao;
+      try {
+        if (sessao) {
+          localStorage.setItem(STORAGE_AUTH_SESSION_KEY, JSON.stringify(sessao));
+        } else {
+          localStorage.removeItem(STORAGE_AUTH_SESSION_KEY);
+        }
+      } catch (e) {}
+    }
+
+    function carregarSessaoAuthSalva() {
+      try {
+        const raw = localStorage.getItem(STORAGE_AUTH_SESSION_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.idToken && parsed.uid) return parsed;
+      } catch (e) {}
+      return null;
+    }
+
+    async function renovarTokenSeNecessario() {
+      if (!sessaoAuthNuvem) return null;
+      const agora = Date.now();
+      if (sessaoAuthNuvem.expiresAt && agora < sessaoAuthNuvem.expiresAt - 60000) {
+        return sessaoAuthNuvem.idToken;
+      }
+      if (!sessaoAuthNuvem.refreshToken) {
+        return sessaoAuthNuvem.idToken;
+      }
+      const cfg = obterFirebaseConfigAtiva();
+      const res = await fetch(`https://securetoken.googleapis.com/v1/token?key=${encodeURIComponent(cfg.apiKey)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          grant_type: 'refresh_token',
+          refresh_token: sessaoAuthNuvem.refreshToken
+        })
+      });
+      if (!res.ok) {
+        return sessaoAuthNuvem.idToken;
+      }
+      const data = await res.json();
+      const atualizada = {
+        ...sessaoAuthNuvem,
+        idToken: data.id_token || sessaoAuthNuvem.idToken,
+        refreshToken: data.refresh_token || sessaoAuthNuvem.refreshToken,
+        uid: data.user_id || sessaoAuthNuvem.uid,
+        expiresAt: Date.now() + (Number(data.expires_in || 3600) * 1000)
+      };
+      salvarSessaoAuth(atualizada);
+      return atualizada.idToken;
+    }
+
+    async function loginEmailSenhaFirebase(email, senha) {
+      const cfg = obterFirebaseConfigAtiva();
+      const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${encodeURIComponent(cfg.apiKey)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: email.trim(),
+          password: senha,
+          returnSecureToken: true
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        const msgCodigo = data?.error?.message || `HTTP ${res.status}`;
+        throw new Error(`Falha no login (${msgCodigo}). Verifique e-mail, senha e o método E-mail/Senha no Firebase Auth.`);
+      }
+      const sessao = {
+        idToken: data.idToken,
+        refreshToken: data.refreshToken,
+        uid: data.localId,
+        email: data.email || email.trim(),
+        expiresAt: Date.now() + (Number(data.expiresIn || 3600) * 1000),
+        usuarioDoc: null
+      };
+      salvarSessaoAuth(sessao);
+      return sessao;
+    }
+
     function atualizarStatusNuvem(conectado, detalhe, userInfo = '') {
       nuvemConectada = conectado;
       const badge = document.getElementById('badge-nuvem');
       const detalheEl = document.getElementById('status-detalhe-nuvem');
       const sessaoEl = document.getElementById('id-sessao-nuvem');
       const contaEl = document.getElementById('info-usuario-cloud');
-
       const loginBadge = document.getElementById('badge-nuvem-login');
+
       const targetClass = conectado
         ? 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
         : 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30';
       const targetHtml = conectado
         ? '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Online (Nuvem)'
         : `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>${escapeHTML(userInfo || 'Modo Local')}`;
+
       if (badge) {
         badge.className = targetClass;
         badge.innerHTML = targetHtml;
@@ -973,9 +1037,9 @@
       if (detalheEl) detalheEl.textContent = detalhe;
       if (sessaoEl) sessaoEl.textContent = userInfo ? `Acesso: ${userInfo}` : '';
       if (contaEl) {
-        contaEl.textContent = userInfo
-          ? `Acesso ativo: ${userInfo}`
-          : 'Acesso direto sem login obrigatório.';
+        contaEl.textContent = sessaoAuthNuvem?.email
+          ? `Autenticado na nuvem: ${sessaoAuthNuvem.email} (UID: ${sessaoAuthNuvem.uid})`
+          : 'Sem sessão ativa no Firebase Auth. Faça login por e-mail e senha.';
       }
     }
 
@@ -1020,56 +1084,121 @@
       return undefined;
     }
 
-    function fsDocUrl(colecao, docId) {
+    function decodeFirestoreDocFields(docJson) {
+      const parts = String(docJson?.name || '').split('/');
+      const id = parts[parts.length - 1];
+      const obj = { id };
+      const fields = docJson?.fields || {};
+      for (const [k, v] of Object.entries(fields)) {
+        obj[k] = fromFirestoreValue(v);
+      }
+      return obj;
+    }
+
+    function fsArtifactDocUrl(colecao, docId) {
       const cfg = obterFirebaseConfigAtiva();
       const base = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(cfg.projectId)}/databases/(default)/documents/artifacts/${encodeURIComponent(appId)}/public/data/${encodeURIComponent(colecao)}`;
-      return docId ? `${base}/${encodeURIComponent(docId)}?key=${encodeURIComponent(cfg.apiKey)}` : `${base}?key=${encodeURIComponent(cfg.apiKey)}`;
+      return docId ? `${base}/${encodeURIComponent(docId)}` : base;
+    }
+
+    function fsRootDocUrl(colecao, docId) {
+      const cfg = obterFirebaseConfigAtiva();
+      const base = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(cfg.projectId)}/databases/(default)/documents/${encodeURIComponent(colecao)}`;
+      return docId ? `${base}/${encodeURIComponent(docId)}` : base;
+    }
+
+    async function montarHeadersAuth() {
+      const token = await renovarTokenSeNecessario();
+      const headers = { 'Content-Type': 'application/json' };
+      if (token) {
+        headers.Authorization = `Bearer ${token}`;
+      }
+      return headers;
+    }
+
+    async function fsGetRootDoc(colecao, docId) {
+      const headers = await montarHeadersAuth();
+      const res = await fetch(fsRootDocUrl(colecao, docId), { method: 'GET', headers });
+      if (res.status === 404) return null;
+      if (!res.ok) {
+        const txt = await res.text();
+        throw new Error(`HTTP ${res.status}: ${txt.slice(0, 140)}`);
+      }
+      const json = await res.json();
+      return decodeFirestoreDocFields(json);
     }
 
     async function fsSetDoc(colecao, docId, dataObj) {
-      const url = fsDocUrl(colecao, docId);
+      const headers = await montarHeadersAuth();
       const fields = {};
       for (const [k, v] of Object.entries(dataObj)) {
         fields[k] = toFirestoreValue(v);
       }
-      const res = await fetch(url, {
+      const res = await fetch(fsArtifactDocUrl(colecao, docId), {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify({ fields })
       });
       if (!res.ok) {
         const txt = await res.text();
-        throw new Error(`HTTP ${res.status}: ${txt.slice(0, 120)}`);
+        throw new Error(`HTTP ${res.status}: ${txt.slice(0, 140)}`);
       }
     }
 
     async function fsDeleteDoc(colecao, docId) {
-      const url = fsDocUrl(colecao, docId);
-      const res = await fetch(url, { method: 'DELETE' });
+      const headers = await montarHeadersAuth();
+      const res = await fetch(fsArtifactDocUrl(colecao, docId), { method: 'DELETE', headers });
       if (!res.ok && res.status !== 404) {
         throw new Error(`HTTP ${res.status}`);
       }
     }
 
     async function fsListDocs(colecao) {
-      const url = fsDocUrl(colecao, null);
-      const res = await fetch(url, { method: 'GET' });
+      const headers = await montarHeadersAuth();
+      const res = await fetch(fsArtifactDocUrl(colecao, null), { method: 'GET', headers });
       if (!res.ok) {
         const txt = await res.text();
-        throw new Error(`HTTP ${res.status}: ${txt.slice(0, 120)}`);
+        throw new Error(`HTTP ${res.status}: ${txt.slice(0, 140)}`);
       }
       const json = await res.json();
       const docs = Array.isArray(json.documents) ? json.documents : [];
-      return docs.map((d) => {
-        const parts = String(d.name || '').split('/');
-        const id = parts[parts.length - 1];
-        const obj = { id };
-        const fields = d.fields || {};
-        for (const [k, v] of Object.entries(fields)) {
-          obj[k] = fromFirestoreValue(v);
-        }
-        return obj;
-      });
+      return docs.map(decodeFirestoreDocFields);
+    }
+
+    async function aplicarHierarquiaDoUsuarioNuvem(uid, emailFallback = '') {
+      const docUsuario = await fsGetRootDoc('usuarios', uid);
+      if (!docUsuario) {
+        throw new Error(`Usuário autenticado (${uid}) sem documento em /usuarios/${uid}.`);
+      }
+
+      const papelNormalizado =
+        normalizarPapelHierarquia(docUsuario.papel) ||
+        normalizarPapelHierarquia(docUsuario.hierarquia) ||
+        normalizarPapelHierarquia(docUsuario.perfil) ||
+        normalizarPapelHierarquia(docUsuario.role) ||
+        'AVALIADOR_GERAL';
+
+      let perfilCorrespondente = state.perfis.find((p) => p.papel === papelNormalizado) || state.perfis[0];
+      if (perfilCorrespondente) {
+        if (docUsuario.nome) perfilCorrespondente.nome = String(docUsuario.nome);
+        perfilCorrespondente.email = String(docUsuario.email || emailFallback || perfilCorrespondente.email || '');
+        state.perfilAtivo = perfilCorrespondente.id;
+        localStorage.setItem(STORAGE_PERFIL_ATIVO_KEY, perfilCorrespondente.id);
+      }
+
+      const abaPadrao = PAPEIS_BASE[papelNormalizado]?.abaPadrao;
+      if (abaPadrao) {
+        state.abaAtiva = abaPadrao;
+      }
+
+      if (sessaoAuthNuvem) {
+        salvarSessaoAuth({
+          ...sessaoAuthNuvem,
+          usuarioDoc: docUsuario
+        });
+      }
+
+      return { docUsuario, papelNormalizado };
     }
 
     async function sincronizarTrabalhadorNuvem(trab) {
@@ -1109,7 +1238,19 @@
     }
 
     async function sincronizarTudoComNuvem(silencioso = true) {
+      if (!sessaoAuthNuvem || !sessaoAuthNuvem.idToken) {
+        atualizarStatusNuvem(
+          false,
+          'Aguardando autenticação por e-mail e senha para conectar ao Firestore na nuvem.',
+          'Login Necessário'
+        );
+        renderizarTudo();
+        return;
+      }
+
       try {
+        await aplicarHierarquiaDoUsuarioNuvem(sessaoAuthNuvem.uid, sessaoAuthNuvem.email);
+
         const [perfisCloud, catalogoCloud, trabCloud, enviosCloud] = await Promise.all([
           fsListDocs('perfis').catch(() => null),
           fsListDocs('catalogo').catch(() => null),
@@ -1119,9 +1260,6 @@
 
         if (Array.isArray(perfisCloud) && perfisCloud.length > 0) {
           state.perfis = mesclarPerfis(perfisCloud);
-          if (!state.perfis.some((p) => p.id === state.perfilAtivo)) {
-            state.perfilAtivo = state.perfis[0]?.id || 'perfil-aval-geral';
-          }
         }
 
         if (Array.isArray(catalogoCloud) && catalogoCloud.length > 0) {
@@ -1136,29 +1274,46 @@
 
         state.envios = enviosCloud;
         salvarEstadoLocal();
+
+        const papelAtual = getPerfilAtivo()?.papel || 'AVALIADOR_GERAL';
         atualizarStatusNuvem(
           true,
-          'Conectado ao Firestore na nuvem (acesso direto sem login).',
-          'Online'
+          `Conectado ao Firestore (${obterFirebaseConfigAtiva().projectId}) • Hierarquia: ${papelAtual}.`,
+          `${sessaoAuthNuvem.email} (${papelAtual})`
         );
         renderizarTudo();
       } catch (err) {
         atualizarStatusNuvem(
           false,
-          `Modo local ativo (${err.message}). Seus dados ficam salvos no navegador.`,
-          'Modo Local'
+          `Falha ao sincronizar na nuvem (${err.message}). Verifique as regras do Firestore e o documento usuarios/${sessaoAuthNuvem.uid}.`,
+          'Erro Nuvem'
         );
         renderizarTudo();
-        if (!silencioso) mostrarToast('Operando em modo local.');
+        if (!silencioso) mostrarToast(`Erro na nuvem: ${err.message}`);
       }
     }
 
     async function inicializarNuvem() {
       const cfg = obterFirebaseConfigAtiva();
       firestoreRestBase = cfg.projectId;
-      await sincronizarTudoComNuvem(true);
+      const sessaoSalva = carregarSessaoAuthSalva();
+      if (sessaoSalva) {
+        sessaoAuthNuvem = sessaoSalva;
+        liberarPainelPrincipal();
+        await sincronizarTudoComNuvem(true);
+      } else {
+        atualizarStatusNuvem(
+          false,
+          'Faça login com e-mail e senha para conectar diretamente à nuvem.',
+          'Aguardando Login'
+        );
+      }
       if (pollingTimer) clearInterval(pollingTimer);
-      pollingTimer = setInterval(() => sincronizarTudoComNuvem(true), 12000);
+      pollingTimer = setInterval(() => {
+        if (sessaoAuthNuvem?.idToken) {
+          sincronizarTudoComNuvem(true);
+        }
+      }, 15000);
     }
 
     function mostrarToast(mensagem) {
@@ -1337,7 +1492,7 @@
         await sincronizarPerfilNuvem(novoPerfil);
         mostrarToast(`Perfil "${nome}" cadastrado e sincronizado na nuvem.`);
       } catch (err) {
-        mostrarToast(`Perfil "${nome}" salvo localmente.`);
+        mostrarToast(`Perfil "${nome}" salvo localmente (${err.message}).`);
       }
     }
 
@@ -1372,14 +1527,26 @@
     async function autenticarContaNuvem(event) {
       event.preventDefault();
       const email = document.getElementById('cloud-email').value.trim();
-      document.getElementById('cloud-senha').value = '';
-      atualizarStatusNuvem(true, `Acesso direto ativo (${email}).`, email);
-      mostrarToast(`Acesso registrado para ${email}.`);
+      const senha = document.getElementById('cloud-senha').value;
+      if (!email || !senha) return;
+
+      try {
+        await loginEmailSenhaFirebase(email, senha);
+        document.getElementById('cloud-senha').value = '';
+        fecharModal('modal-nuvem-perfis');
+        liberarPainelPrincipal();
+        await sincronizarTudoComNuvem(false);
+        mostrarToast(`Conectado na nuvem como ${email}.`);
+      } catch (err) {
+        mostrarToast(err.message || 'Falha ao autenticar na nuvem.');
+      }
     }
 
     async function sairContaNuvem() {
+      salvarSessaoAuth(null);
       fecharModal('modal-nuvem-perfis');
-      mostrarToast('Acesso direto ativo — sem necessidade de login.');
+      encerrarSessaoInicial();
+      mostrarToast('Sessão da nuvem encerrada.');
     }
 
     function salvarConfigFirebaseCustom() {
@@ -1415,7 +1582,7 @@
 
     function exportarBackupJSON() {
       const payload = {
-        versao: '2.4-mobiliasafesst',
+        versao: '2.5-mobiliasafesst',
         exportadoEm: new Date().toISOString(),
         estado: state
       };
@@ -2033,7 +2200,7 @@
         await sincronizarEnvioNuvem(novoRegistro);
         mostrarToast(`Documento "${docItem.nome}" sincronizado na nuvem para análise (${docItem.area}).`);
       } catch (err) {
-        mostrarToast('Documento salvo localmente.');
+        mostrarToast(`Salvo localmente (${err.message}).`);
       }
     }
 
@@ -2140,7 +2307,7 @@
         await sincronizarEnvioNuvem(env);
         mostrarToast(novoStatus === 'APROVADO' ? 'Documento aprovado na nuvem.' : 'Documento reprovado e sincronizado.');
       } catch (err) {
-        mostrarToast('Parecer salvo localmente.');
+        mostrarToast(`Parecer salvo localmente (${err.message}).`);
       }
     }
 
@@ -2182,7 +2349,7 @@
         await sincronizarItemCatalogoNuvem(docItem);
         mostrarToast(`Regra sincronizada: ${docItem.nome} agora é ${docItem.obrigatorio ? 'obrigatório' : 'opcional'}.`);
       } catch (err) {
-        mostrarToast('Regra salva localmente.');
+        mostrarToast(`Regra salva localmente (${err.message}).`);
       }
     }
 
@@ -2219,7 +2386,7 @@
         await sincronizarTrabalhadorNuvem(novoTrab);
         mostrarToast(`Trabalhador "${nome}" cadastrado e sincronizado na nuvem.`);
       } catch (err) {
-        mostrarToast(`Trabalhador "${nome}" salvo localmente.`);
+        mostrarToast(`Salvo localmente (${err.message}).`);
       }
     }
 
@@ -2250,7 +2417,7 @@
         await sincronizarItemCatalogoNuvem(novoItem);
         mostrarToast(`Documento "${nome}" adicionado e sincronizado na nuvem.`);
       } catch (err) {
-        mostrarToast(`Documento "${nome}" salvo localmente.`);
+        mostrarToast(`Salvo localmente (${err.message}).`);
       }
     }
 
@@ -2299,12 +2466,9 @@
       renderizarCatalogoRegras();
     }
 
-
-    const STORAGE_SESSAO_LIBERADA_KEY = 'mobilisafe_sessao_liberada_v1';
-    const SENHA_PADRAO_ADMIN = '123456';
-
     function preencherSelectLoginInicial() {
       const sel = document.getElementById('login-perfil-select');
+      const emailInput = document.getElementById('login-email-input');
       if (!sel) return;
       if (!Array.isArray(state.perfis) || state.perfis.length === 0) {
         state.perfis = criarPerfisPadrao();
@@ -2313,48 +2477,52 @@
         const base = PAPEIS_BASE[p.papel] || PAPEIS_BASE.AVALIADOR_GERAL;
         return `<option value="${p.id}" ${p.id === state.perfilAtivo ? 'selected' : ''}>${escapeHTML(p.nome)} (${escapeHTML(base.rotulo)})</option>`;
       }).join('');
+      if (emailInput && !emailInput.value) {
+        const atual = state.perfis.find((p) => p.id === sel.value);
+        if (atual?.email) emailInput.value = atual.email;
+      }
       aoSelecionarPerfilLogin();
     }
 
     function aoSelecionarPerfilLogin() {
       const sel = document.getElementById('login-perfil-select');
+      const emailInput = document.getElementById('login-email-input');
       const dica = document.getElementById('login-dica-senha');
       const erroBox = document.getElementById('login-erro-box');
       if (erroBox) erroBox.classList.add('hidden');
       if (!sel || !dica) return;
 
       const perfil = state.perfis.find((p) => p.id === sel.value);
-      if (!perfil) return;
-      dica.textContent = perfil.senha
-        ? 'Este perfil possui senha personalizada cadastrada.'
-        : 'Perfil padrão: utilize a senha inicial definida para o sistema.';
+      if (perfil && emailInput) {
+        emailInput.value = perfil.email || '';
+      }
+      dica.innerHTML = 'Entre com seu e-mail e senha do Firebase Auth. O perfil/hierarquia será lido em <code>usuarios/{uid}</code>.';
     }
 
-    function entrarPelaTelaInicial(event) {
+    async function entrarPelaTelaInicial(event) {
       event.preventDefault();
-      const sel = document.getElementById('login-perfil-select');
+      const emailInput = document.getElementById('login-email-input');
       const inputSenha = document.getElementById('login-senha-input');
       const erroBox = document.getElementById('login-erro-box');
-      if (!sel || !inputSenha) return;
+      if (!emailInput || !inputSenha) return;
 
-      const perfil = state.perfis.find((p) => p.id === sel.value);
-      if (!perfil) return;
+      const email = emailInput.value.trim();
+      const senha = inputSenha.value;
 
-      const senhaEsperada = perfil.senha || SENHA_PADRAO_ADMIN;
-      if (inputSenha.value !== senhaEsperada) {
+      try {
+        await loginEmailSenhaFirebase(email, senha);
+        inputSenha.value = '';
+        if (erroBox) erroBox.classList.add('hidden');
+        liberarPainelPrincipal();
+        await sincronizarTudoComNuvem(false);
+        mostrarToast(`Autenticado na nuvem (${email}).`);
+      } catch (err) {
         if (erroBox) {
-          erroBox.textContent = 'Senha incorreta. Verifique a senha do perfil selecionado e tente novamente.';
+          erroBox.textContent = err.message || 'Falha ao autenticar no Firebase.';
           erroBox.classList.remove('hidden');
         }
         inputSenha.focus();
-        return;
       }
-
-      if (erroBox) erroBox.classList.add('hidden');
-      inputSenha.value = '';
-      sessionStorage.setItem(STORAGE_SESSAO_LIBERADA_KEY, perfil.id);
-      aplicarTrocaPerfil(perfil.id);
-      liberarPainelPrincipal();
     }
 
     function liberarPainelPrincipal() {
@@ -2363,31 +2531,24 @@
     }
 
     function encerrarSessaoInicial() {
-      sessionStorage.removeItem(STORAGE_SESSAO_LIBERADA_KEY);
+      salvarSessaoAuth(null);
       document.getElementById('app-principal')?.classList.add('hidden');
       document.getElementById('tela-acesso-inicial')?.classList.remove('hidden');
+      atualizarStatusNuvem(false, 'Sessão encerrada. Faça login com e-mail e senha.', 'Aguardando Login');
       preencherSelectLoginInicial();
     }
 
     function iniciarAplicacao() {
       try {
         renderizarTudo();
-      } catch (e) {
-        const selFallback = document.getElementById('login-perfil-select');
-        if (selFallback && !selFallback.options.length) {
-          const padrao = criarPerfisPadrao();
-          selFallback.innerHTML = padrao.map((p) => `<option value="${p.id}">${escapeHTML(p.nome)}</option>`).join('');
-          aoSelecionarPerfilLogin();
-        }
-      }
-      if (sessionStorage.getItem(STORAGE_SESSAO_LIBERADA_KEY)) {
-        liberarPainelPrincipal();
-      }
+      } catch (e) {}
     }
 
     iniciarAplicacao();
-    document.addEventListener('DOMContentLoaded', iniciarAplicacao);
-    inicializarNuvem();
+    document.addEventListener('DOMContentLoaded', () => {
+      iniciarAplicacao();
+      inicializarNuvem();
+    });
   </script>
 </body>
 </html>
