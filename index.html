@@ -251,10 +251,16 @@
             <span id="resumo-trabalhador-portal" class="text-xs text-slate-500"></span>
           </div>
 
-          <button onclick="abrirModalNovoTrabalhador()"
-            class="px-4 py-2 rounded-lg text-sm font-semibold bg-slate-900 hover:bg-slate-800 text-white transition shrink-0">
-            + Cadastrar Trabalhador
-          </button>
+          <div class="flex items-center gap-2 shrink-0 flex-wrap">
+            <button id="btn-excluir-trab-portal" onclick="excluirTrabalhadorAtualPortal()"
+              class="hidden px-3.5 py-2 rounded-lg text-sm font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition">
+              Excluir Cadastro
+            </button>
+            <button onclick="abrirModalNovoTrabalhador()"
+              class="px-4 py-2 rounded-lg text-sm font-semibold bg-slate-900 hover:bg-slate-800 text-white transition">
+              + Cadastrar Trabalhador
+            </button>
+          </div>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
@@ -298,6 +304,7 @@
                   <th class="py-3 px-4">Área</th>
                   <th class="py-3 px-4">Validade Padrão</th>
                   <th class="py-3 px-4">Obrigatório para Liberação</th>
+                  <th class="py-3 px-4 text-right">Ação</th>
                 </tr>
               </thead>
               <tbody id="tabela-catalogo-regras" class="divide-y divide-slate-100 text-sm"></tbody>
@@ -516,7 +523,7 @@
       <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
         <div>
           <h3 class="text-base font-bold text-slate-900">Gestão de Logins e Empresas (Admin Único)</h3>
-          <p class="text-xs text-slate-500 mt-0.5">Crie ou vincule o e-mail e senha de cada empresa diretamente pelo painel</p>
+          <p class="text-xs text-slate-500 mt-0.5">Crie, vincule ou remova o acesso de cada empresa diretamente pelo painel</p>
         </div>
         <button onclick="fecharModal('modal-acessos')" class="text-slate-400 hover:text-slate-700 text-xl font-bold px-2">×</button>
       </div>
@@ -601,7 +608,6 @@
       return mapa[String(vinculo || 'CLT').toUpperCase()] || 'CLT';
     }
 
-    // Sequência única 1, 2, 3... começando em DP e terminando no último item de SST
     function criarCatalogoPadrao() {
       return [
         { id: 'doc-8', nome: '1. Registro Geral (RG)', area: 'DP', validadeDias: 3650, obrigatorio: true },
@@ -853,6 +859,15 @@
       }
     }
 
+    async function fsDeleteRaiz(colecao, docId) {
+      const headers = await headersAuth();
+      const res = await fetch(urlDocRaiz(colecao, docId), { method: 'DELETE', headers });
+      if (!res.ok && res.status !== 404) {
+        const txt = await res.text();
+        throw new Error(`HTTP ${res.status}: ${txt.slice(0, 120)}`);
+      }
+    }
+
     async function fsListRaiz(colecao) {
       const headers = await headersAuth();
       const res = await fetch(urlDocRaiz(colecao, null), { method: 'GET', headers });
@@ -881,7 +896,11 @@
 
     async function fsDeleteArtifact(colecao, docId) {
       const headers = await headersAuth();
-      await fetch(urlDocArtifact(colecao, docId), { method: 'DELETE', headers }).catch(() => {});
+      const res = await fetch(urlDocArtifact(colecao, docId), { method: 'DELETE', headers });
+      if (!res.ok && res.status !== 404) {
+        const txt = await res.text();
+        throw new Error(`HTTP ${res.status}: ${txt.slice(0, 120)}`);
+      }
     }
 
     async function fsListArtifact(colecao) {
@@ -1001,7 +1020,6 @@
         state.abaAtiva = ehAvaliador() ? 'liberacoes' : 'empresa';
       }
 
-      // 1. Carrega Catálogo na ordem DP -> SST (1 até o último)
       const idsObsoletos = new Set(['sst-apr-pt', 'sst-pgr-pcmso']);
       const catCloud = await fsListArtifact('catalogo').catch(() => []);
       if (Array.isArray(catCloud) && catCloud.length > 0) {
@@ -1009,7 +1027,7 @@
         const mapa = new Map();
         for (const c of catCloud) {
           if (idsObsoletos.has(c.id)) {
-            if (ehAdmin()) await fsDeleteArtifact('catalogo', c.id);
+            if (ehAdmin()) await fsDeleteArtifact('catalogo', c.id).catch(() => {});
             continue;
           }
           mapa.set(c.id, c);
@@ -1038,7 +1056,6 @@
         }
       }
 
-      // 2. Carrega Trabalhadores e Envios estritamente conforme hierarquia
       if (ehFornecedor()) {
         const [trabsEmpresa, enviosEmpresa] = await Promise.all([
           fsQueryPorEmpresa('trabalhadores', empresaReal),
@@ -1055,7 +1072,6 @@
         state.envios = todosEnvios;
       }
 
-      // 3. Se for Admin Único, carrega lista de usuários
       if (ehAdmin()) {
         state.usuarios = await fsListRaiz('usuarios').catch(() => []);
       }
@@ -1103,12 +1119,14 @@
       const tabEmpresa = document.getElementById('tab-empresa');
       const tabCatalogo = document.getElementById('tab-catalogo');
       const btnAcessos = document.getElementById('btn-admin-acessos');
+      const btnExcluirPortal = document.getElementById('btn-excluir-trab-portal');
       const badgeHierarquia = document.getElementById('badge-hierarquia');
       const ident = document.getElementById('cabecalho-identificacao');
 
       tabLiberacoes.classList.toggle('hidden', !avaliador);
       tabCatalogo.classList.toggle('hidden', !admin);
       btnAcessos.classList.toggle('hidden', !admin);
+      btnExcluirPortal.classList.toggle('hidden', !admin);
 
       if (fornecedor) {
         state.abaAtiva = 'empresa';
@@ -1262,6 +1280,92 @@
       document.getElementById(id)?.classList.add('hidden');
     }
 
+    // ==================== EXCLUSÃO DE CADASTROS (EXCLUSIVO ADMIN) ====================
+
+    async function excluirTrabalhador(trabalhadorId) {
+      if (!ehAdmin()) {
+        mostrarToast('Apenas o Administrador pode apagar cadastros.');
+        return;
+      }
+      const trab = state.trabalhadores.find((t) => t.id === trabalhadorId);
+      if (!trab) return;
+
+      const ok = confirm(`Deseja realmente apagar o cadastro de "${trab.nome}" (${trab.empresa}) e todos os documentos enviados por ele?`);
+      if (!ok) return;
+
+      try {
+        const enviosRelacionados = state.envios.filter((e) => e.trabalhadorId === trabalhadorId);
+        await Promise.all([
+          fsDeleteArtifact('trabalhadores', trabalhadorId),
+          ...enviosRelacionados.map((e) => fsDeleteArtifact('envios', e.id).catch(() => {}))
+        ]);
+
+        state.trabalhadores = state.trabalhadores.filter((t) => t.id !== trabalhadorId);
+        state.envios = state.envios.filter((e) => e.trabalhadorId !== trabalhadorId);
+        if (state.trabalhadorSelecionadoPortal === trabalhadorId) {
+          state.trabalhadorSelecionadoPortal = state.trabalhadores[0]?.id || '';
+        }
+
+        renderizarTudo();
+        mostrarToast(`Cadastro de "${trab.nome}" apagado.`);
+      } catch (err) {
+        mostrarToast(`Erro ao apagar cadastro: ${err.message}`);
+      }
+    }
+
+    async function excluirTrabalhadorAtualPortal() {
+      if (!ehAdmin()) return;
+      const trabId = document.getElementById('seletor-trabalhador-portal')?.value;
+      if (!trabId) {
+        mostrarToast('Selecione um trabalhador para excluir.');
+        return;
+      }
+      await excluirTrabalhador(trabId);
+    }
+
+    async function excluirUsuarioNuvem(userId) {
+      if (!ehAdmin()) return;
+      if (!userId) return;
+      if (userId === sessao?.uid) {
+        mostrarToast('Você não pode apagar o seu próprio usuário ativo.');
+        return;
+      }
+      const usr = state.usuarios.find((u) => u.id === userId);
+      const ok = confirm(`Deseja remover o cadastro de acesso de "${usr?.email || userId}"?`);
+      if (!ok) return;
+
+      try {
+        await fsDeleteRaiz('usuarios', userId);
+        state.usuarios = state.usuarios.filter((u) => u.id !== userId);
+        renderizarListaUsuariosNuvem();
+        mostrarToast('Acesso removido do banco.');
+      } catch (err) {
+        mostrarToast(`Erro ao remover acesso: ${err.message}`);
+      }
+    }
+
+    async function excluirDocumentoCatalogo(docId) {
+      if (!ehAdmin()) return;
+      const item = state.catalogo.find((d) => d.id === docId);
+      if (!item) return;
+
+      const ok = confirm(`Deseja excluir "${item.nome}" do catálogo?`);
+      if (!ok) return;
+
+      try {
+        await fsDeleteArtifact('catalogo', docId);
+        const restante = state.catalogo.filter((d) => d.id !== docId);
+        state.catalogo = renumerarCatalogoSequencial(restante);
+        for (const d of state.catalogo) {
+          await fsSetArtifact('catalogo', d.id, d).catch(() => {});
+        }
+        renderizarTudo();
+        mostrarToast('Documento removido e catálogo renumerado.');
+      } catch (err) {
+        mostrarToast(`Erro ao excluir documento: ${err.message}`);
+      }
+    }
+
     // ==================== CENTRAL DE LIBERAÇÕES (ADMIN / AVALIADORES) ====================
 
     function renderizarCentralLiberacoes() {
@@ -1333,11 +1437,17 @@
             ${r.sst.reprovados > 0 ? `<span class="text-rose-600 font-semibold">(${r.sst.reprovados} reprov.)</span>` : ''}
           </td>
           <td class="py-3 px-4">${badgeStatusTrabalhador(r.statusGeral)}</td>
-          <td class="py-3 px-4 text-right">
+          <td class="py-3 px-4 text-right whitespace-nowrap space-x-1.5">
             <button onclick="abrirTrabalhadorNaAbaEmpresa('${t.id}')"
               class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 transition">
               Abrir Pasta
             </button>
+            ${ehAdmin() ? `
+              <button onclick="excluirTrabalhador('${t.id}')"
+                class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition">
+                Excluir
+              </button>
+            ` : ''}
           </td>
         </tr>
       `).join('');
@@ -1469,6 +1579,10 @@
 
       const trab = state.trabalhadores.find((t) => t.id === trabId) || null;
       const resumoEl = document.getElementById('resumo-trabalhador-portal');
+      const btnExcluirPortal = document.getElementById('btn-excluir-trab-portal');
+      if (btnExcluirPortal) {
+        btnExcluirPortal.classList.toggle('hidden', !(ehAdmin() && trab));
+      }
 
       if (!trab) {
         resumoEl.innerHTML = 'Clique em <strong>+ Cadastrar Trabalhador</strong> para iniciar a mobilização.';
@@ -1876,6 +1990,12 @@
                 ${d.obrigatorio ? 'Sim (Bloqueante)' : 'Não (Opcional)'}
               </button>
             </td>
+            <td class="py-3 px-4 text-right">
+              <button onclick="excluirDocumentoCatalogo('${d.id}')"
+                class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition">
+                Excluir
+              </button>
+            </td>
           </tr>
         `;
       }).join('');
@@ -1976,13 +2096,22 @@
       lista.innerHTML = state.usuarios.map((u) => {
         const papel = u.papel || (u.admin ? 'ADMIN' : 'FORNECEDOR');
         const emp = u.empresa ? ` • Empresa: <strong>${escapeHTML(u.empresa)}</strong>` : '';
+        const ehProprio = u.id === sessao?.uid;
         return `
           <div class="p-3 flex items-center justify-between gap-2">
-            <div>
-              <p class="font-semibold text-slate-900">${escapeHTML(u.email || u.id)}</p>
+            <div class="min-w-0">
+              <p class="font-semibold text-slate-900 truncate">${escapeHTML(u.email || u.id)}</p>
               <p class="text-slate-600">Perfil: <span class="font-medium">${escapeHTML(papel)}</span>${emp}</p>
             </div>
-            <span class="text-[11px] font-mono text-slate-400">${escapeHTML(u.id)}</span>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="hidden sm:inline text-[11px] font-mono text-slate-400">${escapeHTML(u.id)}</span>
+              ${!ehProprio ? `
+                <button type="button" onclick="excluirUsuarioNuvem('${escapeHTML(u.id)}')"
+                  class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition">
+                  Remover
+                </button>
+              ` : '<span class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">Atual</span>'}
+            </div>
           </div>
         `;
       }).join('');
