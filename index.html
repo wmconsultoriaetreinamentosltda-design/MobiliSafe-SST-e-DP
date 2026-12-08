@@ -998,6 +998,24 @@
       return decodeDoc(await res.json());
     }
 
+    async function fsPatchRaiz(colecao, docId, dataObj) {
+      const headers = await headersAuth();
+      const paths = Object.keys(dataObj);
+      const query = paths.map((p) => `updateMask.fieldPaths=${encodeURIComponent(p)}`).join('&');
+      const fields = {};
+      for (const [k, v] of Object.entries(dataObj)) fields[k] = toFsValue(v);
+      const url = `${urlDocRaiz(colecao, docId)}${query ? `?${query}` : ''}`;
+      const res = await fetch(url, {
+        method: 'PATCH',
+        headers,
+        body: JSON.stringify({ fields })
+      });
+      if (!res.ok) {
+        const txt = await res.text();
+        throw new Error(`HTTP ${res.status}: ${txt.slice(0, 120)}`);
+      }
+    }
+
     async function fsSetRaiz(colecao, docId, dataObj) {
       const headers = await headersAuth();
       const fields = {};
@@ -1227,13 +1245,14 @@
           idToken: dataUpdate.idToken || tokenAtual,
           refreshToken: dataUpdate.refreshToken || sessao.refreshToken,
           expiresAt: Date.now() + (Number(dataUpdate.expiresIn || 3600) * 1000),
-          precisaTrocarSenha: false
+          precisaTrocarSenha: false,
+          senhaTrocadaNestaSessao: true
         };
         salvarSessaoLocal(sessaoAtualizada);
 
         let avisoRegraFs = '';
         try {
-          await fsSetRaiz('usuarios', sessao.uid, {
+          await fsPatchRaiz('usuarios', sessao.uid, {
             precisaTrocarSenha: false,
             senhaAlteradaEm: new Date().toISOString()
           });
@@ -1275,6 +1294,13 @@
           throw new Error('E-mail ou senha inválidos.');
         }
 
+        const sessaoAnterior = carregarSessaoLocal();
+        const jaTrocouNestaConta = Boolean(
+          sessaoAnterior &&
+          sessaoAnterior.uid === data.localId &&
+          sessaoAnterior.senhaTrocadaNestaSessao === true
+        );
+
         state.trabalhadores = [];
         state.envios = [];
         state.usuarios = [];
@@ -1288,7 +1314,8 @@
           expiresAt: Date.now() + (Number(data.expiresIn || 3600) * 1000),
           papel: 'FORNECEDOR',
           empresa: '',
-          precisaTrocarSenha: false
+          precisaTrocarSenha: false,
+          senhaTrocadaNestaSessao: jaTrocouNestaConta
         });
 
         const docUser = await fsGetRaiz('usuarios', sessao.uid);
@@ -1298,7 +1325,7 @@
 
         const papelReal = normalizarPapel(docUser.papel, sessao.email, docUser);
         const empresaReal = String(docUser.empresa || '').trim();
-        const precisaTrocar = docUser.precisaTrocarSenha === true;
+        const precisaTrocar = jaTrocouNestaConta ? false : (docUser.precisaTrocarSenha === true);
 
         if (papelReal === 'FORNECEDOR' && !empresaReal) {
           throw new Error('Seu usuário de empresa ainda não possui o nome da empresa vinculado no cadastro.');
@@ -1309,7 +1336,8 @@
           papel: papelReal,
           empresa: empresaReal,
           admin: papelReal === 'ADMIN',
-          precisaTrocarSenha: precisaTrocar
+          precisaTrocarSenha: precisaTrocar,
+          senhaTrocadaNestaSessao: jaTrocouNestaConta || !precisaTrocar
         });
 
         document.getElementById('login-senha').value = '';
@@ -1341,7 +1369,8 @@
 
       const papelReal = normalizarPapel(docUser.papel, sessao.email, docUser);
       const empresaReal = String(docUser.empresa || '').trim();
-      const precisaTrocar = sessao.precisaTrocarSenha === false ? false : (docUser.precisaTrocarSenha === true);
+      const jaTrocou = sessao.senhaTrocadaNestaSessao === true || sessao.precisaTrocarSenha === false;
+      const precisaTrocar = jaTrocou ? false : (docUser.precisaTrocarSenha === true);
 
       if (papelReal === 'FORNECEDOR' && !empresaReal) {
         throw new Error('Seu usuário de empresa ainda não possui o nome da empresa vinculado no cadastro.');
@@ -1352,7 +1381,8 @@
         papel: papelReal,
         empresa: empresaReal,
         admin: papelReal === 'ADMIN',
-        precisaTrocarSenha: precisaTrocar
+        precisaTrocarSenha: precisaTrocar,
+        senhaTrocadaNestaSessao: jaTrocou || !precisaTrocar
       });
 
       if (precisaTrocar) {
@@ -2775,7 +2805,7 @@
       if (salva) {
         sessao = salva;
         try {
-          if (sessao.precisaTrocarSenha) {
+          if (sessao.precisaTrocarSenha && !sessao.senhaTrocadaNestaSessao) {
             exibirTelaTrocaSenha();
             return;
           }
