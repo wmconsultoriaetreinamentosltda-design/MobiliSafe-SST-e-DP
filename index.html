@@ -159,7 +159,7 @@
                 <option value="TODAS">Todas as empresas</option>
               </select>
               <input id="busca-trabalhador-admin" type="text" oninput="renderizarTabelaTrabalhadores()"
-                placeholder="Buscar nome, CPF ou função..."
+                placeholder="Buscar nome, CPF, vínculo ou função..."
                 class="px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500" />
               <select id="filtro-status-admin" onchange="renderizarTabelaTrabalhadores()"
                 class="px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-sky-500">
@@ -176,7 +176,7 @@
               <thead>
                 <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600 uppercase">
                   <th class="py-3 px-4">Trabalhador</th>
-                  <th class="py-3 px-4">Empresa / Função</th>
+                  <th class="py-3 px-4">Empresa / Vínculo &amp; Função</th>
                   <th class="py-3 px-4">DP (Obrig.)</th>
                   <th class="py-3 px-4">SST (Obrig.)</th>
                   <th class="py-3 px-4">Status de Liberação</th>
@@ -421,11 +421,11 @@
     </div>
   </div>
 
-  <!-- MODAL 3: CADASTRAR TRABALHADOR -->
+  <!-- MODAL 3: CADASTRAR TRABALHADOR / PRESTADOR -->
   <div id="modal-trabalhador" class="fixed inset-0 z-40 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-md w-full overflow-hidden">
       <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
-        <h3 class="text-base font-bold text-slate-900">Cadastrar Trabalhador</h3>
+        <h3 class="text-base font-bold text-slate-900">Cadastrar Trabalhador / Prestador</h3>
         <button onclick="fecharModal('modal-trabalhador')" class="text-slate-400 hover:text-slate-700 text-xl font-bold px-2">×</button>
       </div>
       <form onsubmit="criarTrabalhador(event)" class="p-6 space-y-4">
@@ -438,6 +438,17 @@
           <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">CPF</label>
           <input id="novo-trab-cpf" type="text" required placeholder="000.000.000-00"
             class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Tipo de Vínculo / Mão de Obra</label>
+          <select id="novo-trab-vinculo" required
+            class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-sky-500">
+            <option value="CLT">CLT (Empregado)</option>
+            <option value="AUTONOMO">Autônomo / Prestador</option>
+            <option value="COOPERADO">Cooperado</option>
+            <option value="ESTAGIARIO">Estagiário</option>
+            <option value="SOCIO">Sócio / Administrador</option>
+          </select>
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Empresa Vinculada</label>
@@ -453,7 +464,7 @@
           <button type="button" onclick="fecharModal('modal-trabalhador')"
             class="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 transition">Cancelar</button>
           <button type="submit"
-            class="px-4 py-2 rounded-lg text-sm font-semibold bg-slate-900 hover:bg-slate-800 text-white transition">Salvar Trabalhador</button>
+            class="px-4 py-2 rounded-lg text-sm font-semibold bg-slate-900 hover:bg-slate-800 text-white transition">Salvar Cadastro</button>
         </div>
       </form>
     </div>
@@ -579,6 +590,17 @@
     const EMAIL_ADMIN_UNICO = '';
     const APP_ID = 'mobiliasafesst';
 
+    function formatarVinculo(vinculo) {
+      const mapa = {
+        CLT: 'CLT',
+        AUTONOMO: 'Autônomo',
+        COOPERADO: 'Cooperado',
+        ESTAGIARIO: 'Estagiário',
+        SOCIO: 'Sócio / Admin'
+      };
+      return mapa[String(vinculo || 'CLT').toUpperCase()] || 'CLT';
+    }
+
     function criarCatalogoPadrao() {
       return [
         { id: 'doc-1', nome: '1. Ordem de Serviço (OS)', area: 'SST', validadeDias: 365, obrigatorio: true },
@@ -603,7 +625,13 @@
         { id: 'nr-18', nome: '20. Treinamento Normativo — NR-18 (Construção / Trabalho a Quente)', area: 'SST', validadeDias: 365, obrigatorio: false },
         { id: 'nr-20', nome: '21. Treinamento Normativo — NR-20 (Inflamáveis e Combustíveis)', area: 'SST', validadeDias: 365, obrigatorio: false },
         { id: 'nr-33', nome: '22. Treinamento Normativo — NR-33 (Espaço Confinado)', area: 'SST', validadeDias: 365, obrigatorio: false },
-        { id: 'nr-35', nome: '23. Treinamento Normativo — NR-35 (Trabalho em Altura)', area: 'SST', validadeDias: 730, obrigatorio: false }
+        { id: 'nr-35', nome: '23. Treinamento Normativo — NR-35 (Trabalho em Altura)', area: 'SST', validadeDias: 730, obrigatorio: false },
+        { id: 'sst-epi-termo', nome: '24. Termo de Responsabilidade e Orientação de EPI (NR-06)', area: 'SST', validadeDias: 365, obrigatorio: false },
+        { id: 'sst-pgr-pcmso', nome: '25. Evidência de PGR / PCMSO Vigente da Empresa', area: 'SST', validadeDias: 365, obrigatorio: false },
+        { id: 'dp-seguro-estagio', nome: '26. Comprovante de Seguro de Acidentes Pessoais (Estágio)', area: 'DP', validadeDias: 365, obrigatorio: false },
+        { id: 'dp-vinculo-coop', nome: '27. Comprovante de Vínculo / Adesão à Cooperativa', area: 'DP', validadeDias: 365, obrigatorio: false },
+        { id: 'dp-contrato-social', nome: '28. Contrato Social / Documento Societário', area: 'DP', validadeDias: 3650, obrigatorio: false },
+        { id: 'dp-esocial', nome: '29. Comprovante de Evento / Registro no eSocial', area: 'DP', validadeDias: 365, obrigatorio: false }
       ];
     }
 
@@ -959,7 +987,9 @@
           mapa.delete(p.id);
           return { ...p, ...ex };
         });
-        for (const extra of mapa.values()) mesclado.push(extra);
+        for (const extra of mapa.values()) {
+          if (extra.id !== 'sst-apr-pt') mesclado.push(extra);
+        }
         state.catalogo = mesclado;
       } else if (ehAdmin()) {
         for (const item of state.catalogo) {
@@ -1230,10 +1260,12 @@
         .filter(({ t, r }) => {
           if (statusFiltro !== 'TODOS' && r.statusGeral !== statusFiltro) return false;
           if (!termo) return true;
+          const vinc = formatarVinculo(t.vinculo).toLowerCase();
           return t.nome.toLowerCase().includes(termo) ||
                  t.cpf.toLowerCase().includes(termo) ||
                  t.empresa.toLowerCase().includes(termo) ||
-                 t.funcao.toLowerCase().includes(termo);
+                 t.funcao.toLowerCase().includes(termo) ||
+                 vinc.includes(termo);
         });
 
       if (filtrados.length === 0) {
@@ -1249,7 +1281,7 @@
           </td>
           <td class="py-3 px-4">
             <p class="font-medium text-slate-800">${escapeHTML(t.empresa)}</p>
-            <p class="text-xs text-slate-500">${escapeHTML(t.funcao)}</p>
+            <p class="text-xs text-slate-500"><span class="font-semibold text-slate-700">${escapeHTML(formatarVinculo(t.vinculo))}</span> • ${escapeHTML(t.funcao)}</p>
           </td>
           <td class="py-3 px-4 text-xs font-medium text-slate-700">
             ${r.dp.aprovados}/${r.dp.total} liberados
@@ -1302,7 +1334,7 @@
             <td class="py-3 px-4">${badgeArea}</td>
             <td class="py-3 px-4">
               <p class="font-semibold text-slate-900">${escapeHTML(trab.empresa)}</p>
-              <p class="text-xs text-slate-600">${escapeHTML(trab.nome)}</p>
+              <p class="text-xs text-slate-600">${escapeHTML(trab.nome)} (${escapeHTML(formatarVinculo(trab.vinculo))})</p>
             </td>
             <td class="py-3 px-4">
               <p class="font-medium text-slate-800">${escapeHTML(docItem.nome)}</p>
@@ -1356,7 +1388,7 @@
         state.trabalhadorSelecionadoPortal = escolhido;
 
         selTrab.innerHTML = meusTrabs.length > 0
-          ? meusTrabs.map((t) => `<option value="${t.id}" ${t.id === escolhido ? 'selected' : ''}>${escapeHTML(t.nome)} — ${escapeHTML(t.funcao)}</option>`).join('')
+          ? meusTrabs.map((t) => `<option value="${t.id}" ${t.id === escolhido ? 'selected' : ''}>${escapeHTML(t.nome)} — ${escapeHTML(formatarVinculo(t.vinculo))} / ${escapeHTML(t.funcao)}</option>`).join('')
           : '<option value="">Nenhum trabalhador cadastrado</option>';
       } else {
         selEmp.disabled = false;
@@ -1378,7 +1410,7 @@
         state.trabalhadorSelecionadoPortal = trabEscolhido;
 
         selTrab.innerHTML = trabsDaEmpresa.length > 0
-          ? trabsDaEmpresa.map((t) => `<option value="${t.id}" ${t.id === trabEscolhido ? 'selected' : ''}>${escapeHTML(t.nome)} — ${escapeHTML(t.funcao)}</option>`).join('')
+          ? trabsDaEmpresa.map((t) => `<option value="${t.id}" ${t.id === trabEscolhido ? 'selected' : ''}>${escapeHTML(t.nome)} — ${escapeHTML(formatarVinculo(t.vinculo))} / ${escapeHTML(t.funcao)}</option>`).join('')
           : '<option value="">Nenhum trabalhador nesta empresa</option>';
       }
 
@@ -1407,7 +1439,7 @@
       }
 
       const res = calcularResumoTrabalhador(trab.id);
-      resumoEl.innerHTML = `CPF: <strong class="text-slate-700">${escapeHTML(trab.cpf)}</strong> • ${badgeStatusTrabalhador(res.statusGeral)}`;
+      resumoEl.innerHTML = `Vínculo: <strong class="text-slate-700">${escapeHTML(formatarVinculo(trab.vinculo))}</strong> • CPF: <strong class="text-slate-700">${escapeHTML(trab.cpf)}</strong> • ${badgeStatusTrabalhador(res.statusGeral)}`;
 
       const montarColuna = (area, containerId, contadorId) => {
         const container = document.getElementById(containerId);
@@ -1493,7 +1525,7 @@
 
       const envExistente = buscarEnvio(trabalhadorId, docId);
       document.getElementById('upload-titulo-doc').textContent = `${envExistente ? 'Reenviar' : 'Postar'} — ${docItem.nome}`;
-      document.getElementById('upload-subtitulo').textContent = `${trab.nome} (${trab.empresa}) • Área: ${docItem.area}`;
+      document.getElementById('upload-subtitulo').textContent = `${trab.nome} (${trab.empresa} • ${formatarVinculo(trab.vinculo)}) • Área: ${docItem.area}`;
       document.getElementById('upload-arquivo').value = '';
       document.getElementById('upload-arquivo-info').textContent = 'Selecione PDF ou imagem (até 700 KB para pré-visualização imediata).';
       document.getElementById('upload-validade').value = envExistente?.validade
@@ -1597,7 +1629,7 @@
       const podeAvaliar = !ehFornecedor() && podeLiberarArea(docItem.area);
 
       document.getElementById('conf-titulo-doc').textContent = docItem.nome;
-      document.getElementById('conf-subtitulo').textContent = `${trab.empresa} • ${trab.nome} (${trab.funcao})`;
+      document.getElementById('conf-subtitulo').textContent = `${trab.empresa} • ${trab.nome} (${formatarVinculo(trab.vinculo)} • ${trab.funcao})`;
       document.getElementById('conf-nome-arquivo').textContent = env.nomeArquivo || 'Documento.pdf';
       document.getElementById('conf-data-envio').textContent = `Enviado em ${formatarDataBR(env.dataEnvio)}`;
       document.getElementById('conf-area').textContent = docItem.area === 'SST' ? 'Segurança do Trabalho (SST)' : 'Departamento Pessoal (DP)';
@@ -1730,6 +1762,7 @@
     function abrirModalNovoTrabalhador() {
       document.getElementById('novo-trab-nome').value = '';
       document.getElementById('novo-trab-cpf').value = '';
+      document.getElementById('novo-trab-vinculo').value = 'CLT';
       document.getElementById('novo-trab-funcao').value = '';
       const empInput = document.getElementById('novo-trab-empresa');
 
@@ -1750,6 +1783,7 @@
       event.preventDefault();
       const nome = document.getElementById('novo-trab-nome').value.trim();
       const cpf = document.getElementById('novo-trab-cpf').value.trim();
+      const vinculo = document.getElementById('novo-trab-vinculo').value || 'CLT';
       const empresa = ehFornecedor()
         ? empresaDoUsuario()
         : document.getElementById('novo-trab-empresa').value.trim();
@@ -1762,6 +1796,7 @@
         id: novoId,
         nome,
         cpf,
+        vinculo,
         empresa,
         funcao,
         atualizadoEm: new Date().toISOString()
@@ -1773,7 +1808,7 @@
         state.trabalhadorSelecionadoPortal = novoId;
         fecharModal('modal-trabalhador');
         renderizarTudo();
-        mostrarToast(`Trabalhador "${nome}" cadastrado em ${empresa}.`);
+        mostrarToast(`"${nome}" (${formatarVinculo(vinculo)}) cadastrado em ${empresa}.`);
       } catch (err) {
         mostrarToast(`Erro ao cadastrar trabalhador: ${err.message}`);
       }
@@ -1982,11 +2017,11 @@
 
     function exportarCSV() {
       const linhas = [
-        ['Empresa', 'Trabalhador', 'CPF', 'Funcao', 'Status_Liberacao', 'DP_Liberados', 'DP_Total', 'SST_Liberados', 'SST_Total']
+        ['Empresa', 'Trabalhador', 'CPF', 'Vinculo', 'Funcao', 'Status_Liberacao', 'DP_Liberados', 'DP_Total', 'SST_Liberados', 'SST_Total']
       ];
       for (const t of state.trabalhadores) {
         const r = calcularResumoTrabalhador(t.id);
-        linhas.push([t.empresa, t.nome, t.cpf, t.funcao, r.statusGeral, r.dp.aprovados, r.dp.total, r.sst.aprovados, r.sst.total]);
+        linhas.push([t.empresa, t.nome, t.cpf, formatarVinculo(t.vinculo), t.funcao, r.statusGeral, r.dp.aprovados, r.dp.total, r.sst.aprovados, r.sst.total]);
       }
       const csv = linhas.map((row) => row.map((c) => `"${String(c ?? '').replace(/"/g, '""')}"`).join(';')).join('\n');
       const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
