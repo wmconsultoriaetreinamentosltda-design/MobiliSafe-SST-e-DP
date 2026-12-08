@@ -60,7 +60,7 @@
           </label>
           <input id="login-senha-input" type="password" required placeholder="Digite sua senha do Firebase"
             class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500" />
-          <p id="login-dica-senha" class="text-[11px] text-slate-500 mt-1.5">A hierarquia será carregada automaticamente de <code>usuarios/{uid}</code> após o login.</p>
+          <p id="login-dica-senha" class="text-[11px] text-slate-500 mt-1.5">A hierarquia e a empresa vinculada serão carregadas de <code>usuarios/{uid}</code>.</p>
         </div>
 
         <div id="login-erro-box" class="hidden rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-xs font-medium text-rose-700"></div>
@@ -93,7 +93,7 @@
               Conectando...
             </span>
           </div>
-          <p class="text-xs text-slate-400 hidden sm:block truncate">www.mobiliasafesst.com.br • Mobilização de Trabalhadores &amp; Conferência SST / DP</p>
+          <p id="subtitulo-cabecalho-usuario" class="text-xs text-slate-400 hidden sm:block truncate">www.mobiliasafesst.com.br • Mobilização de Trabalhadores &amp; Conferência SST / DP</p>
         </div>
       </div>
 
@@ -172,6 +172,10 @@
             <p class="text-xs text-slate-500 mt-0.5">Calculado automaticamente a partir dos documentos obrigatórios de DP e SST</p>
           </div>
           <div class="flex flex-col sm:flex-row gap-2.5">
+            <select id="filtro-empresa-equipe" onchange="renderizarTabelaTrabalhadores(); renderizarFilaConferencia();"
+              class="px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-sky-500">
+              <option value="TODAS">Todas as empresas</option>
+            </select>
             <input id="busca-trabalhador" type="text" oninput="renderizarTabelaTrabalhadores()"
               placeholder="Buscar nome, CPF ou empresa..."
               class="px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500" />
@@ -540,7 +544,7 @@
           <form onsubmit="cadastrarNovoPerfil(event)" class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
             <p class="text-xs font-bold text-slate-800 uppercase">Cadastrar Novo Perfil / Usuário</p>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <input id="cad-perfil-nome" type="text" required placeholder="Nome do perfil (ex.: SST Obra Norte)"
+              <input id="cad-perfil-nome" type="text" required placeholder="Nome do perfil (ex.: Fornecedor Alfa)"
                 class="px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white" />
               <select id="cad-perfil-papel"
                 class="px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white">
@@ -551,7 +555,7 @@
               </select>
               <input id="cad-perfil-email" type="email" required placeholder="E-mail do usuário"
                 class="px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white" />
-              <input id="cad-perfil-senha" type="password" placeholder="Senha opcional (local)"
+              <input id="cad-perfil-empresa" type="text" placeholder="Empresa (obrigatório p/ Fornecedor)"
                 class="px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white" />
             </div>
             <div class="flex justify-end">
@@ -724,7 +728,7 @@
       },
       FORNECEDOR: {
         rotulo: 'Fornecedor (Postagem de Docs)',
-        descricao: 'Seleciona o trabalhador, posta ou reenvia documentos e acompanha pareceres.',
+        descricao: 'Seleciona o trabalhador da sua empresa, posta ou reenvia documentos e acompanha pareceres.',
         abaPadrao: 'portal',
         podeAvaliar: []
       }
@@ -741,6 +745,10 @@
       return null;
     }
 
+    function normalizarEmpresa(valor) {
+      return String(valor || '').trim().toLowerCase();
+    }
+
     function criarPerfisPadrao() {
       return [
         {
@@ -748,6 +756,7 @@
           nome: 'Equipe de Avaliação (SST + DP)',
           email: 'avaliacao@mobiliasafesst.com.br',
           papel: 'AVALIADOR_GERAL',
+          empresa: '',
           senha: '',
           padrao: true
         },
@@ -756,6 +765,7 @@
           nome: 'Equipe de Avaliação (SST)',
           email: 'sst@mobiliasafesst.com.br',
           papel: 'AVALIADOR_SST',
+          empresa: '',
           senha: '',
           padrao: true
         },
@@ -764,6 +774,7 @@
           nome: 'Equipe de Avaliação (DP)',
           email: 'dp@mobiliasafesst.com.br',
           papel: 'AVALIADOR_DP',
+          empresa: '',
           senha: '',
           padrao: true
         },
@@ -772,6 +783,7 @@
           nome: 'Fornecedor (Postagem de Docs)',
           email: 'fornecedor@parceiro.com.br',
           papel: 'FORNECEDOR',
+          empresa: '',
           senha: '',
           padrao: true
         }
@@ -787,3 +799,151 @@
     function formatarDataBR(iso) {
       if (!iso) return '—';
       const partes = String(iso).slice(0, 10).split('-');
+      if (partes.length !== 3) return iso;
+      return `${partes[2]}/${partes[1]}/${partes[0]}`;
+    }
+
+    function recalcularValidadePadrao(dias) {
+      const num = Number(dias);
+      return dataRelativa(Number.isFinite(num) && num > 0 ? num : 365);
+    }
+
+    function criarCatalogoPadrao() {
+      return [
+        { id: 'doc-1', nome: '1. Ordem de Serviço (OS)', area: 'SST', validadeDias: 365, obrigatorio: true },
+        { id: 'doc-2', nome: '2. Atestado de Saúde Ocupacional (ASO)', area: 'SST', validadeDias: 365, obrigatorio: true },
+        { id: 'doc-3', nome: '3. Carteira Nacional de Habilitação (CNH)', area: 'DP', validadeDias: 365, obrigatorio: false },
+        { id: 'doc-4', nome: '4. Ficha de EPI', area: 'SST', validadeDias: 365, obrigatorio: true },
+        { id: 'doc-5', nome: '5. Cursos de Formação Profissionalizantes', area: 'DP', validadeDias: 730, obrigatorio: false },
+        { id: 'doc-6', nome: '6. Certificados de Treinamento SSO (Específicos)', area: 'SST', validadeDias: 365, obrigatorio: true },
+        { id: 'doc-7', nome: '7. Crachá de Operador de Equipamentos Móveis', area: 'SST', validadeDias: 365, obrigatorio: false },
+        { id: 'doc-8', nome: '8. Registro Geral (RG)', area: 'DP', validadeDias: 3650, obrigatorio: true },
+        { id: 'doc-9', nome: '9. Cadastro de Pessoa Física (CPF)', area: 'DP', validadeDias: 3650, obrigatorio: true },
+        { id: 'doc-10', nome: '10. CTPS (Qualificação Civil e Contrato de Trabalho)', area: 'DP', validadeDias: 3650, obrigatorio: true },
+        { id: 'doc-11', nome: '11. Ficha de Registro do Empregado', area: 'DP', validadeDias: 3650, obrigatorio: true },
+        { id: 'doc-12', nome: '12. Cartão do SUS', area: 'DP', validadeDias: 3650, obrigatorio: false },
+        { id: 'doc-13', nome: '13. Termo de Constituição Cooperativa', area: 'DP', validadeDias: 365, obrigatorio: false },
+        { id: 'doc-14', nome: '14. Contrato de Estágio (Termo de Compromisso)', area: 'DP', validadeDias: 365, obrigatorio: false },
+        { id: 'doc-15', nome: '15. Contrato de Prestação de Serviço Autônomo', area: 'DP', validadeDias: 365, obrigatorio: false },
+        { id: 'doc-16', nome: '16. Treinamento de Integração de Segurança', area: 'SST', validadeDias: 365, obrigatorio: true },
+        { id: 'nr-10', nome: '17. Treinamento Normativo — NR-10 (Eletricidade)', area: 'SST', validadeDias: 730, obrigatorio: false },
+        { id: 'nr-11', nome: '18. Treinamento Normativo — NR-11 (Movimentação de Cargas)', area: 'SST', validadeDias: 365, obrigatorio: false },
+        { id: 'nr-12', nome: '19. Treinamento Normativo — NR-12 (Máquinas e Equipamentos)', area: 'SST', validadeDias: 365, obrigatorio: false },
+        { id: 'nr-18', nome: '20. Treinamento Normativo — NR-18 (Construção / Trabalho a Quente)', area: 'SST', validadeDias: 365, obrigatorio: false },
+        { id: 'nr-20', nome: '21. Treinamento Normativo — NR-20 (Inflamáveis e Combustíveis)', area: 'SST', validadeDias: 365, obrigatorio: false },
+        { id: 'nr-33', nome: '22. Treinamento Normativo — NR-33 (Espaço Confinado)', area: 'SST', validadeDias: 365, obrigatorio: false },
+        { id: 'nr-35', nome: '23. Treinamento Normativo — NR-35 (Trabalho em Altura)', area: 'SST', validadeDias: 730, obrigatorio: false }
+      ];
+    }
+
+    function mesclarCatalogo(catalogoSalvo) {
+      const padrao = criarCatalogoPadrao();
+      const mapaSalvo = new Map((Array.isArray(catalogoSalvo) ? catalogoSalvo : []).map((item) => [item.id, item]));
+      const resultado = padrao.map((itemPadrao) => {
+        const existente = mapaSalvo.get(itemPadrao.id);
+        if (!existente) return itemPadrao;
+        mapaSalvo.delete(itemPadrao.id);
+        return {
+          ...itemPadrao,
+          obrigatorio: typeof existente.obrigatorio === 'boolean' ? existente.obrigatorio : itemPadrao.obrigatorio,
+          validadeDias: Number(existente.validadeDias) > 0 ? Number(existente.validadeDias) : itemPadrao.validadeDias
+        };
+      });
+      for (const extra of mapaSalvo.values()) {
+        if (extra && extra.id && extra.nome) {
+          resultado.push(extra);
+        }
+      }
+      return resultado;
+    }
+
+    function mesclarPerfis(perfisSalvos) {
+      const padrao = criarPerfisPadrao();
+      const mapaSalvo = new Map((Array.isArray(perfisSalvos) ? perfisSalvos : []).map((p) => [p.id, p]));
+      const resultado = padrao.map((pPadrao) => {
+        const existente = mapaSalvo.get(pPadrao.id);
+        if (!existente) return pPadrao;
+        mapaSalvo.delete(pPadrao.id);
+        return {
+          ...pPadrao,
+          ...existente
+        };
+      });
+      for (const extra of mapaSalvo.values()) {
+        if (extra && extra.id && extra.nome) {
+          resultado.push(extra);
+        }
+      }
+      return resultado;
+    }
+
+    function criarDadosIniciais() {
+      let salvoLocal = null;
+      try {
+        const raw = localStorage.getItem(STORAGE_DADOS_LOCAL_KEY);
+        if (raw) salvoLocal = JSON.parse(raw);
+      } catch (e) {}
+
+      const trabalhadores = Array.isArray(salvoLocal?.trabalhadores) ? salvoLocal.trabalhadores : [];
+      const envios = Array.isArray(salvoLocal?.envios) ? salvoLocal.envios : [];
+
+      return {
+        perfilAtivo: localStorage.getItem(STORAGE_PERFIL_ATIVO_KEY) || salvoLocal?.perfilAtivo || 'perfil-aval-geral',
+        abaAtiva: 'equipe',
+        trabalhadorSelecionadoPortal: trabalhadores[0]?.id || '',
+        perfis: mesclarPerfis(salvoLocal?.perfis),
+        catalogo: mesclarCatalogo(salvoLocal?.catalogo),
+        trabalhadores,
+        envios
+      };
+    }
+
+    function salvarEstadoLocal() {
+      try {
+        localStorage.setItem(STORAGE_DADOS_LOCAL_KEY, JSON.stringify({
+          perfilAtivo: state.perfilAtivo,
+          perfis: state.perfis,
+          catalogo: state.catalogo,
+          trabalhadores: state.trabalhadores,
+          envios: state.envios.map((e) => ({
+            ...e,
+            conteudoPreview: e.conteudoPreview && e.conteudoPreview.length <= 250000 ? e.conteudoPreview : ''
+          }))
+        }));
+      } catch (e) {}
+    }
+
+    let state = criarDadosIniciais();
+    let contextoConferencia = null;
+    let contextoUpload = null;
+    let arquivoTempUpload = null;
+    let perfilPendenteSenha = null;
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'mobiliasafesst';
+    let firestoreRestBase = '';
+    let nuvemConectada = false;
+    let pollingTimer = null;
+    let sessaoAuthNuvem = null;
+
+    function obterEmpresaDoUsuario() {
+      const docUser = sessaoAuthNuvem?.usuarioDoc || {};
+      const perfilAtivo = getPerfilAtivo();
+      return String(
+        docUser.empresa ||
+        docUser.fornecedor ||
+        docUser.razaoSocial ||
+        perfilAtivo?.empresa ||
+        ''
+      ).trim();
+    }
+
+    function ehFornecedor() {
+      const docUser = sessaoAuthNuvem?.usuarioDoc || {};
+      const papelDoc = normalizarPapelHierarquia(
+        docUser.papel || docUser.hierarquia || docUser.perfil || docUser.role
+      );
+      const papelAtivo = getPerfilAtivo()?.papel;
+      return papelDoc === 'FORNECEDOR' || (!papelDoc && papelAtivo === 'FORNECEDOR');
+    }
+
+    function obterTrabalh
