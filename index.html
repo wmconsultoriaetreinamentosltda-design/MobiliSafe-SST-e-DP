@@ -523,7 +523,7 @@
       <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
         <div>
           <h3 class="text-base font-bold text-slate-900">Gestão de Logins e Empresas (Admin Único)</h3>
-          <p class="text-xs text-slate-500 mt-0.5">Crie, vincule ou remova o acesso de cada empresa diretamente pelo painel</p>
+          <p class="text-xs text-slate-500 mt-0.5">Crie, vincule, remova e dispare e-mail automático de liberação pela fila do Firestore</p>
         </div>
         <button onclick="fecharModal('modal-acessos')" class="text-slate-400 hover:text-slate-700 text-xl font-bold px-2">×</button>
       </div>
@@ -558,6 +558,18 @@
                 class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white" />
             </div>
           </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+            <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+              <input id="novo-user-enviar-email" type="checkbox" checked class="rounded border-slate-300 text-sky-600 focus:ring-sky-500" />
+              <span>Enfileirar e-mail automático de boas-vindas (<code class="text-[11px] bg-slate-200/70 px-1 rounded">/mail</code>)</span>
+            </label>
+            <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+              <input id="novo-user-incluir-senha-email" type="checkbox" class="rounded border-slate-300 text-sky-600 focus:ring-sky-500" />
+              <span>Incluir senha inicial no corpo do e-mail</span>
+            </label>
+          </div>
+
           <div class="flex items-center justify-between gap-3 pt-1">
             <span class="text-[11px] text-slate-500">Se o e-mail já existir no Auth com essa senha, ele será vinculado automaticamente à empresa.</span>
             <button id="btn-criar-login-empresa" type="submit"
@@ -582,7 +594,7 @@
   </div>
 
   <script>
-    const STORAGE_AUTH_KEY = 'mobiliasafe_auth_session_v5';
+    const STORAGE_AUTH_KEY = 'mobiliasafe_auth_session_v6';
 
     const FIREBASE_CONFIG = {
       apiKey: "AIzaSyBydE3Kc2fuuNGGlIrGK08uPTzYXqnFM0A",
@@ -596,6 +608,7 @@
 
     const EMAIL_ADMIN_UNICO = '';
     const APP_ID = 'mobiliasafesst';
+    const COLECAO_FILA_EMAIL = 'mail';
 
     function formatarVinculo(vinculo) {
       const mapa = {
@@ -606,6 +619,16 @@
         SOCIO: 'Sócio / Admin'
       };
       return mapa[String(vinculo || 'CLT').toUpperCase()] || 'CLT';
+    }
+
+    function formatarPapelLabel(papel) {
+      const mapa = {
+        ADMIN: 'Administrador Total',
+        AVALIADOR_SST: 'Avaliador SST',
+        AVALIADOR_DP: 'Avaliador DP',
+        FORNECEDOR: 'Empresa Fornecedora'
+      };
+      return mapa[String(papel || '').toUpperCase()] || papel;
     }
 
     // Sequência única 1, 2, 3... começando em DP e terminando no último item de SST (sem duplicidade)
@@ -885,6 +908,22 @@
         const txt = await res.text();
         throw new Error(`HTTP ${res.status}: ${txt.slice(0, 120)}`);
       }
+    }
+
+    async function fsAddRaiz(colecao, dataObj) {
+      const headers = await headersAuth();
+      const fields = {};
+      for (const [k, v] of Object.entries(dataObj)) fields[k] = toFsValue(v);
+      const res = await fetch(urlDocRaiz(colecao, null), {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ fields })
+      });
+      if (!res.ok) {
+        const txt = await res.text();
+        throw new Error(`HTTP ${res.status}: ${txt.slice(0, 120)}`);
+      }
+      return decodeDoc(await res.json());
     }
 
     async function fsDeleteRaiz(colecao, docId) {
@@ -1316,7 +1355,7 @@
       el.textContent = msg;
       el.classList.remove('hidden');
       clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 4000);
+      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 4500);
     }
 
     function fecharModal(id) {
@@ -2092,7 +2131,83 @@
       }
     }
 
-    // ==================== GESTÃO DE ACESSOS E EMPRESAS (ADMIN ÚNICO) ====================
+    // ==================== GESTÃO DE ACESSOS, EMPRESAS & FILA DE E-MAIL (/mail) ====================
+
+    async function enfileirarEmailLiberacaoAcesso({ uid, email, papel, empresa, senha, incluirSenha }) {
+      const portalUrl = window.location.origin && window.location.origin !== 'null'
+        ? `${window.location.origin}${window.location.pathname}`
+        : 'https://www.mobiliasafesst.com.br';
+
+      const perfilTexto = formatarPapelLabel(papel);
+      const linhaEmpresa = empresa ? `Empresa vinculada: ${empresa}` : 'Escopo: Equipe Interna / Avaliadora';
+      const linhaSenha = incluirSenha && senha
+        ? `Senha inicial de acesso: ${senha}\n(Recomendamos alterar sua senha após o primeiro acesso.)`
+        : 'Senha: utilize a senha definida no cadastro ou solicite redefinição na tela de acesso.';
+
+      const linhaSenhaHtml = incluirSenha && senha
+        ? `<p style="margin:8px 0;"><strong>Senha inicial:</strong> <code style="background:#f1f5f9;padding:2px 6px;border-radius:4px;">${escapeHTML(senha)}</code></p>
+           <p style="margin:6px 0;font-size:12px;color:#64748b;">Recomendamos alterar sua senha após o primeiro acesso.</p>`
+        : `<p style="margin:8px 0;font-size:13px;color:#475569;">Utilize a senha cadastrada pelo administrador para acessar o sistema.</p>`;
+
+      const assunto = empresa
+        ? `MobiliaSafe SST — Acesso liberado (${empresa})`
+        : `MobiliaSafe SST — Acesso liberado (${perfilTexto})`;
+
+      const textoPlano = [
+        'Olá,',
+        '',
+        'Seu acesso ao portal MobiliaSafe SST foi liberado com sucesso.',
+        '',
+        `E-mail de login: ${email}`,
+        `Perfil: ${perfilTexto}`,
+        linhaEmpresa,
+        linhaSenha,
+        '',
+        `Link de acesso: ${portalUrl}`,
+        '',
+        'Atenciosamente,',
+        'Equipe MobiliaSafe SST'
+      ].join('\n');
+
+      const htmlCorpo = `
+        <div style="font-family:Arial,Helvetica,sans-serif;max-width:560px;margin:0 auto;padding:24px;border:1px solid #e2e8f0;border-radius:12px;color:#0f172a;">
+          <h2 style="margin:0 0 8px;color:#0284c7;font-size:20px;">MobiliaSafe SST — Acesso Liberado</h2>
+          <p style="margin:0 0 16px;font-size:14px;color:#334155;">Olá! Seu cadastro foi liberado no portal de mobilização e conferência documental.</p>
+          <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:14px;margin-bottom:16px;font-size:14px;">
+            <p style="margin:4px 0;"><strong>Login (E-mail):</strong> ${escapeHTML(email)}</p>
+            <p style="margin:4px 0;"><strong>Perfil:</strong> ${escapeHTML(perfilTexto)}</p>
+            ${empresa ? `<p style="margin:4px 0;"><strong>Empresa:</strong> ${escapeHTML(empresa)}</p>` : ''}
+            ${linhaSenhaHtml}
+          </div>
+          <p style="margin:0 0 18px;">
+            <a href="${escapeHTML(portalUrl)}" style="display:inline-block;background:#0284c7;color:#ffffff;text-decoration:none;font-weight:bold;padding:10px 18px;border-radius:8px;font-size:14px;">
+              Acessar MobiliaSafe SST
+            </a>
+          </p>
+          <p style="margin:0;font-size:12px;color:#64748b;">Link direto: ${escapeHTML(portalUrl)}</p>
+        </div>
+      `;
+
+      // Formato compatível com a extensão oficial do Firebase "Trigger Email from Firestore"
+      await fsAddRaiz(COLECAO_FILA_EMAIL, {
+        to: [email],
+        message: {
+          subject: assunto,
+          text: textoPlano,
+          html: htmlCorpo
+        },
+        metadata: {
+          tipo: 'LIBERACAO_ACESSO',
+          uid,
+          email,
+          papel,
+          empresa: empresa || '',
+          portalUrl,
+          criadoPor: sessao?.email || '',
+          criadoEm: new Date().toISOString()
+        }
+      });
+    }
 
     async function abrirModalAcessos() {
       if (!ehAdmin()) return;
@@ -2161,6 +2276,8 @@
       const empresa = document.getElementById('novo-user-empresa').value.trim();
       const email = document.getElementById('novo-user-email').value.trim();
       const senha = document.getElementById('novo-user-senha').value.trim();
+      const enviarEmail = document.getElementById('novo-user-enviar-email').checked;
+      const incluirSenha = document.getElementById('novo-user-incluir-senha-email').checked;
       const btn = document.getElementById('btn-criar-login-empresa');
 
       if (papel === 'FORNECEDOR' && !empresa) {
@@ -2198,15 +2315,33 @@
           throw new Error(dataAuth?.error?.message || 'Erro ao criar conta no Firebase Auth.');
         }
 
+        const empresaFinal = papel === 'FORNECEDOR' ? empresa : '';
         const dadosUsuarioDoc = {
           email,
           papel,
-          empresa: papel === 'FORNECEDOR' ? empresa : '',
+          empresa: empresaFinal,
           admin: papel === 'ADMIN',
           criadoEm: new Date().toISOString()
         };
 
         await fsSetRaiz('usuarios', novoUid, dadosUsuarioDoc);
+
+        let avisoEmail = '';
+        if (enviarEmail) {
+          try {
+            await enfileirarEmailLiberacaoAcesso({
+              uid: novoUid,
+              email,
+              papel,
+              empresa: empresaFinal,
+              senha,
+              incluirSenha
+            });
+            avisoEmail = ' E-mail enfileirado em /mail!';
+          } catch (mailErr) {
+            avisoEmail = ` (Acesso salvo, mas falhou ao enfileirar e-mail: ${mailErr.message})`;
+          }
+        }
 
         const idxExistente = state.usuarios.findIndex((u) => u.id === novoUid);
         if (idxExistente >= 0) {
@@ -2220,7 +2355,7 @@
         document.getElementById('novo-user-empresa').value = '';
 
         renderizarListaUsuariosNuvem();
-        mostrarToast(`Acesso salvo e vinculado com sucesso para ${email}!`);
+        mostrarToast(`Acesso salvo para ${email}!${avisoEmail}`);
       } catch (err) {
         mostrarToast(err.message || 'Falha ao cadastrar login.');
       } finally {
