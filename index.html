@@ -627,12 +627,22 @@
         { id: 'nr-33', nome: '22. Treinamento Normativo — NR-33 (Espaço Confinado)', area: 'SST', validadeDias: 365, obrigatorio: false },
         { id: 'nr-35', nome: '23. Treinamento Normativo — NR-35 (Trabalho em Altura)', area: 'SST', validadeDias: 730, obrigatorio: false },
         { id: 'sst-epi-termo', nome: '24. Termo de Responsabilidade e Orientação de EPI (NR-06)', area: 'SST', validadeDias: 365, obrigatorio: false },
-        { id: 'sst-pgr-pcmso', nome: '25. Evidência de PGR / PCMSO Vigente da Empresa', area: 'SST', validadeDias: 365, obrigatorio: false },
-        { id: 'dp-seguro-estagio', nome: '26. Comprovante de Seguro de Acidentes Pessoais (Estágio)', area: 'DP', validadeDias: 365, obrigatorio: false },
-        { id: 'dp-vinculo-coop', nome: '27. Comprovante de Vínculo / Adesão à Cooperativa', area: 'DP', validadeDias: 365, obrigatorio: false },
+        { id: 'sst-pgr', nome: '25. PGR — Programa de Gerenciamento de Riscos', area: 'SST', validadeDias: 365, obrigatorio: false },
+        { id: 'sst-pcmso', nome: '26. PCMSO — Programa de Controle Médico de Saúde Ocupacional', area: 'SST', validadeDias: 365, obrigatorio: false },
+        { id: 'dp-seguro-estagio', nome: '27. Comprovante de Seguro de Acidentes Pessoais (Estágio)', area: 'DP', validadeDias: 365, obrigatorio: false },
         { id: 'dp-contrato-social', nome: '28. Contrato Social / Documento Societário', area: 'DP', validadeDias: 3650, obrigatorio: false },
         { id: 'dp-esocial', nome: '29. Comprovante de Evento / Registro no eSocial', area: 'DP', validadeDias: 365, obrigatorio: false }
       ];
+    }
+
+    function renumerarCatalogoSequencial(lista) {
+      return lista.map((item, idx) => {
+        const nomeSemPrefixo = String(item.nome || '').replace(/^\d+\.\s*/, '').trim();
+        return {
+          ...item,
+          nome: `${idx + 1}. ${nomeSemPrefixo}`
+        };
+      });
     }
 
     let sessao = null;
@@ -859,6 +869,11 @@
       }
     }
 
+    async function fsDeleteArtifact(colecao, docId) {
+      const headers = await headersAuth();
+      await fetch(urlDocArtifact(colecao, docId), { method: 'DELETE', headers }).catch(() => {});
+    }
+
     async function fsListArtifact(colecao) {
       const headers = await headersAuth();
       const res = await fetch(urlDocArtifact(colecao, null), { method: 'GET', headers });
@@ -976,24 +991,40 @@
         state.abaAtiva = ehAvaliador() ? 'liberacoes' : 'empresa';
       }
 
-      // 1. Carrega Catálogo
+      // 1. Carrega Catálogo sem duplicações e em ordem sequencial (1..N)
+      const idsObsoletos = new Set(['sst-apr-pt', 'sst-pgr-pcmso']);
       const catCloud = await fsListArtifact('catalogo').catch(() => []);
       if (Array.isArray(catCloud) && catCloud.length > 0) {
         const padrao = criarCatalogoPadrao();
-        const mapa = new Map(catCloud.map((c) => [c.id, c]));
+        const mapa = new Map();
+        for (const c of catCloud) {
+          if (idsObsoletos.has(c.id)) {
+            if (ehAdmin()) await fsDeleteArtifact('catalogo', c.id);
+            continue;
+          }
+          mapa.set(c.id, c);
+        }
         const mesclado = padrao.map((p) => {
           const ex = mapa.get(p.id);
           if (!ex) return p;
           mapa.delete(p.id);
-          return { ...p, ...ex };
+          return {
+            ...p,
+            area: ex.area || p.area,
+            validadeDias: ex.validadeDias ?? p.validadeDias,
+            obrigatorio: typeof ex.obrigatorio === 'boolean' ? ex.obrigatorio : p.obrigatorio
+          };
         });
         for (const extra of mapa.values()) {
-          if (extra.id !== 'sst-apr-pt') mesclado.push(extra);
+          mesclado.push(extra);
         }
-        state.catalogo = mesclado;
-      } else if (ehAdmin()) {
-        for (const item of state.catalogo) {
-          await fsSetArtifact('catalogo', item.id, item).catch(() => {});
+        state.catalogo = renumerarCatalogoSequencial(mesclado);
+      } else {
+        state.catalogo = renumerarCatalogoSequencial(criarCatalogoPadrao());
+        if (ehAdmin()) {
+          for (const item of state.catalogo) {
+            await fsSetArtifact('catalogo', item.id, item).catch(() => {});
+          }
         }
       }
 
@@ -1818,6 +1849,7 @@
 
     function renderizarCatalogoRegras() {
       if (!ehAdmin()) return;
+      state.catalogo = renumerarCatalogoSequencial(state.catalogo);
       const tbody = document.getElementById('tabela-catalogo-regras');
       tbody.innerHTML = state.catalogo.map((d) => {
         const badgeArea = d.area === 'SST'
@@ -1865,21 +1897,31 @@
     async function criarTipoDocumento(event) {
       event.preventDefault();
       if (!ehAdmin()) return;
-      const nome = document.getElementById('novo-doc-nome').value.trim();
+      const nomeBruto = document.getElementById('novo-doc-nome').value.trim().replace(/^\d+\.\s*/, '');
       const area = document.getElementById('novo-doc-area').value;
       const validadeDias = Math.max(1, Number(document.getElementById('novo-doc-validade').value) || 365);
       const obrigatorio = document.getElementById('novo-doc-obrigatorio').checked;
-      if (!nome) return;
+      if (!nomeBruto) return;
 
       const novoId = `custom-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-      const novoItem = { id: novoId, nome, area, validadeDias, obrigatorio };
+      const proximoNumero = state.catalogo.length + 1;
+      const novoItem = {
+        id: novoId,
+        nome: `${proximoNumero}. ${nomeBruto}`,
+        area,
+        validadeDias,
+        obrigatorio
+      };
 
       try {
-        await fsSetArtifact('catalogo', novoId, novoItem);
         state.catalogo.push(novoItem);
+        state.catalogo = renumerarCatalogoSequencial(state.catalogo);
+        for (const docItem of state.catalogo) {
+          await fsSetArtifact('catalogo', docItem.id, docItem);
+        }
         fecharModal('modal-documento');
         renderizarTudo();
-        mostrarToast(`Documento "${nome}" adicionado ao catálogo.`);
+        mostrarToast(`Documento "${novoItem.nome}" adicionado ao catálogo.`);
       } catch (err) {
         mostrarToast(`Erro ao adicionar documento: ${err.message}`);
       }
