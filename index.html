@@ -198,9 +198,9 @@
             <div class="flex flex-wrap gap-2.5">
               <select id="filtro-area-fila" onchange="renderizarFilaConferencia()"
                 class="px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-sky-500">
-                <option value="TODAS">Todas as áreas (SST + DP)</option>
-                <option value="SST">Segurança do Trabalho (SST)</option>
+                <option value="TODAS">Todas as áreas (DP + SST)</option>
                 <option value="DP">Departamento Pessoal (DP)</option>
+                <option value="SST">Segurança do Trabalho (SST)</option>
               </select>
               <select id="filtro-status-fila" onchange="renderizarFilaConferencia()"
                 class="px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-sky-500">
@@ -282,7 +282,7 @@
           <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h2 class="text-base font-bold text-slate-900">Catálogo de Documentos &amp; Bloqueio de Mobilização</h2>
-              <p class="text-xs text-slate-500 mt-0.5">Gerencie quais documentos são exigidos das empresas para liberação</p>
+              <p class="text-xs text-slate-500 mt-0.5">Sequência numérica do 1 ao último: inicia em DP e segue até SST</p>
             </div>
             <button onclick="abrirModalNovoDocumento()"
               class="px-4 py-2 rounded-lg text-sm font-semibold bg-sky-600 hover:bg-sky-500 text-white transition shrink-0">
@@ -487,8 +487,8 @@
           <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Área Responsável</label>
           <select id="novo-doc-area"
             class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-sky-500">
-            <option value="SST">Segurança do Trabalho (SST)</option>
             <option value="DP">Departamento Pessoal (DP)</option>
+            <option value="SST">Segurança do Trabalho (SST)</option>
           </select>
         </div>
         <div>
@@ -601,42 +601,52 @@
       return mapa[String(vinculo || 'CLT').toUpperCase()] || 'CLT';
     }
 
+    // Sequência única 1, 2, 3... começando em DP e terminando no último item de SST
     function criarCatalogoPadrao() {
       return [
-        { id: 'doc-1', nome: '1. Ordem de Serviço (OS)', area: 'SST', validadeDias: 365, obrigatorio: true },
-        { id: 'doc-2', nome: '2. Atestado de Saúde Ocupacional (ASO)', area: 'SST', validadeDias: 365, obrigatorio: true },
-        { id: 'doc-3', nome: '3. Carteira Nacional de Habilitação (CNH)', area: 'DP', validadeDias: 365, obrigatorio: false },
-        { id: 'doc-4', nome: '4. Ficha de EPI', area: 'SST', validadeDias: 365, obrigatorio: true },
-        { id: 'doc-5', nome: '5. Cursos de Formação Profissionalizantes', area: 'DP', validadeDias: 730, obrigatorio: false },
-        { id: 'doc-6', nome: '6. Certificados de Treinamento SSO (Específicos)', area: 'SST', validadeDias: 365, obrigatorio: true },
-        { id: 'doc-7', nome: '7. Crachá de Operador de Equipamentos Móveis', area: 'SST', validadeDias: 365, obrigatorio: false },
-        { id: 'doc-8', nome: '8. Registro Geral (RG)', area: 'DP', validadeDias: 3650, obrigatorio: true },
-        { id: 'doc-9', nome: '9. Cadastro de Pessoa Física (CPF)', area: 'DP', validadeDias: 3650, obrigatorio: true },
-        { id: 'doc-10', nome: '10. CTPS (Qualificação Civil e Contrato de Trabalho)', area: 'DP', validadeDias: 3650, obrigatorio: true },
-        { id: 'doc-11', nome: '11. Ficha de Registro do Empregado', area: 'DP', validadeDias: 3650, obrigatorio: true },
-        { id: 'doc-12', nome: '12. Cartão do SUS', area: 'DP', validadeDias: 3650, obrigatorio: false },
-        { id: 'doc-13', nome: '13. Termo de Constituição Cooperativa', area: 'DP', validadeDias: 365, obrigatorio: false },
-        { id: 'doc-14', nome: '14. Contrato de Estágio (Termo de Compromisso)', area: 'DP', validadeDias: 365, obrigatorio: false },
-        { id: 'doc-15', nome: '15. Contrato de Prestação de Serviço Autônomo', area: 'DP', validadeDias: 365, obrigatorio: false },
-        { id: 'doc-16', nome: '16. Treinamento de Integração de Segurança', area: 'SST', validadeDias: 365, obrigatorio: true },
-        { id: 'nr-10', nome: '17. Treinamento Normativo — NR-10 (Eletricidade)', area: 'SST', validadeDias: 730, obrigatorio: false },
-        { id: 'nr-11', nome: '18. Treinamento Normativo — NR-11 (Movimentação de Cargas)', area: 'SST', validadeDias: 365, obrigatorio: false },
-        { id: 'nr-12', nome: '19. Treinamento Normativo — NR-12 (Máquinas e Equipamentos)', area: 'SST', validadeDias: 365, obrigatorio: false },
-        { id: 'nr-18', nome: '20. Treinamento Normativo — NR-18 (Construção / Trabalho a Quente)', area: 'SST', validadeDias: 365, obrigatorio: false },
-        { id: 'nr-20', nome: '21. Treinamento Normativo — NR-20 (Inflamáveis e Combustíveis)', area: 'SST', validadeDias: 365, obrigatorio: false },
-        { id: 'nr-33', nome: '22. Treinamento Normativo — NR-33 (Espaço Confinado)', area: 'SST', validadeDias: 365, obrigatorio: false },
-        { id: 'nr-35', nome: '23. Treinamento Normativo — NR-35 (Trabalho em Altura)', area: 'SST', validadeDias: 730, obrigatorio: false },
-        { id: 'sst-epi-termo', nome: '24. Termo de Responsabilidade e Orientação de EPI (NR-06)', area: 'SST', validadeDias: 365, obrigatorio: false },
-        { id: 'sst-pgr', nome: '25. PGR — Programa de Gerenciamento de Riscos', area: 'SST', validadeDias: 365, obrigatorio: false },
-        { id: 'sst-pcmso', nome: '26. PCMSO — Programa de Controle Médico de Saúde Ocupacional', area: 'SST', validadeDias: 365, obrigatorio: false },
-        { id: 'dp-seguro-estagio', nome: '27. Comprovante de Seguro de Acidentes Pessoais (Estágio)', area: 'DP', validadeDias: 365, obrigatorio: false },
-        { id: 'dp-contrato-social', nome: '28. Contrato Social / Documento Societário', area: 'DP', validadeDias: 3650, obrigatorio: false },
-        { id: 'dp-esocial', nome: '29. Comprovante de Evento / Registro no eSocial', area: 'DP', validadeDias: 365, obrigatorio: false }
+        { id: 'doc-8', nome: '1. Registro Geral (RG)', area: 'DP', validadeDias: 3650, obrigatorio: true },
+        { id: 'doc-9', nome: '2. Cadastro de Pessoa Física (CPF)', area: 'DP', validadeDias: 3650, obrigatorio: true },
+        { id: 'doc-10', nome: '3. CTPS (Qualificação Civil e Contrato de Trabalho)', area: 'DP', validadeDias: 3650, obrigatorio: true },
+        { id: 'doc-11', nome: '4. Ficha de Registro do Empregado', area: 'DP', validadeDias: 3650, obrigatorio: true },
+        { id: 'doc-3', nome: '5. Carteira Nacional de Habilitação (CNH)', area: 'DP', validadeDias: 365, obrigatorio: false },
+        { id: 'doc-5', nome: '6. Cursos de Formação Profissionalizantes', area: 'DP', validadeDias: 730, obrigatorio: false },
+        { id: 'doc-12', nome: '7. Cartão do SUS', area: 'DP', validadeDias: 3650, obrigatorio: false },
+        { id: 'doc-14', nome: '8. Contrato de Estágio (Termo de Compromisso)', area: 'DP', validadeDias: 365, obrigatorio: false },
+        { id: 'dp-seguro-estagio', nome: '9. Comprovante de Seguro de Acidentes Pessoais (Estágio)', area: 'DP', validadeDias: 365, obrigatorio: false },
+        { id: 'dp-contrato-social', nome: '10. Contrato Social / Documento Societário', area: 'DP', validadeDias: 3650, obrigatorio: false },
+        { id: 'dp-esocial', nome: '11. Comprovante de Evento / Registro no eSocial', area: 'DP', validadeDias: 365, obrigatorio: false },
+
+        { id: 'doc-1', nome: '12. Ordem de Serviço (OS)', area: 'SST', validadeDias: 365, obrigatorio: true },
+        { id: 'doc-2', nome: '13. Atestado de Saúde Ocupacional (ASO)', area: 'SST', validadeDias: 365, obrigatorio: true },
+        { id: 'doc-4', nome: '14. Ficha de EPI', area: 'SST', validadeDias: 365, obrigatorio: true },
+        { id: 'doc-6', nome: '15. Certificados de Treinamento SSO (Específicos)', area: 'SST', validadeDias: 365, obrigatorio: true },
+        { id: 'doc-7', nome: '16. Crachá de Operador de Equipamentos Móveis', area: 'SST', validadeDias: 365, obrigatorio: false },
+        { id: 'doc-16', nome: '17. Treinamento de Integração de Segurança', area: 'SST', validadeDias: 365, obrigatorio: true },
+        { id: 'nr-10', nome: '18. Treinamento Normativo — NR-10 (Eletricidade)', area: 'SST', validadeDias: 730, obrigatorio: false },
+        { id: 'nr-11', nome: '19. Treinamento Normativo — NR-11 (Movimentação de Cargas)', area: 'SST', validadeDias: 365, obrigatorio: false },
+        { id: 'nr-12', nome: '20. Treinamento Normativo — NR-12 (Máquinas e Equipamentos)', area: 'SST', validadeDias: 365, obrigatorio: false },
+        { id: 'nr-18', nome: '21. Treinamento Normativo — NR-18 (Construção / Trabalho a Quente)', area: 'SST', validadeDias: 365, obrigatorio: false },
+        { id: 'nr-20', nome: '22. Treinamento Normativo — NR-20 (Inflamáveis e Combustíveis)', area: 'SST', validadeDias: 365, obrigatorio: false },
+        { id: 'nr-33', nome: '23. Treinamento Normativo — NR-33 (Espaço Confinado)', area: 'SST', validadeDias: 365, obrigatorio: false },
+        { id: 'nr-35', nome: '24. Treinamento Normativo — NR-35 (Trabalho em Altura)', area: 'SST', validadeDias: 730, obrigatorio: false },
+        { id: 'sst-epi-termo', nome: '25. Termo de Responsabilidade e Orientação de EPI (NR-06)', area: 'SST', validadeDias: 365, obrigatorio: false },
+        { id: 'sst-pgr', nome: '26. PGR — Programa de Gerenciamento de Riscos', area: 'SST', validadeDias: 365, obrigatorio: false },
+        { id: 'sst-pcmso', nome: '27. PCMSO — Programa de Controle Médico de Saúde Ocupacional', area: 'SST', validadeDias: 365, obrigatorio: false }
       ];
     }
 
     function renumerarCatalogoSequencial(lista) {
-      return lista.map((item, idx) => {
+      const ordemArea = { DP: 0, SST: 1 };
+      const ordenados = [...lista].sort((a, b) => {
+        const pa = ordemArea[a.area] ?? 9;
+        const pb = ordemArea[b.area] ?? 9;
+        if (pa !== pb) return pa - pb;
+        const numA = parseInt(String(a.nome || '').match(/^(\d+)\./)?.[1] || '9999', 10);
+        const numB = parseInt(String(b.nome || '').match(/^(\d+)\./)?.[1] || '9999', 10);
+        return numA - numB;
+      });
+
+      return ordenados.map((item, idx) => {
         const nomeSemPrefixo = String(item.nome || '').replace(/^\d+\.\s*/, '').trim();
         return {
           ...item,
@@ -648,7 +658,7 @@
     let sessao = null;
     let state = {
       abaAtiva: 'empresa',
-      catalogo: criarCatalogoPadrao(),
+      catalogo: renumerarCatalogoSequencial(criarCatalogoPadrao()),
       trabalhadores: [],
       envios: [],
       usuarios: [],
@@ -991,7 +1001,7 @@
         state.abaAtiva = ehAvaliador() ? 'liberacoes' : 'empresa';
       }
 
-      // 1. Carrega Catálogo sem duplicações e em ordem sequencial (1..N)
+      // 1. Carrega Catálogo na ordem DP -> SST (1 até o último)
       const idsObsoletos = new Set(['sst-apr-pt', 'sst-pgr-pcmso']);
       const catCloud = await fsListArtifact('catalogo').catch(() => []);
       if (Array.isArray(catCloud) && catCloud.length > 0) {
@@ -1888,7 +1898,7 @@
     function abrirModalNovoDocumento() {
       if (!ehAdmin()) return;
       document.getElementById('novo-doc-nome').value = '';
-      document.getElementById('novo-doc-area').value = 'SST';
+      document.getElementById('novo-doc-area').value = 'DP';
       document.getElementById('novo-doc-validade').value = '365';
       document.getElementById('novo-doc-obrigatorio').checked = true;
       document.getElementById('modal-documento').classList.remove('hidden');
@@ -1904,10 +1914,9 @@
       if (!nomeBruto) return;
 
       const novoId = `custom-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-      const proximoNumero = state.catalogo.length + 1;
       const novoItem = {
         id: novoId,
-        nome: `${proximoNumero}. ${nomeBruto}`,
+        nome: `${state.catalogo.length + 1}. ${nomeBruto}`,
         area,
         validadeDias,
         obrigatorio
@@ -1921,7 +1930,7 @@
         }
         fecharModal('modal-documento');
         renderizarTudo();
-        mostrarToast(`Documento "${novoItem.nome}" adicionado ao catálogo.`);
+        mostrarToast(`Documento "${novoItem.nome}" adicionado na sequência DP → SST.`);
       } catch (err) {
         mostrarToast(`Erro ao adicionar documento: ${err.message}`);
       }
