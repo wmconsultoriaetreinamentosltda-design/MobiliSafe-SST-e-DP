@@ -523,7 +523,7 @@
       <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
         <div>
           <h3 class="text-base font-bold text-slate-900">Gestão de Logins e Empresas (Admin Único)</h3>
-          <p class="text-xs text-slate-500 mt-0.5">Crie, vincule ou remova o acesso de cada empresa diretamente pelo painel</p>
+          <p class="text-xs text-slate-500 mt-0.5">Crie, vincule, remova totalmente do banco e dispare e-mail automático com login e senha</p>
         </div>
         <button onclick="fecharModal('modal-acessos')" class="text-slate-400 hover:text-slate-700 text-xl font-bold px-2">×</button>
       </div>
@@ -558,8 +558,20 @@
                 class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white" />
             </div>
           </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+            <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+              <input id="novo-user-enviar-email" type="checkbox" checked class="rounded border-slate-300 text-sky-600 focus:ring-sky-500" />
+              <span>Enviar e-mail automático de boas-vindas</span>
+            </label>
+            <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+              <input id="novo-user-incluir-senha-email" type="checkbox" checked class="rounded border-slate-300 text-sky-600 focus:ring-sky-500" />
+              <span>Incluir login e senha no e-mail enviado</span>
+            </label>
+          </div>
+
           <div class="flex items-center justify-between gap-3 pt-1">
-            <span class="text-[11px] text-slate-500">Se o e-mail já existir no Auth com essa senha, ele será vinculado automaticamente à empresa.</span>
+            <span class="text-[11px] text-slate-500">Dispara imediatamente pela API EmailJS e registra histórico em <code class="bg-slate-200/70 px-1 rounded">/mail</code>.</span>
             <button id="btn-criar-login-empresa" type="submit"
               class="px-4 py-2 rounded-lg text-xs font-semibold bg-sky-600 hover:bg-sky-500 text-white transition shrink-0">
               Salvar Login
@@ -582,7 +594,7 @@
   </div>
 
   <script>
-    const STORAGE_AUTH_KEY = 'mobiliasafe_auth_session_v5';
+    const STORAGE_AUTH_KEY = 'mobiliasafe_auth_session_v8';
 
     const FIREBASE_CONFIG = {
       apiKey: "AIzaSyBydE3Kc2fuuNGGlIrGK08uPTzYXqnFM0A",
@@ -594,8 +606,17 @@
       measurementId: "G-H8JN9BWZZ2"
     };
 
+    // ==================== CONFIGURAÇÃO EMAILJS (DISPARO AUTOMÁTICO DIRETO) ====================
+    // Crie sua conta gratuita em https://www.emailjs.com/ e substitua os 3 valores abaixo:
+    const EMAILJS_CONFIG = {
+      SERVICE_ID: "SEU_SERVICE_ID",
+      TEMPLATE_ID: "SEU_TEMPLATE_ID",
+      PUBLIC_KEY: "SUA_PUBLIC_KEY"
+    };
+
     const EMAIL_ADMIN_UNICO = '';
     const APP_ID = 'mobiliasafesst';
+    const COLECAO_FILA_EMAIL = 'mail';
 
     function formatarVinculo(vinculo) {
       const mapa = {
@@ -606,6 +627,16 @@
         SOCIO: 'Sócio / Admin'
       };
       return mapa[String(vinculo || 'CLT').toUpperCase()] || 'CLT';
+    }
+
+    function formatarPapelLabel(papel) {
+      const mapa = {
+        ADMIN: 'Administrador Total',
+        AVALIADOR_SST: 'Avaliador SST',
+        AVALIADOR_DP: 'Avaliador DP',
+        FORNECEDOR: 'Empresa Fornecedora'
+      };
+      return mapa[String(papel || '').toUpperCase()] || papel;
     }
 
     // Sequência única 1, 2, 3... começando em DP e terminando no último item de SST (sem duplicidade)
@@ -704,7 +735,7 @@
     let contextoUpload = null;
     let arquivoTempUpload = null;
 
-    // ==================== HIERARQUIA & PERMISSÕES (LIBERAÇÃO TOTAL AO ADMIN) ====================
+    // ==================== HIERARQUIA & PERMISSÕES ====================
 
     function normalizarPapel(valor, email = '', docUser = {}) {
       const em = String(email || '').trim().toLowerCase();
@@ -885,6 +916,22 @@
         const txt = await res.text();
         throw new Error(`HTTP ${res.status}: ${txt.slice(0, 120)}`);
       }
+    }
+
+    async function fsAddRaiz(colecao, dataObj) {
+      const headers = await headersAuth();
+      const fields = {};
+      for (const [k, v] of Object.entries(dataObj)) fields[k] = toFsValue(v);
+      const res = await fetch(urlDocRaiz(colecao, null), {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ fields })
+      });
+      if (!res.ok) {
+        const txt = await res.text();
+        throw new Error(`HTTP ${res.status}: ${txt.slice(0, 120)}`);
+      }
+      return decodeDoc(await res.json());
     }
 
     async function fsDeleteRaiz(colecao, docId) {
@@ -1249,7 +1296,6 @@
       return state.envios.find((e) => e.trabalhadorId === trabalhadorId && e.docId === docId) || null;
     }
 
-    // A liberação (APTO) só existe quando TODOS os documentos obrigatórios estiverem APROVADOS e não vencidos
     function calcularResumoTrabalhador(trabalhadorId) {
       const obrigatorios = state.catalogo.filter((d) => d.obrigatorio);
       const calcArea = (area) => {
@@ -1316,7 +1362,7 @@
       el.textContent = msg;
       el.classList.remove('hidden');
       clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 4000);
+      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 5500);
     }
 
     function fecharModal(id) {
@@ -1374,16 +1420,67 @@
         return;
       }
       const usr = state.usuarios.find((u) => u.id === userId);
-      const ok = confirm(`Deseja remover o cadastro de acesso de "${usr?.email || userId}"?`);
+      const emailAlvo = String(usr?.email || '').trim().toLowerCase();
+      const empresaAlvo = String(usr?.empresa || '').trim();
+
+      const ok = confirm(`Deseja remover totalmente do banco de dados o cadastro de "${usr?.email || userId}" (incluindo registros da fila /mail)?`);
       if (!ok) return;
+
+      let apagarDadosEmpresa = false;
+      if (empresaAlvo) {
+        const outrosUsuariosMesmaEmpresa = state.usuarios.filter(
+          (u) => u.id !== userId && String(u.empresa || '').trim() === empresaAlvo
+        );
+        if (outrosUsuariosMesmaEmpresa.length === 0) {
+          apagarDadosEmpresa = confirm(
+            `Deseja apagar também TODOS os colaboradores e documentos da empresa "${empresaAlvo}" do banco de dados?`
+          );
+        }
+      }
 
       try {
         await fsDeleteRaiz('usuarios', userId);
+
+        const docsMail = await fsListRaiz(COLECAO_FILA_EMAIL).catch(() => []);
+        const mailsDoUsuario = docsMail.filter((m) => {
+          const metaUid = String(m?.metadata?.uid || '').trim();
+          const metaEmail = String(m?.metadata?.email || '').trim().toLowerCase();
+          const destinatarios = Array.isArray(m?.to)
+            ? m.to.map((d) => String(d || '').trim().toLowerCase())
+            : [];
+          return (metaUid && metaUid === userId) ||
+                 (emailAlvo && (metaEmail === emailAlvo || destinatarios.includes(emailAlvo)));
+        });
+
+        await Promise.all(
+          mailsDoUsuario.map((m) => fsDeleteRaiz(COLECAO_FILA_EMAIL, m.id).catch(() => {}))
+        );
+
+        if (apagarDadosEmpresa && empresaAlvo) {
+          const trabsEmpresa = state.trabalhadores.filter((t) => String(t.empresa || '').trim() === empresaAlvo);
+          const enviosEmpresa = state.envios.filter((e) => String(e.empresa || '').trim() === empresaAlvo);
+
+          await Promise.all([
+            ...trabsEmpresa.map((t) => fsDeleteArtifact('trabalhadores', t.id).catch(() => {})),
+            ...enviosEmpresa.map((e) => fsDeleteArtifact('envios', e.id).catch(() => {}))
+          ]);
+
+          state.trabalhadores = state.trabalhadores.filter((t) => String(t.empresa || '').trim() !== empresaAlvo);
+          state.envios = state.envios.filter((e) => String(e.empresa || '').trim() !== empresaAlvo);
+          if (!state.trabalhadores.some((t) => t.id === state.trabalhadorSelecionadoPortal)) {
+            state.trabalhadorSelecionadoPortal = state.trabalhadores[0]?.id || '';
+          }
+        }
+
         state.usuarios = state.usuarios.filter((u) => u.id !== userId);
-        renderizarListaUsuariosNuvem();
-        mostrarToast('Acesso removido do banco.');
+        renderizarTudo();
+        mostrarToast(
+          apagarDadosEmpresa
+            ? `Acesso de "${usr?.email || userId}" e dados de "${empresaAlvo}" removidos totalmente do banco!`
+            : `Acesso de "${usr?.email || userId}" e registros em /mail removidos totalmente do banco!`
+        );
       } catch (err) {
-        mostrarToast(`Erro ao remover acesso: ${err.message}`);
+        mostrarToast(`Erro ao remover acesso do banco: ${err.message}`);
       }
     }
 
@@ -2092,7 +2189,120 @@
       }
     }
 
-    // ==================== GESTÃO DE ACESSOS E EMPRESAS (ADMIN ÚNICO) ====================
+    // ==================== DISPARO AUTOMÁTICO DE E-MAIL (EMAILJS + REGISTRO /mail) ====================
+
+    async function enviarEmailLiberacaoAcesso({ uid, email, papel, empresa, senha, incluirSenha }) {
+      const portalUrl = window.location.origin && window.location.origin !== 'null'
+        ? `${window.location.origin}${window.location.pathname}`
+        : 'https://www.mobiliasafesst.com.br';
+
+      const perfilTexto = formatarPapelLabel(papel);
+      const linhaEmpresa = empresa ? `Empresa vinculada: ${empresa}` : 'Escopo: Equipe Interna / Avaliadora';
+      const senhaParaEmail = incluirSenha && senha
+        ? senha
+        : '(Utilize a senha definida no cadastro pelo administrador)';
+
+      const linhaSenha = incluirSenha && senha
+        ? `Senha de acesso: ${senha}\n(Recomendamos alterar sua senha após o primeiro acesso.)`
+        : 'Senha: utilize a senha definida no cadastro pelo administrador.';
+
+      const assunto = empresa
+        ? `MobiliaSafe SST — Acesso liberado (${empresa})`
+        : `MobiliaSafe SST — Acesso liberado (${perfilTexto})`;
+
+      const textoPlano = [
+        'Olá,',
+        '',
+        'Seu acesso ao portal MobiliaSafe SST foi liberado com sucesso.',
+        '',
+        `Login (E-mail): ${email}`,
+        `Perfil: ${perfilTexto}`,
+        linhaEmpresa,
+        linhaSenha,
+        '',
+        `Link de acesso: ${portalUrl}`,
+        '',
+        'Atenciosamente,',
+        'Equipe MobiliaSafe SST'
+      ].join('\n');
+
+      const htmlCorpo = `
+        <div style="font-family:Arial,Helvetica,sans-serif;max-width:560px;margin:0 auto;padding:24px;border:1px solid #e2e8f0;border-radius:12px;color:#0f172a;">
+          <h2 style="margin:0 0 8px;color:#0284c7;font-size:20px;">MobiliaSafe SST — Acesso Liberado</h2>
+          <p style="margin:0 0 16px;font-size:14px;color:#334155;">Olá! Seu cadastro foi liberado no portal de mobilização e conferência documental.</p>
+          <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:14px;margin-bottom:16px;font-size:14px;">
+            <p style="margin:4px 0;"><strong>Login (E-mail):</strong> ${escapeHTML(email)}</p>
+            <p style="margin:4px 0;"><strong>Perfil:</strong> ${escapeHTML(perfilTexto)}</p>
+            ${empresa ? `<p style="margin:4px 0;"><strong>Empresa:</strong> ${escapeHTML(empresa)}</p>` : ''}
+            <p style="margin:8px 0;"><strong>Senha:</strong> <code style="background:#f1f5f9;padding:2px 6px;border-radius:4px;">${escapeHTML(senhaParaEmail)}</code></p>
+          </div>
+          <p style="margin:0 0 18px;">
+            <a href="${escapeHTML(portalUrl)}" style="display:inline-block;background:#0284c7;color:#ffffff;text-decoration:none;font-weight:bold;padding:10px 18px;border-radius:8px;font-size:14px;">
+              Acessar MobiliaSafe SST
+            </a>
+          </p>
+          <p style="margin:0;font-size:12px;color:#64748b;">Link direto: ${escapeHTML(portalUrl)}</p>
+        </div>
+      `;
+
+      // 1. Grava registro de auditoria na coleção /mail
+      await fsAddRaiz(COLECAO_FILA_EMAIL, {
+        to: [email],
+        message: {
+          subject: assunto,
+          text: textoPlano,
+          html: htmlCorpo
+        },
+        metadata: {
+          tipo: 'LIBERACAO_ACESSO',
+          uid,
+          email,
+          papel,
+          empresa: empresa || '',
+          portalUrl,
+          criadoPor: sessao?.email || '',
+          criadoEm: new Date().toISOString()
+        }
+      }).catch(() => {});
+
+      // 2. Disparo real imediato via API REST do EmailJS
+      const configurado =
+        EMAILJS_CONFIG.SERVICE_ID &&
+        EMAILJS_CONFIG.TEMPLATE_ID &&
+        EMAILJS_CONFIG.PUBLIC_KEY &&
+        !EMAILJS_CONFIG.SERVICE_ID.startsWith('SEU_') &&
+        !EMAILJS_CONFIG.TEMPLATE_ID.startsWith('SEU_') &&
+        !EMAILJS_CONFIG.PUBLIC_KEY.startsWith('SUA_');
+
+      if (!configurado) {
+        throw new Error('Configure SERVICE_ID, TEMPLATE_ID e PUBLIC_KEY do EmailJS no código para o e-mail chegar na caixa de entrada.');
+      }
+
+      const resEmail = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          service_id: EMAILJS_CONFIG.SERVICE_ID,
+          template_id: EMAILJS_CONFIG.TEMPLATE_ID,
+          user_id: EMAILJS_CONFIG.PUBLIC_KEY,
+          template_params: {
+            to_email: email,
+            email: email,
+            subject: assunto,
+            empresa: empresa || 'Equipe Interna / Avaliadora',
+            perfil: perfilTexto,
+            senha: senhaParaEmail,
+            portal_url: portalUrl,
+            mensagem: textoPlano
+          }
+        })
+      });
+
+      if (!resEmail.ok) {
+        const detalhe = await resEmail.text().catch(() => '');
+        throw new Error(`EmailJS HTTP ${resEmail.status}: ${detalhe.slice(0, 120)}`);
+      }
+    }
 
     async function abrirModalAcessos() {
       if (!ehAdmin()) return;
@@ -2161,6 +2371,8 @@
       const empresa = document.getElementById('novo-user-empresa').value.trim();
       const email = document.getElementById('novo-user-email').value.trim();
       const senha = document.getElementById('novo-user-senha').value.trim();
+      const enviarEmail = document.getElementById('novo-user-enviar-email').checked;
+      const incluirSenha = document.getElementById('novo-user-incluir-senha-email').checked;
       const btn = document.getElementById('btn-criar-login-empresa');
 
       if (papel === 'FORNECEDOR' && !empresa) {
@@ -2198,15 +2410,33 @@
           throw new Error(dataAuth?.error?.message || 'Erro ao criar conta no Firebase Auth.');
         }
 
+        const empresaFinal = papel === 'FORNECEDOR' ? empresa : '';
         const dadosUsuarioDoc = {
           email,
           papel,
-          empresa: papel === 'FORNECEDOR' ? empresa : '',
+          empresa: empresaFinal,
           admin: papel === 'ADMIN',
           criadoEm: new Date().toISOString()
         };
 
         await fsSetRaiz('usuarios', novoUid, dadosUsuarioDoc);
+
+        let avisoEmail = '';
+        if (enviarEmail) {
+          try {
+            await enviarEmailLiberacaoAcesso({
+              uid: novoUid,
+              email,
+              papel,
+              empresa: empresaFinal,
+              senha,
+              incluirSenha
+            });
+            avisoEmail = ' E-mail enviado automaticamente para a caixa de entrada!';
+          } catch (mailErr) {
+            avisoEmail = ` (Acesso salvo, mas o envio falhou: ${mailErr.message})`;
+          }
+        }
 
         const idxExistente = state.usuarios.findIndex((u) => u.id === novoUid);
         if (idxExistente >= 0) {
@@ -2220,7 +2450,7 @@
         document.getElementById('novo-user-empresa').value = '';
 
         renderizarListaUsuariosNuvem();
-        mostrarToast(`Acesso salvo e vinculado com sucesso para ${email}!`);
+        mostrarToast(`Acesso salvo para ${email}!${avisoEmail}`);
       } catch (err) {
         mostrarToast(err.message || 'Falha ao cadastrar login.');
       } finally {
