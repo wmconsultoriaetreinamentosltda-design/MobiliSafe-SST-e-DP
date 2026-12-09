@@ -716,6 +716,8 @@
 
   <script>
     const STORAGE_AUTH_KEY = 'mobiliasafe_auth_session_v8';
+    const STORAGE_ENVIOS_CACHE_KEY = 'mobiliasafe_envios_cache_v1';
+    const MAX_PREVIEW_CHARS = 450000;
 
     const FIREBASE_CONFIG = {
       apiKey: "AIzaSyBydE3Kc2fuuNGGlIrGK08uPTzYXqnFM0A",
@@ -862,6 +864,29 @@
     let contextoUpload = null;
     let arquivoTempUpload = null;
     let fotoTempTrabalhador = '';
+
+    // ==================== CACHE LOCAL DE ENVIOS (RESPALDO ANTI-PERDA) ====================
+
+    function salvarCacheEnviosLocal(listaEnvios) {
+      try {
+        const leves = (Array.isArray(listaEnvios) ? listaEnvios : []).map((e) => ({
+          ...e,
+          conteudoPreview: e.conteudoPreview && e.conteudoPreview.length <= 220000 ? e.conteudoPreview : ''
+        }));
+        localStorage.setItem(STORAGE_ENVIOS_CACHE_KEY, JSON.stringify(leves));
+      } catch (e) {}
+    }
+
+    function carregarCacheEnviosLocal() {
+      try {
+        const raw = localStorage.getItem(STORAGE_ENVIOS_CACHE_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
 
     // ==================== HIERARQUIA & PERMISSÕES ====================
 
@@ -1045,7 +1070,7 @@
       });
       if (!res.ok) {
         const txt = await res.text();
-        throw new Error(`HTTP ${res.status}: ${txt.slice(0, 120)}`);
+        throw new Error(`HTTP ${res.status}: ${txt.slice(0, 140)}`);
       }
     }
 
@@ -1060,7 +1085,7 @@
       });
       if (!res.ok) {
         const txt = await res.text();
-        throw new Error(`HTTP ${res.status}: ${txt.slice(0, 120)}`);
+        throw new Error(`HTTP ${res.status}: ${txt.slice(0, 140)}`);
       }
     }
 
@@ -1075,7 +1100,7 @@
       });
       if (!res.ok) {
         const txt = await res.text();
-        throw new Error(`HTTP ${res.status}: ${txt.slice(0, 120)}`);
+        throw new Error(`HTTP ${res.status}: ${txt.slice(0, 140)}`);
       }
       return decodeDoc(await res.json());
     }
@@ -1085,7 +1110,7 @@
       const res = await fetch(urlDocRaiz(colecao, docId), { method: 'DELETE', headers });
       if (!res.ok && res.status !== 404) {
         const txt = await res.text();
-        throw new Error(`HTTP ${res.status}: ${txt.slice(0, 120)}`);
+        throw new Error(`HTTP ${res.status}: ${txt.slice(0, 140)}`);
       }
     }
 
@@ -1094,7 +1119,7 @@
       const res = await fetch(urlDocRaiz(colecao, null), { method: 'GET', headers });
       if (!res.ok) {
         const txt = await res.text();
-        throw new Error(`HTTP ${res.status}: ${txt.slice(0, 120)}`);
+        throw new Error(`HTTP ${res.status}: ${txt.slice(0, 140)}`);
       }
       const json = await res.json();
       return (Array.isArray(json.documents) ? json.documents : []).map(decodeDoc);
@@ -1111,7 +1136,8 @@
       });
       if (!res.ok) {
         const txt = await res.text();
-        throw new Error(`HTTP ${res.status}: ${txt.slice(0, 120)}`);
+        console.error(`Firestore PATCH ${colecao}/${docId} falhou:`, res.status, txt);
+        throw new Error(`HTTP ${res.status}: ${txt.slice(0, 140)}`);
       }
     }
 
@@ -1120,16 +1146,16 @@
       const res = await fetch(urlDocArtifact(colecao, docId), { method: 'DELETE', headers });
       if (!res.ok && res.status !== 404) {
         const txt = await res.text();
-        throw new Error(`HTTP ${res.status}: ${txt.slice(0, 120)}`);
+        throw new Error(`HTTP ${res.status}: ${txt.slice(0, 140)}`);
       }
     }
 
     async function fsListArtifact(colecao) {
       const headers = await headersAuth();
-      const res = await fetch(urlDocArtifact(colecao, null), { method: 'GET', headers });
+      const res = await fetch(`${urlDocArtifact(colecao, null)}?pageSize=200`, { method: 'GET', headers });
       if (!res.ok) {
         const txt = await res.text();
-        throw new Error(`HTTP ${res.status}: ${txt.slice(0, 120)}`);
+        throw new Error(`HTTP ${res.status}: ${txt.slice(0, 140)}`);
       }
       const json = await res.json();
       return (Array.isArray(json.documents) ? json.documents : []).map(decodeDoc);
@@ -1157,7 +1183,7 @@
       });
       if (!res.ok) {
         const txt = await res.text();
-        throw new Error(`HTTP ${res.status}: ${txt.slice(0, 120)}`);
+        throw new Error(`HTTP ${res.status}: ${txt.slice(0, 140)}`);
       }
       const rows = await res.json();
       if (!Array.isArray(rows)) return [];
@@ -1336,7 +1362,7 @@
         );
 
         state.trabalhadores = [];
-        state.envios = [];
+        state.envios = carregarCacheEnviosLocal();
         state.usuarios = [];
         state.trabalhadorSelecionadoPortal = '';
 
@@ -1393,24 +1419,32 @@
       }
     }
 
-    function mesclarEnviosComRecentesLocais(enviosServidor, enviosLocaisAtuais) {
+    function mesclarEnviosComRecentesLocais(enviosServidor, enviosLocaisAtuais, filtroEmpresa = '') {
+      const cacheLocal = carregarCacheEnviosLocal();
       const mapaLocalPorId = new Map();
+
+      for (const c of cacheLocal) {
+        if (!c || !c.id) continue;
+        if (filtroEmpresa && c.empresa && !empresasEquivalentes(c.empresa, filtroEmpresa)) continue;
+        mapaLocalPorId.set(c.id, c);
+      }
+
       for (const local of enviosLocaisAtuais) {
-        if (local && local.id) {
-          mapaLocalPorId.set(local.id, local);
-        }
+        if (!local || !local.id) continue;
+        if (filtroEmpresa && local.empresa && !empresasEquivalentes(local.empresa, filtroEmpresa)) continue;
+        mapaLocalPorId.set(local.id, { ...mapaLocalPorId.get(local.id), ...local });
       }
 
       const mapaResultado = new Map();
       const agora = Date.now();
 
-      for (const s of enviosServidor) {
+      for (const s of (Array.isArray(enviosServidor) ? enviosServidor : [])) {
         if (!s || !s.id) continue;
         const local = mapaLocalPorId.get(s.id);
         const salvoLocalMs = local?.__salvoLocalmenteEm ? Date.parse(local.__salvoLocalmenteEm) : 0;
         const atualizadoServMs = s.atualizadoEm ? Date.parse(s.atualizadoEm) : 0;
 
-        if (local && salvoLocalMs > 0 && (agora - salvoLocalMs) < 90000 && salvoLocalMs >= atualizadoServMs) {
+        if (local && salvoLocalMs > 0 && (agora - salvoLocalMs) < 180000 && salvoLocalMs >= atualizadoServMs) {
           mapaResultado.set(s.id, {
             ...s,
             ...local,
@@ -1426,18 +1460,30 @@
         }
       }
 
-      for (const local of enviosLocaisAtuais) {
-        if (!local || !local.id) continue;
-        if (!mapaResultado.has(local.id)) {
-          const salvoEmMs = local.__salvoLocalmenteEm ? Date.parse(local.__salvoLocalmenteEm) : 0;
-          const recente = salvoEmMs > 0 && (agora - salvoEmMs) < 90000;
-          if (recente || local.conteudoPreview) {
-            mapaResultado.set(local.id, local);
-          }
+      for (const [id, local] of mapaLocalPorId.entries()) {
+        if (!mapaResultado.has(id)) {
+          mapaResultado.set(id, local);
         }
       }
 
-      return [...mapaResultado.values()];
+      const resultado = [...mapaResultado.values()];
+      salvarCacheEnviosLocal(resultado);
+      return resultado;
+    }
+
+    async function buscarEnviosEmpresaComFallback(empresaReal) {
+      try {
+        const resQuery = await fsQueryPorEmpresa('envios', empresaReal);
+        if (Array.isArray(resQuery) && resQuery.length > 0) {
+          return resQuery;
+        }
+        const todos = await fsListArtifact('envios').catch(() => []);
+        const filtrados = todos.filter((e) => empresasEquivalentes(e.empresa, empresaReal));
+        return filtrados.length > 0 ? filtrados : resQuery;
+      } catch (err) {
+        const todos = await fsListArtifact('envios').catch(() => []);
+        return todos.filter((e) => empresasEquivalentes(e.empresa, empresaReal));
+      }
     }
 
     async function carregarPerfilESincronizar(primeiraCarga = false) {
@@ -1528,12 +1574,12 @@
       if (ehFornecedor()) {
         const [trabsEmpresa, enviosEmpresa] = await Promise.all([
           fsQueryPorEmpresa('trabalhadores', empresaReal).catch(() => state.trabalhadores),
-          fsQueryPorEmpresa('envios', empresaReal).catch(() => state.envios)
+          buscarEnviosEmpresaComFallback(empresaReal)
         ]);
         state.trabalhadores = trabsEmpresa
           .map((t) => ({ ...t, empresa: normalizarEmpresa(t.empresa) }))
           .sort((a, b) => String(a.nome || '').localeCompare(String(b.nome || ''), 'pt-BR'));
-        state.envios = mesclarEnviosComRecentesLocais(enviosEmpresa, state.envios);
+        state.envios = mesclarEnviosComRecentesLocais(enviosEmpresa, state.envios, empresaReal);
       } else {
         const [todosTrabs, todosEnvios] = await Promise.all([
           fsListArtifact('trabalhadores').catch(() => state.trabalhadores),
@@ -1542,7 +1588,7 @@
         state.trabalhadores = todosTrabs
           .map((t) => ({ ...t, empresa: normalizarEmpresa(t.empresa) }))
           .sort((a, b) => String(a.nome || '').localeCompare(String(b.nome || ''), 'pt-BR'));
-        state.envios = mesclarEnviosComRecentesLocais(todosEnvios, state.envios);
+        state.envios = mesclarEnviosComRecentesLocais(todosEnvios, state.envios, '');
       }
 
       if (ehAdmin()) {
@@ -1575,7 +1621,7 @@
         if (sessao?.idToken && !sessao?.precisaTrocarSenha) {
           carregarPerfilESincronizar(false).catch(() => {});
         }
-      }, 20000);
+      }, 25000);
     }
 
     function sairDoSistema() {
@@ -1928,7 +1974,7 @@
       el.textContent = msg;
       el.classList.remove('hidden');
       clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 5500);
+      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 6500);
     }
 
     function fecharModal(id) {
@@ -1957,6 +2003,7 @@
 
         state.trabalhadores = state.trabalhadores.filter((t) => t.id !== trabalhadorId);
         state.envios = state.envios.filter((e) => e.trabalhadorId !== trabalhadorId);
+        salvarCacheEnviosLocal(state.envios);
         if (state.trabalhadorSelecionadoPortal === trabalhadorId) {
           state.trabalhadorSelecionadoPortal = state.trabalhadores[0]?.id || '';
         }
@@ -2033,6 +2080,7 @@
 
           state.trabalhadores = state.trabalhadores.filter((t) => !empresasEquivalentes(t.empresa, empresaAlvo));
           state.envios = state.envios.filter((e) => !empresasEquivalentes(e.empresa, empresaAlvo));
+          salvarCacheEnviosLocal(state.envios);
           if (!state.trabalhadores.some((t) => t.id === state.trabalhadorSelecionadoPortal)) {
             state.trabalhadorSelecionadoPortal = state.trabalhadores[0]?.id || '';
           }
@@ -2404,7 +2452,7 @@
       document.getElementById('upload-arquivo').value = '';
       document.getElementById('upload-arquivo-info').textContent = envExistente?.nomeArquivo
         ? `Anexo atual salvo: ${envExistente.nomeArquivo} (selecione outro arquivo apenas para substituir).`
-        : 'Selecione PDF ou imagem (até 650 KB para visualização direta na nuvem).';
+        : 'Selecione PDF ou imagem (até ~350 KB para pré-visualização na nuvem).';
       document.getElementById('upload-validade').value = envExistente?.validade
         ? String(envExistente.validade).slice(0, 10)
         : dataRelativa(Number(docItem.validadeDias) || 365);
@@ -2440,12 +2488,12 @@
       try {
         const dataUrl = await lerArquivoComoDataUrl(file);
         if (arquivoTempUpload && arquivoTempUpload.file === file) {
-          if (dataUrl.length <= 750000) {
+          if (dataUrl.length <= MAX_PREVIEW_CHARS) {
             arquivoTempUpload.dataUrl = dataUrl;
             infoEl.textContent = `Anexo pronto: ${file.name} (${kb} KB)`;
           } else {
             arquivoTempUpload.dataUrl = '';
-            infoEl.textContent = `Arquivo ${file.name} (${kb} KB) registrado pelo nome; acima de ~550 KB não exibe prévia embutida na nuvem.`;
+            infoEl.textContent = `Arquivo ${file.name} (${kb} KB) maior que o limite embutido no banco (~330 KB); será salvo o registro do documento com seu nome.`;
           }
         }
       } catch (err) {
@@ -2485,7 +2533,7 @@
             previewFinal = arquivoTempUpload.dataUrl;
           } else {
             const lido = await lerArquivoComoDataUrl(arquivoTempUpload.file).catch(() => '');
-            previewFinal = lido && lido.length <= 750000 ? lido : '';
+            previewFinal = lido && lido.length <= MAX_PREVIEW_CHARS ? lido : '';
           }
         }
 
@@ -2516,13 +2564,14 @@
         const idx = state.envios.findIndex((e) => e.id === envioId);
         if (idx >= 0) state.envios[idx] = registroLocal;
         else state.envios.push(registroLocal);
+        salvarCacheEnviosLocal(state.envios);
 
         arquivoTempUpload = null;
         fecharModal('modal-upload');
         renderizarTudo();
-        mostrarToast(`Anexo "${nomeArquivoFinal}" salvo e enviado para conferência.`);
+        mostrarToast(`Anexo "${nomeArquivoFinal}" salvo na nuvem e enviado para conferência.`);
       } catch (err) {
-        mostrarToast(`Erro ao gravar anexo na nuvem: ${err.message}`);
+        mostrarToast(`Falha ao salvar no banco: ${err.message}`);
       } finally {
         if (btnSalvar) {
           btnSalvar.disabled = false;
@@ -2690,6 +2739,7 @@
       try {
         await fsSetArtifact('envios', env.id, atualizado);
         Object.assign(env, atualizado, { __salvoLocalmenteEm: agoraIso });
+        salvarCacheEnviosLocal(state.envios);
         fecharModal('modal-conferencia');
         renderizarTudo();
         const resTrab = calcularResumoTrabalhador(trabalhadorId);
@@ -3256,6 +3306,7 @@
       const salva = carregarSessaoLocal();
       if (salva) {
         sessao = salva;
+        state.envios = carregarCacheEnviosLocal();
         try {
           if (sessao.precisaTrocarSenha && !sessao.senhaTrocadaNestaSessao) {
             exibirTelaTrocaSenha();
