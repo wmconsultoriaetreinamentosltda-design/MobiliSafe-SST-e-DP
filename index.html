@@ -459,7 +459,7 @@
       <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-4 no-print">
         <div>
           <h3 class="text-base font-bold text-slate-900">Crachá de Liberação — Prestador de Serviço (SST)</h3>
-          <p class="text-xs text-slate-500 mt-0.5">Exibe treinamentos e liberações de SST válidas em tempo real</p>
+          <p class="text-xs text-slate-500 mt-0.5">Exibe ASO e treinamentos normativos SST válidos em tempo real</p>
         </div>
         <div class="flex items-center gap-2">
           <button type="button" onclick="window.print()"
@@ -1705,6 +1705,14 @@
       return { dp, sst, statusGeral, totalObrigatorios, totalAprovadosObrigatorios };
     }
 
+    function itemCrachaAsoOuNormativo(docItem) {
+      const nome = String(docItem?.nome || '').toLowerCase();
+      const id = String(docItem?.id || '').toLowerCase();
+      const ehAso = nome.includes('(aso)') || nome.includes('atestado de saúde ocupacional') || id === 'doc-2';
+      const ehNormativo = nome.includes('treinamento normativo') || /\bnr-\d+/i.test(nome) || id.startsWith('nr-');
+      return ehAso || ehNormativo;
+    }
+
     function obterSituacaoSSTCracha(trabalhadorId) {
       const docsSST = state.catalogo.filter((d) => d.area === 'SST');
       const itens = docsSST.map((docItem) => {
@@ -1721,7 +1729,7 @@
         return { docItem, env, situacao, liberadoValido };
       });
 
-      const validos = itens.filter((i) => i.situacao === 'VALIDO');
+      const validos = itens.filter((i) => i.situacao === 'VALIDO' && itemCrachaAsoOuNormativo(i.docItem));
       const obrigatorios = itens.filter((i) => i.docItem.obrigatorio);
       const obrigatoriosValidos = obrigatorios.filter((i) => i.liberadoValido);
       const bloqueantes = itens.filter(
@@ -1735,19 +1743,10 @@
         statusCracha = 'LIBERADO';
       }
 
-      const validadesValidas = validos
-        .map((v) => String(v.env?.validade || '').slice(0, 10))
-        .filter(Boolean)
-        .sort();
-      const proximaValidadeSST = validadesValidas[0] || '';
-
       return {
         itens,
         validos,
-        obrigatorios,
-        obrigatoriosValidos,
-        statusCracha,
-        proximaValidadeSST
+        statusCracha
       };
     }
 
@@ -1768,8 +1767,8 @@
         : (bloqueado ? 'bg-rose-600 text-white' : 'bg-amber-500 text-slate-950');
 
       const textoStatus = liberado
-        ? 'LIBERADO PARA ATIVIDADES SST'
-        : (bloqueado ? 'BLOQUEADO — PENDÊNCIA / VENCIMENTO SST' : 'AGUARDANDO LIBERAÇÕES SST OBRIGATÓRIAS');
+        ? 'LIBERADO SST'
+        : (bloqueado ? 'BLOQUEADO SST' : 'PENDENTE SST');
 
       const codigoCracha = `MS-SST-${String(trab.id).slice(-6).toUpperCase()}`;
       const iniciais = String(trab.nome || 'PS')
@@ -1780,58 +1779,33 @@
         .join('');
 
       const avatarHTML = trab.fotoUrl
-        ? `<img src="${escapeHTML(trab.fotoUrl)}" alt="Foto de ${escapeHTML(trab.nome)}" class="w-16 h-16 rounded-2xl object-cover border border-slate-300 shrink-0 bg-white" />`
-        : `<div class="w-16 h-16 rounded-2xl bg-sky-600 text-white flex items-center justify-center text-xl font-bold shrink-0">${escapeHTML(iniciais || 'PS')}</div>`;
+        ? `<img src="${escapeHTML(trab.fotoUrl)}" alt="Foto de ${escapeHTML(trab.nome)}" class="w-20 h-24 rounded-xl object-cover border-2 border-slate-300 shrink-0 bg-white" />`
+        : `<div class="w-20 h-24 rounded-xl bg-sky-600 text-white flex items-center justify-center text-2xl font-bold shrink-0 border-2 border-slate-300">${escapeHTML(iniciais || 'PS')}</div>`;
 
       const listaValidosHTML = infoSST.validos.length > 0
         ? infoSST.validos.map(({ docItem, env }) => `
             <li class="flex items-center justify-between gap-2 py-2 px-3 rounded-lg bg-emerald-50/70 border border-emerald-200/80 text-xs">
-              <div class="min-w-0">
-                <p class="font-semibold text-emerald-950 truncate">${escapeHTML(docItem.nome)}</p>
-                <p class="text-emerald-700">${docItem.obrigatorio ? 'Obrigatório SST' : 'Complementar SST'}</p>
-              </div>
+              <span class="font-semibold text-emerald-950 truncate">${escapeHTML(docItem.nome)}</span>
               <span class="font-semibold text-emerald-800 whitespace-nowrap">
                 Válido até ${formatarDataBR(env.validade)}
               </span>
             </li>
           `).join('')
-        : '<li class="py-4 px-3 text-center text-xs text-slate-500 bg-slate-50 rounded-lg border border-slate-200">Nenhum treinamento ou documento SST liberado e válido no momento.</li>';
-
-      const pendenciasSST = infoSST.itens.filter((i) => !i.liberadoValido && i.docItem.obrigatorio);
-      const listaPendenciasHTML = pendenciasSST.length > 0
-        ? `
-          <div class="space-y-2 pt-2">
-            <p class="text-xs font-bold text-rose-800 uppercase">Itens SST Obrigatórios Pendentes / Vencidos / Reprovados (${pendenciasSST.length})</p>
-            <ul class="space-y-1.5">
-              ${pendenciasSST.map(({ docItem, env, situacao }) => {
-                const rotulo = situacao === 'REPROVADO'
-                  ? `Reprovado${env?.motivoReprovacao ? `: ${env.motivoReprovacao}` : ''}`
-                  : (situacao === 'VENCIDO' ? `Vencido em ${formatarDataBR(env?.validade)}` : (situacao === 'EM_ANALISE' ? 'Em análise' : 'Não enviado'));
-                return `
-                  <li class="flex items-center justify-between gap-2 py-1.5 px-3 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-900">
-                    <span class="font-medium truncate">${escapeHTML(docItem.nome)}</span>
-                    <span class="font-semibold shrink-0">${escapeHTML(rotulo)}</span>
-                  </li>
-                `;
-              }).join('')}
-            </ul>
-          </div>
-        `
-        : '';
+        : '<li class="py-4 px-3 text-center text-xs text-slate-500 bg-slate-50 rounded-lg border border-slate-200">Nenhum ASO ou treinamento normativo SST válido no momento.</li>';
 
       document.getElementById('cracha-conteudo').innerHTML = `
         <div class="rounded-2xl border border-slate-200 overflow-hidden bg-white">
           <div class="bg-slate-900 text-white px-5 py-3.5 flex items-center justify-between gap-3">
             <div>
               <p class="text-[11px] uppercase tracking-wider text-sky-400 font-semibold">MobiliaSafe SST • Credencial de Prestador</p>
-              <p class="text-xs text-slate-300 mt-0.5">Código: <strong class="font-mono text-white">${escapeHTML(codigoCracha)}</strong> • Emitido em ${formatarDataBR(dataRelativa(0))}</p>
+              <p class="text-xs text-slate-300 mt-0.5">Código: <strong class="font-mono text-white">${escapeHTML(codigoCracha)}</strong></p>
             </div>
             <span class="px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wide ${faixaStatus}">
               ${textoStatus}
             </span>
           </div>
 
-          <div class="p-5 flex flex-col sm:flex-row sm:items-center gap-4 border-b border-slate-200 bg-slate-50/50">
+          <div class="p-5 flex flex-col sm:flex-row sm:items-center gap-4 border-b border-slate-200 bg-slate-50/60">
             ${avatarHTML}
             <div class="min-w-0 flex-1 space-y-1">
               <h4 class="text-lg font-bold text-slate-900 truncate">${escapeHTML(trab.nome)}</h4>
@@ -1844,30 +1818,14 @@
             </div>
           </div>
 
-          <div class="p-5 grid grid-cols-1 sm:grid-cols-3 gap-3 border-b border-slate-200 text-xs">
-            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
-              <p class="text-slate-500">Obrigatórios SST Válidos</p>
-              <p class="text-base font-bold text-slate-900 mt-0.5">${infoSST.obrigatoriosValidos.length} / ${infoSST.obrigatorios.length}</p>
-            </div>
-            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
-              <p class="text-slate-500">Total SST Válidos no Crachá</p>
-              <p class="text-base font-bold text-emerald-700 mt-0.5">${infoSST.validos.length}</p>
-            </div>
-            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
-              <p class="text-slate-500">Próximo Vencimento SST</p>
-              <p class="text-base font-bold text-slate-900 mt-0.5">${infoSST.proximaValidadeSST ? formatarDataBR(infoSST.proximaValidadeSST) : '—'}</p>
-            </div>
-          </div>
-
           <div class="p-5 space-y-3">
-            <p class="text-xs font-bold text-slate-800 uppercase">Treinamentos e Liberações SST Válidas (${infoSST.validos.length})</p>
+            <p class="text-xs font-bold text-slate-800 uppercase">ASO e Treinamentos Normativos SST Válidos (${infoSST.validos.length})</p>
             <ul class="space-y-2">${listaValidosHTML}</ul>
-            ${listaPendenciasHTML}
           </div>
 
-          <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] text-slate-500">
-            <span>Conferência válida apenas com documento liberado e dentro da validade.</span>
-            <span>Suporte SST: <strong>(34) 99268-2845</strong></span>
+          <div class="px-5 py-3 bg-slate-900 text-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px]">
+            <span>Conferência válida apenas com documentos aprovados e no prazo.</span>
+            <span>Suporte: <strong>(34) 99268-2845</strong></span>
           </div>
         </div>
       `;
