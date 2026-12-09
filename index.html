@@ -5,36 +5,88 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MobiliaSafe SST — Gestão de Documentos e Mobilização</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <style id="page-print-style">
+    @page {
+      size: portrait;
+      margin: 8mm;
+    }
+  </style>
   <style>
     @media print {
-      body * {
-        visibility: hidden;
+      html, body {
+        width: 100% !important;
+        height: auto !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: visible !important;
+        background: #ffffff !important;
+      }
+      body > *:not(#modal-cracha) {
+        display: none !important;
       }
       #modal-cracha,
       #modal-cracha * {
-        visibility: visible;
+        visibility: visible !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
       }
       #modal-cracha {
-        position: fixed;
-        inset: 0;
-        background: #ffffff !important;
+        position: static !important;
+        inset: auto !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 100% !important;
+        height: auto !important;
+        max-height: none !important;
+        min-height: 0 !important;
         padding: 0 !important;
+        margin: 0 !important;
+        overflow: visible !important;
+        background: #ffffff !important;
+        backdrop-filter: none !important;
+      }
+      #modal-cracha > div {
+        width: 100% !important;
+        max-width: none !important;
+        height: auto !important;
+        max-height: none !important;
+        overflow: visible !important;
+        border: none !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        background: #ffffff !important;
+      }
+      #cracha-conteudo {
+        padding: 0 !important;
+        margin: 0 auto !important;
+        height: auto !important;
+        max-height: none !important;
+        overflow: visible !important;
+        background: #ffffff !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
       }
       .no-print {
         display: none !important;
       }
-      .cracha-card-vertical {
-        width: 320px;
-        margin: 0 auto;
+      .cracha-card-vertical,
+      .cracha-card-horizontal {
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+        page-break-before: avoid !important;
+        page-break-after: avoid !important;
         box-shadow: none !important;
+      }
+      .cracha-card-vertical {
+        width: 82mm !important;
+        max-width: 82mm !important;
       }
       .cracha-card-horizontal {
-        width: 460px;
-        margin: 0 auto;
-        box-shadow: none !important;
-      }
-      body.print-landscape {
-        size: landscape;
+        width: 125mm !important;
+        max-width: 125mm !important;
       }
     }
   </style>
@@ -1697,16 +1749,28 @@
       };
     }
 
+    function atualizarOrientacaoPaginaImpressao(formato) {
+      const styleEl = document.getElementById('page-print-style');
+      if (!styleEl) return;
+      const orientacao = formato === 'horizontal' ? 'landscape' : 'portrait';
+      styleEl.textContent = `@page { size: ${orientacao}; margin: 8mm; }`;
+    }
+
     function alternarFormatoCracha() {
       const formato = document.getElementById('formato-impressao-cracha')?.value || 'vertical';
-      document.body.classList.toggle('print-landscape', formato === 'horizontal');
+      atualizarOrientacaoPaginaImpressao(formato);
       const trabId = document.getElementById('seletor-trabalhador-portal')?.value || state.trabalhadorSelecionadoPortal;
       if (trabId) montarConteudoCracha(trabId, formato);
     }
 
     function imprimirCrachaFormatado() {
-      alternarFormatoCracha();
-      window.print();
+      const formato = document.getElementById('formato-impressao-cracha')?.value || 'vertical';
+      atualizarOrientacaoPaginaImpressao(formato);
+      const trabId = document.getElementById('seletor-trabalhador-portal')?.value || state.trabalhadorSelecionadoPortal;
+      if (trabId) montarConteudoCracha(trabId, formato);
+      requestAnimationFrame(() => {
+        window.print();
+      });
     }
 
     function montarConteudoCracha(trabId, formato = 'vertical') {
@@ -1797,6 +1861,7 @@
         return;
       }
       const formato = document.getElementById('formato-impressao-cracha')?.value || 'vertical';
+      atualizarOrientacaoPaginaImpressao(formato);
       montarConteudoCracha(trab.id, formato);
       document.getElementById('modal-cracha').classList.remove('hidden');
     }
