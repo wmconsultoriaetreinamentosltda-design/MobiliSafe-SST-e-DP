@@ -272,7 +272,7 @@
                 Crachá SST
               </button>
               <button id="btn-excluir-trab-portal" type="button" onclick="excluirTrabalhadorAtualPortal()"
-                class="hidden px-3 py-2 rounded-lg text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white transition">
+                class="hidden px-3.5 py-2 rounded-lg text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white transition">
                 Excluir
               </button>
             </div>
@@ -789,7 +789,8 @@
         const nomeSemPrefixo = String(item.nome || '').replace(/^\d+\.\s*/, '').trim();
         return {
           ...item,
-          nome: `${idx + 1}. ${nomeSemPrefixo}`
+          nome: `${idx + 1}. ${nomeSemPrefixo}`,
+          obrigatorio: item.id === 'sst-pgr' ? true : item.obrigatorio
         };
       });
     }
@@ -1414,17 +1415,29 @@
           const ex = mapa.get(p.id);
           if (!ex) return p;
           mapa.delete(p.id);
+          const obrigatorioForcado = p.id === 'sst-pgr'
+            ? true
+            : (typeof ex.obrigatorio === 'boolean' ? ex.obrigatorio : p.obrigatorio);
           return {
             ...p,
             area: ex.area || p.area,
             validadeDias: ex.validadeDias ?? p.validadeDias,
-            obrigatorio: typeof ex.obrigatorio === 'boolean' ? ex.obrigatorio : p.obrigatorio
+            obrigatorio: obrigatorioForcado
           };
         });
         for (const extra of mapa.values()) {
-          mesclado.push(extra);
+          mesclado.push({
+            ...extra,
+            obrigatorio: extra.id === 'sst-pgr' ? true : extra.obrigatorio
+          });
         }
         state.catalogo = renumerarCatalogoSequencial(mesclado);
+        if (ehAdmin()) {
+          const docPgr = state.catalogo.find((d) => d.id === 'sst-pgr');
+          if (docPgr) {
+            await fsSetArtifact('catalogo', docPgr.id, docPgr).catch(() => {});
+          }
+        }
       } else {
         state.catalogo = renumerarCatalogoSequencial(criarCatalogoPadrao());
         if (ehAdmin()) {
@@ -2715,14 +2728,15 @@
         const badgeArea = d.area === 'SST'
           ? '<span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-sky-100 text-sky-800">SST</span>'
           : '<span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-800">DP</span>';
+        const travadoObrigatorio = d.id === 'sst-pgr';
         return `
           <tr class="hover:bg-slate-50/80 transition">
             <td class="py-3 px-4 font-medium text-slate-900">${escapeHTML(d.nome)}</td>
             <td class="py-3 px-4">${badgeArea}</td>
             <td class="py-3 px-4 text-slate-600">${Number(d.validadeDias) || 365} dias</td>
             <td class="py-3 px-4">
-              <button type="button" onclick="alternarObrigatoriedade('${d.id}')"
-                class="px-3 py-1 rounded-full text-xs font-semibold transition ${d.obrigatorio ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
+              <button type="button" onclick="alternarObrigatoriedade('${d.id}')" ${travadoObrigatorio ? 'disabled title="PGR é sempre obrigatório"' : ''}
+                class="px-3 py-1 rounded-full text-xs font-semibold transition ${d.obrigatorio ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'} ${travadoObrigatorio ? 'opacity-90 cursor-not-allowed' : ''}">
                 ${d.obrigatorio ? 'Sim (Bloqueante)' : 'Não (Opcional)'}
               </button>
             </td>
@@ -2739,6 +2753,10 @@
 
     async function alternarObrigatoriedade(docId) {
       if (!ehAdmin()) return;
+      if (docId === 'sst-pgr') {
+        mostrarToast('O PGR é sempre obrigatório e não pode ser alterado para opcional.');
+        return;
+      }
       const item = state.catalogo.find((d) => d.id === docId);
       if (!item) return;
       item.obrigatorio = !item.obrigatorio;
