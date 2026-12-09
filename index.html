@@ -473,12 +473,13 @@
                 <option value="Assinatura ou carimbo obrigatório ausente">Assinatura ou carimbo obrigatório ausente</option>
                 <option value="Dados divergentes (CPF, nome, função ou empresa)">Dados divergentes (CPF, nome, função ou empresa)</option>
                 <option value="Escopo ou carga horária incompatível com a atividade">Escopo ou carga horária incompatível com a atividade</option>
+                <option value="OUTROS">Outros...</option>
               </select>
             </div>
 
             <div>
-              <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Parecer / Observação ao Fornecedor</label>
-              <textarea id="conf-observacao" rows="3" placeholder="Registre observações da liberação ou motivo da reprovação..."
+              <label id="conf-label-obs" class="block text-xs font-semibold text-slate-700 uppercase mb-1">Parecer / Observação ao Fornecedor</label>
+              <textarea id="conf-observacao" rows="3" placeholder="Registre observações da liberação ou escreva abaixo o motivo da reprovação..."
                 class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500"></textarea>
             </div>
 
@@ -785,12 +786,13 @@
         { id: 'nr-33', nome: '23. Treinamento Normativo — NR-33 (Espaço Confinado)', area: 'SST', validadeDias: 365, obrigatorio: false },
         { id: 'nr-35', nome: '24. Treinamento Normativo — NR-35 (Trabalho em Altura)', area: 'SST', validadeDias: 730, obrigatorio: false },
         { id: 'sst-epi-termo', nome: '25. Termo de Responsabilidade e Orientação de EPI (NR-06)', area: 'SST', validadeDias: 365, obrigatorio: false },
-        { id: 'sst-pgr', nome: '26. PGR — Programa de Gerenciamento de Riscos', area: 'SST', validadeDias: 365, obrigatorio: false }
+        { id: 'sst-pgr', nome: '26. PGR — Programa de Gerenciamento de Riscos', area: 'SST', validadeDias: 365, obrigatorio: true },
+        { id: 'sst-pcmso', nome: '27. PCMSO — Programa de Controle Médico de Saúde Ocupacional', area: 'SST', validadeDias: 365, obrigatorio: true }
       ];
     }
 
     function limparCatalogoSemDuplicatas(lista) {
-      const idsProibidos = new Set(['sst-apr-pt', 'sst-pgr-pcmso', 'sst-pcmso']);
+      const idsProibidos = new Set(['sst-apr-pt', 'sst-pgr-pcmso']);
       const vistosPorId = new Set();
       const vistosPorTitulo = new Set();
       const limpos = [];
@@ -805,7 +807,6 @@
           .toLowerCase();
 
         if (!baseTitulo) continue;
-        if (baseTitulo.includes('pcmso')) continue;
         if (vistosPorTitulo.has(baseTitulo)) continue;
 
         vistosPorId.add(item.id);
@@ -1416,12 +1417,11 @@
         state.abaAtiva = ehAvaliador() ? 'liberacoes' : 'empresa';
       }
 
-      const idsProibidos = new Set(['sst-apr-pt', 'sst-pgr-pcmso', 'sst-pcmso']);
+      const idsProibidos = new Set(['sst-apr-pt', 'sst-pgr-pcmso']);
       const catCloud = await fsListArtifact('catalogo').catch(() => []);
       if (Array.isArray(catCloud) && catCloud.length > 0) {
         for (const c of catCloud) {
-          const ehPcmso = idsProibidos.has(c.id) || String(c.nome || '').toLowerCase().includes('pcmso');
-          if (ehPcmso && ehAdmin()) {
+          if (idsProibidos.has(c.id) && ehAdmin()) {
             await fsDeleteArtifact('catalogo', c.id).catch(() => {});
           }
         }
@@ -2276,12 +2276,26 @@
       const aviso = document.getElementById('conf-aviso-permissao');
       const selMotivo = document.getElementById('conf-motivo-select');
       const txtObs = document.getElementById('conf-observacao');
+      const labelObs = document.getElementById('conf-label-obs');
       const acoesAvaliador = document.getElementById('conf-acoes-avaliador');
       const btnAprovar = document.getElementById('btn-aprovar-doc');
       const btnReprovar = document.getElementById('btn-reprovar-doc');
 
-      selMotivo.value = env.motivoReprovacao || '';
-      txtObs.value = env.observacaoAvaliacao || '';
+      const opcoesPadrao = [...selMotivo.options].map((o) => o.value).filter((v) => v && v !== 'OUTROS');
+      if (!env.motivoReprovacao) {
+        selMotivo.value = '';
+      } else if (opcoesPadrao.includes(env.motivoReprovacao)) {
+        selMotivo.value = env.motivoReprovacao;
+      } else {
+        selMotivo.value = 'OUTROS';
+      }
+
+      txtObs.value = env.observacaoAvaliacao || (selMotivo.value === 'OUTROS' ? (env.motivoReprovacao || '') : '');
+      if (labelObs) {
+        labelObs.textContent = selMotivo.value === 'OUTROS'
+          ? 'Descreva o Motivo da Reprovação (Outros)'
+          : 'Parecer / Observação ao Fornecedor';
+      }
 
       if (!podeAvaliar) {
         aviso.textContent = ehFornecedor()
@@ -2317,7 +2331,17 @@
       if (!ehAvaliador()) return;
       const sel = document.getElementById('conf-motivo-select');
       const obs = document.getElementById('conf-observacao');
-      if (sel.value && !obs.value.trim()) obs.value = sel.value;
+      const labelObs = document.getElementById('conf-label-obs');
+
+      if (sel.value === 'OUTROS') {
+        if (labelObs) labelObs.textContent = 'Descreva o Motivo da Reprovação (Outros)';
+        obs.placeholder = 'Escreva aqui o motivo da reprovação...';
+        obs.focus();
+      } else {
+        if (labelObs) labelObs.textContent = 'Parecer / Observação ao Fornecedor';
+        obs.placeholder = 'Registre observações da liberação ou motivo da reprovação...';
+        if (sel.value && !obs.value.trim()) obs.value = sel.value;
+      }
     }
 
     async function registrarParecer(novoStatus) {
@@ -2333,13 +2357,24 @@
         return;
       }
 
-      const motivo = document.getElementById('conf-motivo-select').value;
+      const motivoSelecionado = document.getElementById('conf-motivo-select').value;
       const obs = document.getElementById('conf-observacao').value.trim();
 
-      if (novoStatus === 'REPROVADO' && !motivo && !obs) {
-        mostrarToast('Informe o motivo da reprovação.');
-        return;
+      if (novoStatus === 'REPROVADO') {
+        if (motivoSelecionado === 'OUTROS' && !obs) {
+          mostrarToast('Escreva na janela abaixo o motivo da reprovação para "Outros...".');
+          document.getElementById('conf-observacao').focus();
+          return;
+        }
+        if (!motivoSelecionado && !obs) {
+          mostrarToast('Selecione um motivo ou escreva o motivo na janela abaixo.');
+          return;
+        }
       }
+
+      const motivoFinal = motivoSelecionado === 'OUTROS'
+        ? obs
+        : (motivoSelecionado || obs);
 
       const atualizado = {
         ...env,
@@ -2347,9 +2382,9 @@
         empresa: env.empresa || trab.empresa,
         docId,
         status: novoStatus,
-        motivoReprovacao: novoStatus === 'REPROVADO' ? (motivo || obs) : '',
+        motivoReprovacao: novoStatus === 'REPROVADO' ? motivoFinal : '',
         observacaoAvaliacao: novoStatus === 'REPROVADO'
-          ? (obs || motivo)
+          ? (obs || motivoFinal)
           : (obs || `Liberado por ${sessao.email}`),
         atualizadoEm: new Date().toISOString()
       };
