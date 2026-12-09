@@ -1394,24 +1394,50 @@
     }
 
     function mesclarEnviosComRecentesLocais(enviosServidor, enviosLocaisAtuais) {
-      const mapaServidor = new Map();
-      for (const e of enviosServidor) {
-        if (e && e.id) {
-          mapaServidor.set(e.id, { ...e, empresa: normalizarEmpresa(e.empresa) });
+      const mapaLocalPorId = new Map();
+      for (const local of enviosLocaisAtuais) {
+        if (local && local.id) {
+          mapaLocalPorId.set(local.id, local);
         }
       }
 
+      const mapaResultado = new Map();
       const agora = Date.now();
+
+      for (const s of enviosServidor) {
+        if (!s || !s.id) continue;
+        const local = mapaLocalPorId.get(s.id);
+        const salvoLocalMs = local?.__salvoLocalmenteEm ? Date.parse(local.__salvoLocalmenteEm) : 0;
+        const atualizadoServMs = s.atualizadoEm ? Date.parse(s.atualizadoEm) : 0;
+
+        if (local && salvoLocalMs > 0 && (agora - salvoLocalMs) < 90000 && salvoLocalMs >= atualizadoServMs) {
+          mapaResultado.set(s.id, {
+            ...s,
+            ...local,
+            conteudoPreview: local.conteudoPreview || s.conteudoPreview || '',
+            empresa: normalizarEmpresa(local.empresa || s.empresa)
+          });
+        } else {
+          mapaResultado.set(s.id, {
+            ...s,
+            conteudoPreview: s.conteudoPreview || local?.conteudoPreview || '',
+            empresa: normalizarEmpresa(s.empresa || local?.empresa || '')
+          });
+        }
+      }
+
       for (const local of enviosLocaisAtuais) {
         if (!local || !local.id) continue;
-        const salvoEmMs = local.__salvoLocalmenteEm ? Date.parse(local.__salvoLocalmenteEm) : 0;
-        const recente = salvoEmMs > 0 && (agora - salvoEmMs) < 60000;
-        if (recente && !mapaServidor.has(local.id)) {
-          mapaServidor.set(local.id, local);
+        if (!mapaResultado.has(local.id)) {
+          const salvoEmMs = local.__salvoLocalmenteEm ? Date.parse(local.__salvoLocalmenteEm) : 0;
+          const recente = salvoEmMs > 0 && (agora - salvoEmMs) < 90000;
+          if (recente || local.conteudoPreview) {
+            mapaResultado.set(local.id, local);
+          }
         }
       }
 
-      return [...mapaServidor.values()];
+      return [...mapaResultado.values()];
     }
 
     async function carregarPerfilESincronizar(primeiraCarga = false) {
@@ -1543,6 +1569,9 @@
 
       if (pollingTimer) clearInterval(pollingTimer);
       pollingTimer = setInterval(() => {
+        const modalUploadAberto = !document.getElementById('modal-upload')?.classList.contains('hidden');
+        const modalConfAberto = !document.getElementById('modal-conferencia')?.classList.contains('hidden');
+        if (modalUploadAberto || modalConfAberto) return;
         if (sessao?.idToken && !sessao?.precisaTrocarSenha) {
           carregarPerfilESincronizar(false).catch(() => {});
         }
@@ -2347,6 +2376,15 @@
 
     // ==================== POSTAGEM DE DOCUMENTOS ====================
 
+    function lerArquivoComoDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Falha ao ler o arquivo anexado.'));
+        reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : '');
+        reader.readAsDataURL(file);
+      });
+    }
+
     function abrirModalUpload(trabalhadorId, docId) {
       const trab = state.trabalhadores.find((t) => t.id === trabalhadorId);
       const docItem = state.catalogo.find((d) => d.id === docId);
@@ -2364,7 +2402,9 @@
       document.getElementById('upload-titulo-doc').textContent = `${envExistente ? 'Reenviar' : 'Postar'} — ${docItem.nome}`;
       document.getElementById('upload-subtitulo').textContent = `${trab.nome} (${trab.empresa} • ${formatarVinculo(trab.vinculo)}) • Área: ${docItem.area}`;
       document.getElementById('upload-arquivo').value = '';
-      document.getElementById('upload-arquivo-info').textContent = 'Selecione PDF ou imagem (até 500 KB para pré-visualização na nuvem).';
+      document.getElementById('upload-arquivo-info').textContent = envExistente?.nomeArquivo
+        ? `Anexo atual salvo: ${envExistente.nomeArquivo} (selecione outro arquivo apenas para substituir).`
+        : 'Selecione PDF ou imagem (até 650 KB para visualização direta na nuvem).';
       document.getElementById('upload-validade').value = envExistente?.validade
         ? String(envExistente.validade).slice(0, 10)
         : dataRelativa(Number(docItem.validadeDias) || 365);
@@ -2381,7 +2421,7 @@
       document.getElementById('modal-upload').classList.remove('hidden');
     }
 
-    function aoSelecionarArquivoUpload(input) {
+    async function aoSelecionarArquivoUpload(input) {
       const file = input.files && input.files[0];
       const infoEl = document.getElementById('upload-arquivo-info');
       if (!file) {
@@ -2389,17 +2429,27 @@
         return;
       }
       const kb = Math.max(1, Math.round(file.size / 1024));
-      infoEl.textContent = `Selecionado: ${file.name} (${kb} KB)`;
-      arquivoTempUpload = { nome: file.name, tipo: file.type || 'application/pdf', dataUrl: '' };
+      infoEl.textContent = `Carregando anexo: ${file.name} (${kb} KB)...`;
+      arquivoTempUpload = {
+        file,
+        nome: file.name,
+        tipo: file.type || 'application/pdf',
+        dataUrl: ''
+      };
 
-      if (file.size <= 500 * 1024 && (file.type.startsWith('image/') || file.type === 'application/pdf')) {
-        const reader = new FileReader();
-        reader.onload = () => {
-          if (arquivoTempUpload && arquivoTempUpload.nome === file.name && typeof reader.result === 'string' && reader.result.length <= 700000) {
-            arquivoTempUpload.dataUrl = reader.result;
+      try {
+        const dataUrl = await lerArquivoComoDataUrl(file);
+        if (arquivoTempUpload && arquivoTempUpload.file === file) {
+          if (dataUrl.length <= 750000) {
+            arquivoTempUpload.dataUrl = dataUrl;
+            infoEl.textContent = `Anexo pronto: ${file.name} (${kb} KB)`;
+          } else {
+            arquivoTempUpload.dataUrl = '';
+            infoEl.textContent = `Arquivo ${file.name} (${kb} KB) registrado pelo nome; acima de ~550 KB não exibe prévia embutida na nuvem.`;
           }
-        };
-        reader.readAsDataURL(file);
+        }
+      } catch (err) {
+        infoEl.textContent = `Arquivo selecionado: ${file.name} (${kb} KB)`;
       }
     }
 
@@ -2422,38 +2472,57 @@
         btnSalvar.textContent = 'Salvando na nuvem...';
       }
 
-      const empresaEnvio = normalizarEmpresa(ehFornecedor() ? empresaDoUsuario() : trab.empresa);
-      const envioId = `${trabalhadorId}__${docId}`;
-      const agoraIso = new Date().toISOString();
-      const registro = {
-        id: envioId,
-        trabalhadorId,
-        empresa: empresaEnvio,
-        docId,
-        status: 'EM_ANALISE',
-        dataEnvio: dataRelativa(0),
-        validade: document.getElementById('upload-validade').value || dataRelativa(Number(docItem.validadeDias) || 365),
-        nomeArquivo: arquivoTempUpload?.nome || `${docId}_${trab.nome.split(' ')[0]}.pdf`,
-        tipoArquivo: arquivoTempUpload?.tipo || 'application/pdf',
-        conteudoPreview: arquivoTempUpload?.dataUrl || '',
-        observacaoEnvio: document.getElementById('upload-obs').value.trim(),
-        motivoReprovacao: '',
-        observacaoAvaliacao: '',
-        atualizadoEm: agoraIso
-      };
-
       try {
+        const envAnterior = buscarEnvio(trabalhadorId, docId);
+        let nomeArquivoFinal = envAnterior?.nomeArquivo || `${docId}_${trab.nome.split(' ')[0]}.pdf`;
+        let tipoArquivoFinal = envAnterior?.tipoArquivo || 'application/pdf';
+        let previewFinal = envAnterior?.conteudoPreview || '';
+
+        if (arquivoTempUpload?.file) {
+          nomeArquivoFinal = arquivoTempUpload.nome || arquivoTempUpload.file.name;
+          tipoArquivoFinal = arquivoTempUpload.tipo || arquivoTempUpload.file.type || 'application/pdf';
+          if (arquivoTempUpload.dataUrl) {
+            previewFinal = arquivoTempUpload.dataUrl;
+          } else {
+            const lido = await lerArquivoComoDataUrl(arquivoTempUpload.file).catch(() => '');
+            previewFinal = lido && lido.length <= 750000 ? lido : '';
+          }
+        }
+
+        const empresaEnvio = normalizarEmpresa(ehFornecedor() ? empresaDoUsuario() : trab.empresa);
+        const envioId = `${trabalhadorId}__${docId}`;
+        const agoraIso = new Date().toISOString();
+
+        const registro = {
+          id: envioId,
+          trabalhadorId,
+          empresa: empresaEnvio,
+          docId,
+          status: 'EM_ANALISE',
+          dataEnvio: dataRelativa(0),
+          validade: document.getElementById('upload-validade').value || dataRelativa(Number(docItem.validadeDias) || 365),
+          nomeArquivo: nomeArquivoFinal,
+          tipoArquivo: tipoArquivoFinal,
+          conteudoPreview: previewFinal,
+          observacaoEnvio: document.getElementById('upload-obs').value.trim(),
+          motivoReprovacao: '',
+          observacaoAvaliacao: '',
+          atualizadoEm: agoraIso
+        };
+
         await fsSetArtifact('envios', envioId, registro);
+
         const registroLocal = { ...registro, __salvoLocalmenteEm: agoraIso };
         const idx = state.envios.findIndex((e) => e.id === envioId);
         if (idx >= 0) state.envios[idx] = registroLocal;
         else state.envios.push(registroLocal);
 
+        arquivoTempUpload = null;
         fecharModal('modal-upload');
         renderizarTudo();
-        mostrarToast('Documento salvo na nuvem e enviado para análise.');
+        mostrarToast(`Anexo "${nomeArquivoFinal}" salvo e enviado para conferência.`);
       } catch (err) {
-        mostrarToast(`Erro ao gravar na nuvem: ${err.message}`);
+        mostrarToast(`Erro ao gravar anexo na nuvem: ${err.message}`);
       } finally {
         if (btnSalvar) {
           btnSalvar.disabled = false;
