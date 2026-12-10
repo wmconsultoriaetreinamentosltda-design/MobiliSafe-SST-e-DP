@@ -101,7 +101,7 @@
 
   <!-- TELA 0: VITRINE INSTITUCIONAL -->
   <div id="tela-vitrine" class="min-h-screen flex flex-col bg-slate-950 text-slate-100">
-    <!-- NAVBAR DA VITRINE -->
+    <!-- NAVBAR DA VITRINE (ÚNICO PONTO DE ACESSO AO PORTAL NA VITRINE) -->
     <header class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur-md border-b border-slate-800/80">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4">
         <a href="#topo-vitrine" class="flex items-center gap-3">
@@ -150,14 +150,13 @@
           </p>
 
           <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 pt-2">
-            <button type="button" onclick="abrirTelaLogin()"
-              class="px-6 py-3.5 rounded-xl text-sm font-bold bg-sky-500 hover:bg-sky-400 text-slate-950 shadow-xl shadow-sky-500/25 transition flex items-center justify-center gap-2.5">
-              <span>Entrar no Portal SST</span>
-              <span aria-hidden="true">→</span>
-            </button>
+            <a href="#solucao"
+              class="px-6 py-3.5 rounded-xl text-sm font-bold bg-sky-500 hover:bg-sky-400 text-slate-950 shadow-xl shadow-sky-500/20 text-center transition">
+              Conhecer a Plataforma
+            </a>
             <a href="#fluxo"
               class="px-6 py-3.5 rounded-xl text-sm font-semibold bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 text-center transition">
-              Conhecer o Fluxo de Liberação
+              Ver Fluxo de Liberação
             </a>
           </div>
 
@@ -177,7 +176,7 @@
           </div>
         </div>
 
-        <!-- CARD DE DEMONSTRAÇÃO VISUAL DO PORTAL -->
+        <!-- CARD DE DEMONSTRAÇÃO VISUAL -->
         <div class="lg:col-span-5">
           <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 shadow-2xl space-y-5">
             <div class="flex items-center justify-between border-b border-slate-800 pb-4">
@@ -222,11 +221,6 @@
                 <span class="px-2 py-0.5 rounded-full font-semibold bg-sky-500/20 text-sky-300">Em Análise</span>
               </div>
             </div>
-
-            <button type="button" onclick="abrirTelaLogin()"
-              class="w-full py-3 rounded-xl text-xs font-bold uppercase tracking-wider bg-white hover:bg-slate-100 text-slate-950 transition">
-              Acessar Ambiente de Gestão →
-            </button>
           </div>
         </div>
       </div>
@@ -350,25 +344,21 @@
       </div>
     </section>
 
-    <!-- CTA FINAL & CONTATO -->
-    <section id="contato" class="bg-slate-900 text-white py-14">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col lg:flex-row items-center justify-between gap-8">
-        <div class="space-y-2 text-center lg:text-left">
-          <h2 class="text-2xl font-extrabold">Pronto para acessar o sistema ou mobilizar sua equipe?</h2>
+    <!-- CONTATO -->
+    <section id="contato" class="bg-slate-900 text-white py-12">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-6">
+        <div class="space-y-1.5 text-center sm:text-left">
+          <h2 class="text-xl font-extrabold">Suporte e Atendimento Técnico</h2>
           <p class="text-sm text-slate-300">
-            Entre com seu e-mail corporativo cadastrado ou fale com nosso suporte técnico para liberação de acesso.
+            Dúvidas sobre mobilização, conferência documental ou solicitação de credenciais.
           </p>
-          <div class="flex flex-wrap items-center justify-center lg:justify-start gap-4 pt-2 text-xs text-slate-300">
-            <span>WhatsApp / Telefone: <a href="https://wa.me/5534992682845" target="_blank" rel="noopener noreferrer" class="font-bold text-emerald-400 hover:underline">(34) 99268-2845</a></span>
-            <span>•</span>
-            <span>E-mail: <a href="mailto:william.andrade@mobilisst.com.br" class="font-bold text-sky-400 hover:underline">william.andrade@mobilisst.com.br</a></span>
-          </div>
         </div>
 
-        <button type="button" onclick="abrirTelaLogin()"
-          class="px-7 py-4 rounded-xl text-sm font-bold bg-sky-500 hover:bg-sky-400 text-slate-950 shadow-xl shadow-sky-500/20 transition shrink-0">
-          Acessar Portal SST →
-        </button>
+        <div class="flex flex-wrap items-center justify-center gap-4 text-xs text-slate-300">
+          <span>WhatsApp / Telefone: <a href="https://wa.me/5534992682845" target="_blank" rel="noopener noreferrer" class="font-bold text-emerald-400 hover:underline">(34) 99268-2845</a></span>
+          <span>•</span>
+          <span>E-mail: <a href="mailto:william.andrade@mobilisst.com.br" class="font-bold text-sky-400 hover:underline">william.andrade@mobilisst.com.br</a></span>
+        </div>
       </div>
     </section>
 
