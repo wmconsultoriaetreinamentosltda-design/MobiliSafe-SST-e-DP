@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mobili Safe SST — Gestão de Documentos e Mobilização</title>
+  <title>MobiliaSafe SST — Gestão de Documentos e Mobilização</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style id="page-print-style">
     @page {
@@ -99,46 +99,10 @@
   <!-- TELA 1: LOGIN -->
   <div id="tela-login" class="min-h-screen flex items-center justify-center p-4">
     <div class="w-full max-w-md bg-white rounded-2xl border border-slate-200 shadow-xl overflow-hidden">
-      <div class="bg-white border-b border-slate-200 px-6 py-5 text-center">
-        <div class="flex flex-col items-center justify-center">
-          <svg viewBox="0 0 220 200" class="h-24 w-auto" aria-label="Mobili Safe">
-            <defs>
-              <linearGradient id="msGradMain" x1="12%" y1="95%" x2="90%" y2="8%">
-                <stop offset="0%" stop-color="#07223f" />
-                <stop offset="50%" stop-color="#0284c7" />
-                <stop offset="100%" stop-color="#00d8e8" />
-              </linearGradient>
-              <linearGradient id="msGradRight" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#00d8e8" />
-                <stop offset="100%" stop-color="#0891b2" />
-              </linearGradient>
-            </defs>
-
-            <!-- Haste esquerda e topo do M até ao vale central superior -->
-            <path d="M 46 172 L 46 38 Q 46 25 57 34 L 103 76 Q 110 82 117 76 L 154 42"
-              fill="none" stroke="url(#msGradMain)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" />
-
-            <!-- Seta superior direita integrada ao traço ascendente -->
-            <path d="M 134 32 L 166 28 L 161 60"
-              fill="none" stroke="#00e1f0" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" />
-
-            <!-- Linha diagonal interna: círculo à esquerda -> vale central inferior -> subida até à direita -->
-            <path d="M 74 96 L 103 123 Q 110 129 117 123 L 166 78 L 166 96"
-              fill="none" stroke="url(#msGradMain)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" />
-            <circle cx="74" cy="96" r="10" fill="#094b78" />
-
-            <!-- Ponto circular na lateral direita -->
-            <circle cx="166" cy="124" r="10" fill="#00c8d8" />
-
-            <!-- Perna inferior direita com curva na base -->
-            <path d="M 166 148 L 166 164 Q 166 174 156 166 L 142 153"
-              fill="none" stroke="url(#msGradRight)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
-          <span class="text-2xl font-extrabold tracking-tight text-[#07223f] leading-tight mt-1">Mobili Safe</span>
-          <span class="text-[9.5px] font-semibold tracking-wider text-slate-500 uppercase mt-0.5">Mobilização, Inovação e Rastreabilidade Documental</span>
-        </div>
-        <h1 class="text-lg font-bold text-slate-900 mt-3">Acesso ao Portal SST</h1>
-        <p class="text-xs text-slate-500 mt-0.5">Conferência documental, liberação SST/DP e mobilização</p>
+      <div class="bg-slate-900 text-white px-6 py-5">
+        <p class="text-xs font-bold uppercase tracking-wider text-sky-400">MobiliaSafe SST</p>
+        <h1 class="text-xl font-bold mt-1">Acesso ao Portal</h1>
+        <p class="text-xs text-slate-300 mt-1">Conferência documental, liberação SST/DP e mobilização</p>
       </div>
       <form onsubmit="fazerLogin(event)" class="p-6 space-y-4">
         <div id="login-erro" class="hidden rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-xs font-medium text-rose-700"></div>
@@ -161,19 +125,11 @@
           class="w-full py-2.5 rounded-lg text-sm font-semibold bg-sky-600 hover:bg-sky-500 text-white transition">
           Entrar no Sistema
         </button>
-        <div class="pt-3 border-t border-slate-100 text-center text-xs text-slate-500 space-y-1">
-          <div>
-            Suporte e contato:
-            <a href="https://wa.me/5534992682845" target="_blank" rel="noopener noreferrer" class="font-semibold text-sky-600 hover:text-sky-700">
-              (34) 99268-2845
-            </a>
-          </div>
-          <div>
-            E-mail de contato:
-            <a href="mailto:william.andrade@mobilisst.com.br" class="font-semibold text-sky-600 hover:text-sky-700">
-              william.andrade@mobilisst.com.br
-            </a>
-          </div>
+        <div class="pt-3 border-t border-slate-100 text-center text-xs text-slate-500">
+          Suporte e contato:
+          <a href="https://wa.me/5534992682845" target="_blank" rel="noopener noreferrer" class="font-semibold text-sky-600 hover:text-sky-700">
+            (34) 99268-2845
+          </a>
         </div>
       </form>
     </div>
@@ -211,39 +167,12 @@
   <div id="app-principal" class="hidden min-h-screen flex flex-col">
     <header class="bg-slate-900 text-white border-b border-slate-800">
       <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div class="flex items-center gap-3.5">
-          <div class="bg-white rounded-xl p-1.5 shrink-0 shadow-sm flex items-center justify-center">
-            <svg viewBox="0 0 220 200" class="h-11 w-auto" aria-label="Mobili Safe">
-              <defs>
-                <linearGradient id="msGradHeader" x1="12%" y1="95%" x2="90%" y2="8%">
-                  <stop offset="0%" stop-color="#07223f" />
-                  <stop offset="50%" stop-color="#0284c7" />
-                  <stop offset="100%" stop-color="#00d8e8" />
-                </linearGradient>
-                <linearGradient id="msGradHeaderRight" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stop-color="#00d8e8" />
-                  <stop offset="100%" stop-color="#0891b2" />
-                </linearGradient>
-              </defs>
-              <path d="M 46 172 L 46 38 Q 46 25 57 34 L 103 76 Q 110 82 117 76 L 154 42"
-                fill="none" stroke="url(#msGradHeader)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" />
-              <path d="M 134 32 L 166 28 L 161 60"
-                fill="none" stroke="#00e1f0" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" />
-              <path d="M 74 96 L 103 123 Q 110 129 117 123 L 166 78 L 166 96"
-                fill="none" stroke="url(#msGradHeader)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" />
-              <circle cx="74" cy="96" r="10" fill="#094b78" />
-              <circle cx="166" cy="124" r="10" fill="#00c8d8" />
-              <path d="M 166 148 L 166 164 Q 166 174 156 166 L 142 153"
-                fill="none" stroke="url(#msGradHeaderRight)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
+        <div>
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <span class="text-lg font-bold tracking-tight">MobiliaSafe SST</span>
+            <span id="badge-hierarquia" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-500/20 text-sky-300 border border-sky-400/30"></span>
           </div>
-          <div>
-            <div class="flex items-center gap-2.5 flex-wrap">
-              <span class="text-lg font-bold tracking-tight">Mobili Safe SST</span>
-              <span id="badge-hierarquia" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-500/20 text-sky-300 border border-sky-400/30"></span>
-            </div>
-            <p id="cabecalho-identificacao" class="text-xs text-slate-300 mt-1"></p>
-          </div>
+          <p id="cabecalho-identificacao" class="text-xs text-slate-300 mt-1"></p>
         </div>
         <div class="flex items-center gap-2 flex-wrap">
           <button id="btn-admin-acessos" type="button" onclick="abrirModalAcessos()"
@@ -462,12 +391,11 @@
     <!-- RODAPÉ DE SUPORTE E CONTATO -->
     <footer class="bg-white border-t border-slate-200 mt-auto">
       <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-600">
-        <span>Mobili Safe SST — Mobilização, Inovação e Rastreabilidade Documental</span>
+        <span>MobiliaSafe SST — Gestão de Documentos e Mobilização</span>
         <div class="flex items-center gap-3 flex-wrap">
           <span>Suporte e contato: <strong>(34) 99268-2845</strong></span>
           <a href="tel:+5534992682845" class="font-semibold text-sky-600 hover:text-sky-700">Ligar</a>
           <a href="https://wa.me/5534992682845" target="_blank" rel="noopener noreferrer" class="font-semibold text-emerald-700 hover:text-emerald-800">WhatsApp</a>
-          <a href="mailto:william.andrade@mobilisst.com.br" class="font-semibold text-sky-600 hover:text-sky-700">william.andrade@mobilisst.com.br</a>
         </div>
       </div>
     </footer>
@@ -829,7 +757,6 @@
     const APP_ID = 'mobiliasafesst';
     const COLECAO_FILA_EMAIL = 'mail';
     const TELEFONE_SUPORTE = '(34) 99268-2845';
-    const EMAIL_SUPORTE = 'william.andrade@mobilisst.com.br';
 
     function normalizarEmpresa(nome) {
       return String(nome || '').trim().replace(/\s+/g, ' ');
@@ -957,6 +884,8 @@
     let arquivoTempUpload = null;
     let fotoTempTrabalhador = '';
 
+    // ==================== CACHE LOCAL DE ENVIOS (RESPALDO ANTI-PERDA) ====================
+
     function salvarCacheEnviosLocal(listaEnvios) {
       try {
         const leves = (Array.isArray(listaEnvios) ? listaEnvios : []).map((e) => ({
@@ -977,6 +906,8 @@
         return [];
       }
     }
+
+    // ==================== HIERARQUIA & PERMISSÕES ====================
 
     function normalizarPapel(valor, email = '', docUser = {}) {
       const em = String(email || '').trim().toLowerCase();
@@ -1025,6 +956,8 @@
       if (area === 'DP' && sessao?.papel === 'AVALIADOR_DP') return true;
       return false;
     }
+
+    // ==================== FIREBASE AUTH & FIRESTORE REST ====================
 
     function salvarSessaoLocal(novaSessao) {
       sessao = novaSessao;
@@ -1222,6 +1155,7 @@
       });
       if (!res.ok) {
         const txt = await res.text();
+        console.error(`Firestore PATCH ${colecao}/${docId} falhou:`, res.status, txt);
         throw new Error(`HTTP ${res.status}: ${txt.slice(0, 140)}`);
       }
     }
@@ -1275,6 +1209,8 @@
       return rows.filter((r) => r && r.document).map((r) => decodeDoc(r.document));
     }
 
+    // ==================== ESQUECI MINHA SENHA ====================
+
     function abrirModalEsqueciSenha() {
       const emailLogin = document.getElementById('login-email')?.value.trim() || '';
       const inputRec = document.getElementById('recuperar-email');
@@ -1327,6 +1263,8 @@
         btn.textContent = 'Enviar Link';
       }
     }
+
+    // ==================== FLUXO DE LOGIN, TROCA DE SENHA E SINCRONIZAÇÃO ====================
 
     function exibirTelaTrocaSenha() {
       if (pollingTimer) clearInterval(pollingTimer);
@@ -1403,7 +1341,7 @@
 
         await carregarPerfilESincronizar(true);
         exibirAppPrincipal();
-        mostrarToast(`Nova senha definida com sucesso! Bem-vindo ao Mobili Safe SST.${avisoRegraFs}`);
+        mostrarToast(`Nova senha definida com sucesso! Bem-vindo ao MobiliaSafe SST.${avisoRegraFs}`);
       } catch (err) {
         erroEl.textContent = err.message || 'Falha ao salvar a nova senha.';
         erroEl.classList.remove('hidden');
@@ -1717,6 +1655,8 @@
       document.getElementById('tela-login').classList.remove('hidden');
     }
 
+    // ==================== RENDERIZAÇÃO POR HIERARQUIA ====================
+
     function aplicarLayoutHierarquia() {
       const admin = ehAdmin();
       const avaliador = ehAvaliador();
@@ -1738,17 +1678,17 @@
       if (admin) {
         tabEmpresa.textContent = 'Visualizar por Empresa';
         badgeHierarquia.textContent = 'Administrador Total';
-        ident.textContent = `${sessao.email} • Todas as funções liberadas (Admin: SST, DP, Cadastros, Catálogo e Acessos) • Suporte: ${TELEFONE_SUPORTE} • ${EMAIL_SUPORTE}`;
+        ident.textContent = `${sessao.email} • Todas as funções liberadas (Admin: SST, DP, Cadastros, Catálogo e Acessos) • Suporte: ${TELEFONE_SUPORTE}`;
       } else if (fornecedor) {
         state.abaAtiva = 'empresa';
         tabEmpresa.textContent = `Minha Empresa (${empresaDoUsuario()})`;
         badgeHierarquia.textContent = `Empresa: ${empresaDoUsuario()}`;
-        ident.textContent = `${sessao.email} • Acesso exclusivo aos colaboradores e documentos de ${empresaDoUsuario()} • Suporte: ${TELEFONE_SUPORTE} • ${EMAIL_SUPORTE}`;
+        ident.textContent = `${sessao.email} • Acesso exclusivo aos colaboradores e documentos de ${empresaDoUsuario()} • Suporte: ${TELEFONE_SUPORTE}`;
       } else {
         tabEmpresa.textContent = 'Visualizar por Empresa';
         const areaTxt = sessao?.papel === 'AVALIADOR_SST' ? 'SST' : 'DP';
         badgeHierarquia.textContent = `Avaliador ${areaTxt}`;
-        ident.textContent = `${sessao.email} • Conferência e Liberação de Documentos (${areaTxt}) • Suporte: ${TELEFONE_SUPORTE} • ${EMAIL_SUPORTE}`;
+        ident.textContent = `${sessao.email} • Conferência e Liberação de Documentos (${areaTxt}) • Suporte: ${TELEFONE_SUPORTE}`;
       }
 
       const views = {
@@ -1792,6 +1732,8 @@
         renderizarListaUsuariosNuvem();
       }
     }
+
+    // ==================== CÁLCULOS, CRACHÁ SST E HELPERS ====================
 
     function escapeHTML(str) {
       return String(str ?? '')
@@ -1974,21 +1916,9 @@
       document.getElementById('cracha-conteudo').innerHTML = `
         <div class="${cardClasse}">
           <div class="bg-slate-900 text-white ${horizontal ? 'px-3 py-2' : 'px-4 py-3'} flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2 min-w-0">
-              <div class="bg-white rounded p-0.5 shrink-0 flex items-center justify-center">
-                <svg viewBox="0 0 220 200" class="h-5 w-auto" aria-hidden="true">
-                  <path d="M 46 172 L 46 38 Q 46 25 57 34 L 103 76 Q 110 82 117 76 L 154 42" fill="none" stroke="#0284c7" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" />
-                  <path d="M 134 32 L 166 28 L 161 60" fill="none" stroke="#00e1f0" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" />
-                  <path d="M 74 96 L 103 123 Q 110 129 117 123 L 166 78 L 166 96" fill="none" stroke="#0284c7" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" />
-                  <circle cx="74" cy="96" r="10" fill="#094b78" />
-                  <circle cx="166" cy="124" r="10" fill="#00c8d8" />
-                  <path d="M 166 148 L 166 164 Q 166 174 156 166 L 142 153" fill="none" stroke="#0891b2" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-              </div>
-              <div class="min-w-0">
-                <p class="text-[9px] uppercase tracking-wider text-sky-400 font-bold truncate">Mobili Safe SST • Credencial</p>
-                <p class="text-[10px] text-slate-300 font-mono truncate">${escapeHTML(codigoCracha)}</p>
-              </div>
+            <div class="min-w-0">
+              <p class="text-[9px] uppercase tracking-wider text-sky-400 font-bold truncate">MobiliaSafe SST • Credencial</p>
+              <p class="text-[10px] text-slate-300 font-mono truncate">${escapeHTML(codigoCracha)}</p>
             </div>
             <span class="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wide shrink-0 ${faixaStatus}">
               ${textoStatus}
@@ -2069,6 +1999,8 @@
     function fecharModal(id) {
       document.getElementById(id)?.classList.add('hidden');
     }
+
+    // ==================== EXCLUSÃO DE CADASTROS (EXCLUSIVO ADMIN) ====================
 
     async function excluirTrabalhador(trabalhadorId) {
       if (!ehAdmin()) {
@@ -2206,6 +2138,8 @@
         mostrarToast(`Erro ao excluir documento: ${err.message}`);
       }
     }
+
+    // ==================== CENTRAL DE LIBERAÇÕES (ADMIN / AVALIADORES) ====================
 
     function renderizarCentralLiberacoes() {
       if (!ehAvaliador()) return;
@@ -2360,6 +2294,8 @@
       }
     }
 
+    // ==================== PORTAL DA EMPRESA ====================
+
     function renderizarPortalEmpresa(empresaPreferida = null, trabalhadorPreferido = null) {
       const selEmp = document.getElementById('seletor-empresa-portal');
       const selTrab = document.getElementById('seletor-trabalhador-portal');
@@ -2504,6 +2440,8 @@
       montarColuna('DP', 'lista-docs-dp', 'contador-dp-portal');
       montarColuna('SST', 'lista-docs-sst', 'contador-sst-portal');
     }
+
+    // ==================== POSTAGEM DE DOCUMENTOS ====================
 
     function lerArquivoComoDataUrl(file) {
       return new Promise((resolve, reject) => {
@@ -2660,6 +2598,8 @@
         }
       }
     }
+
+    // ==================== CONFERÊNCIA E LIBERAÇÃO ====================
 
     function abrirModalConferencia(trabalhadorId, docId) {
       const trab = state.trabalhadores.find((t) => t.id === trabalhadorId);
@@ -2834,6 +2774,8 @@
       }
     }
 
+    // ==================== CADASTRO DE COLABORADOR ====================
+
     function comprimirFotoParaCracha(file) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -2979,6 +2921,8 @@
       }
     }
 
+    // ==================== CATÁLOGO & REGRAS (EXCLUSIVO ADMIN) ====================
+
     function renderizarCatalogoRegras() {
       if (!ehAdmin()) return;
       state.catalogo = renumerarCatalogoSequencial(state.catalogo);
@@ -3069,10 +3013,12 @@
       }
     }
 
+    // ==================== DISPARO AUTOMÁTICO DE E-MAIL (EMAILJS + REGISTRO /mail) ====================
+
     async function enviarEmailLiberacaoAcesso({ uid, email, papel, empresa, senha, incluirSenha, exigirTrocaSenha }) {
       const portalUrl = window.location.origin && window.location.origin !== 'null'
         ? `${window.location.origin}${window.location.pathname}`
-        : 'https://www.mobilisafesst.com.br';
+        : 'https://www.mobiliasafesst.com.br';
 
       const perfilTexto = formatarPapelLabel(papel);
       const linhaEmpresa = empresa ? `Empresa vinculada: ${empresa}` : 'Escopo: Equipe Interna / Avaliadora';
@@ -3089,13 +3035,13 @@
         : `Senha: utilize a senha definida no cadastro pelo administrador. (${avisoTroca})`;
 
       const assunto = empresa
-        ? `Mobili Safe SST — Acesso liberado (${empresa})`
-        : `Mobili Safe SST — Acesso liberado (${perfilTexto})`;
+        ? `MobiliaSafe SST — Acesso liberado (${empresa})`
+        : `MobiliaSafe SST — Acesso liberado (${perfilTexto})`;
 
       const textoPlano = [
         'Olá,',
         '',
-        'Seu acesso ao portal Mobili Safe SST foi liberado com sucesso.',
+        'Seu acesso ao portal MobiliaSafe SST foi liberado com sucesso.',
         '',
         `Login (E-mail): ${email}`,
         `Perfil: ${perfilTexto}`,
@@ -3104,15 +3050,14 @@
         '',
         `Link de acesso: ${portalUrl}`,
         `Suporte WhatsApp: ${TELEFONE_SUPORTE}`,
-        `Contato E-mail: ${EMAIL_SUPORTE}`,
         '',
         'Atenciosamente,',
-        'Equipe Mobili Safe SST'
+        'Equipe MobiliaSafe SST'
       ].join('\n');
 
       const htmlCorpo = `
         <div style="font-family:Arial,Helvetica,sans-serif;max-width:560px;margin:0 auto;padding:24px;border:1px solid #e2e8f0;border-radius:12px;color:#0f172a;">
-          <h2 style="margin:0 0 8px;color:#0284c7;font-size:20px;">Mobili Safe SST — Acesso Liberado</h2>
+          <h2 style="margin:0 0 8px;color:#0284c7;font-size:20px;">MobiliaSafe SST — Acesso Liberado</h2>
           <p style="margin:0 0 16px;font-size:14px;color:#334155;">Olá! Seu cadastro foi liberado no portal de mobilização e conferência documental.</p>
           <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:14px;margin-bottom:16px;font-size:14px;">
             <p style="margin:4px 0;"><strong>Login (E-mail):</strong> ${escapeHTML(email)}</p>
@@ -3123,10 +3068,10 @@
           </div>
           <p style="margin:0 0 18px;">
             <a href="${escapeHTML(portalUrl)}" style="display:inline-block;background:#0284c7;color:#ffffff;text-decoration:none;font-weight:bold;padding:10px 18px;border-radius:8px;font-size:14px;">
-              Acessar Mobili Safe SST
+              Acessar MobiliaSafe SST
             </a>
           </p>
-          <p style="margin:0 0 6px;font-size:12px;color:#475569;">Suporte WhatsApp: <strong>${TELEFONE_SUPORTE}</strong> • E-mail: <strong>${EMAIL_SUPORTE}</strong></p>
+          <p style="margin:0 0 6px;font-size:12px;color:#475569;">Suporte WhatsApp: <strong>${TELEFONE_SUPORTE}</strong></p>
           <p style="margin:0;font-size:12px;color:#64748b;">Link direto: ${escapeHTML(portalUrl)}</p>
         </div>
       `;
@@ -3351,6 +3296,8 @@
       }
     }
 
+    // ==================== EXPORTAÇÃO CSV ====================
+
     function exportarCSV() {
       const linhas = [
         ['Empresa', 'Colaborador', 'CPF', 'Vinculo', 'Funcao', 'Status_Liberacao', 'DP_Liberados', 'DP_Total', 'SST_Liberados', 'SST_Total']
@@ -3364,13 +3311,15 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `mobilisafesst_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.download = `mobiliasafesst_${new Date().toISOString().slice(0, 10)}.csv`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
       mostrarToast('Relatório CSV exportado.');
     }
+
+    // ==================== INICIALIZAÇÃO ====================
 
     document.addEventListener('DOMContentLoaded', async () => {
       const salva = carregarSessaoLocal();
