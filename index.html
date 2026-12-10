@@ -752,10 +752,10 @@
 
   <script>
     const STORAGE_AUTH_KEY = 'mobiliasafe_auth_session_v8';
-    const STORAGE_ENVIOS_CACHE_KEY = 'mobiliasafe_envios_cache_v1';
-    const MAX_PREVIEW_CHARS = 450000;
+    const STORAGE_ENVIOS_CACHE_KEY = 'mobiliasafe_envios_cache_v2';
+    const MAX_PREVIEW_CHARS = 260000;
+    const JANELA_PRESERVACAO_LOCAL_MS = 10 * 60 * 1000; // 10 minutos
 
-    // Opcional: se quiser usar a imagem PNG exata sem SVG, cole aqui "data:image/png;base64,..."
     const LOGO_PNG_DATA_URL = '';
 
     function criarSvgLogoMobiliSafe(idPrefix, classeTamanho = 'h-24 w-auto') {
@@ -773,22 +773,14 @@
               <stop offset="100%" stop-color="#00e5f5" />
             </linearGradient>
           </defs>
-
-          <!-- Perna esquerda + pico + vale central + subida com seta -->
           <path d="M 42 168 L 42 46 Q 42 36 52 45 L 107 97 Q 112 102 117 97 L 158 58"
                 fill="none" stroke="url(#${idPrefix}_gradMain)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" />
           <polygon points="146,44 185,35 174,73" fill="#00e1f4" />
-
-          <!-- Nó esquerdo + vale inferior + perna direita até o topo -->
           <circle cx="72" cy="109" r="11.5" fill="#0d4b7c" />
           <path d="M 72 109 L 107 141 Q 112 146 117 141 L 165 95 Q 176 85 176 100 L 176 113"
                 fill="none" stroke="url(#${idPrefix}_gradRight)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" />
-
-          <!-- Gancho inferior esquerdo -->
           <path d="M 60 168 L 60 150 L 82 130"
                 fill="none" stroke="#08365c" stroke-width="12.5" stroke-linecap="round" stroke-linejoin="round" />
-
-          <!-- Ponto lateral direito + gancho inferior direito -->
           <circle cx="176" cy="136" r="11" fill="#00cce0" />
           <path d="M 176 156 L 176 164 Q 176 174 165 166 L 153 155"
                 fill="none" stroke="#0b8793" stroke-width="12.5" stroke-linecap="round" stroke-linejoin="round" />
@@ -961,10 +953,19 @@
 
     function salvarCacheEnviosLocal(listaEnvios) {
       try {
-        const leves = (Array.isArray(listaEnvios) ? listaEnvios : []).map((e) => ({
-          ...e,
-          conteudoPreview: e.conteudoPreview && e.conteudoPreview.length <= 220000 ? e.conteudoPreview : ''
-        }));
+        const agora = Date.now();
+        const leves = (Array.isArray(listaEnvios) ? listaEnvios : [])
+          .filter((e) => e && e.id)
+          .filter((e) => {
+            const salvoMs = e.__salvoLocalmenteEm ? Date.parse(e.__salvoLocalmenteEm) : 0;
+            return !salvoMs || (agora - salvoMs) <= (24 * 60 * 60 * 1000);
+          })
+          .slice(-300)
+          .map((e) => ({
+            ...e,
+            empresa: normalizarEmpresa(e.empresa || ''),
+            conteudoPreview: e.conteudoPreview && e.conteudoPreview.length <= 160000 ? e.conteudoPreview : ''
+          }));
         localStorage.setItem(STORAGE_ENVIOS_CACHE_KEY, JSON.stringify(leves));
       } catch (e) {}
     }
@@ -1512,10 +1513,15 @@
         mapaLocalPorId.set(c.id, c);
       }
 
-      for (const local of enviosLocaisAtuais) {
+      for (const local of (Array.isArray(enviosLocaisAtuais) ? enviosLocaisAtuais : [])) {
         if (!local || !local.id) continue;
         if (filtroEmpresa && local.empresa && !empresasEquivalentes(local.empresa, filtroEmpresa)) continue;
-        mapaLocalPorId.set(local.id, { ...mapaLocalPorId.get(local.id), ...local });
+        const anterior = mapaLocalPorId.get(local.id) || {};
+        mapaLocalPorId.set(local.id, {
+          ...anterior,
+          ...local,
+          conteudoPreview: local.conteudoPreview || anterior.conteudoPreview || ''
+        });
       }
 
       const mapaResultado = new Map();
@@ -1527,25 +1533,30 @@
         const salvoLocalMs = local?.__salvoLocalmenteEm ? Date.parse(local.__salvoLocalmenteEm) : 0;
         const atualizadoServMs = s.atualizadoEm ? Date.parse(s.atualizadoEm) : 0;
 
-        if (local && salvoLocalMs > 0 && (agora - salvoLocalMs) < 180000 && salvoLocalMs >= atualizadoServMs) {
+        if (local && salvoLocalMs > 0 && (agora - salvoLocalMs) < JANELA_PRESERVACAO_LOCAL_MS && salvoLocalMs >= atualizadoServMs) {
           mapaResultado.set(s.id, {
             ...s,
             ...local,
             conteudoPreview: local.conteudoPreview || s.conteudoPreview || '',
-            empresa: normalizarEmpresa(local.empresa || s.empresa)
+            empresa: normalizarEmpresa(local.empresa || s.empresa || filtroEmpresa)
           });
         } else {
           mapaResultado.set(s.id, {
             ...s,
             conteudoPreview: s.conteudoPreview || local?.conteudoPreview || '',
-            empresa: normalizarEmpresa(s.empresa || local?.empresa || '')
+            empresa: normalizarEmpresa(s.empresa || local?.empresa || filtroEmpresa)
           });
         }
       }
 
       for (const [id, local] of mapaLocalPorId.entries()) {
-        if (!mapaResultado.has(id)) {
-          mapaResultado.set(id, local);
+        if (mapaResultado.has(id)) continue;
+        const salvoLocalMs = local?.__salvoLocalmenteEm ? Date.parse(local.__salvoLocalmenteEm) : 0;
+        if (salvoLocalMs > 0 && (agora - salvoLocalMs) < JANELA_PRESERVACAO_LOCAL_MS) {
+          mapaResultado.set(id, {
+            ...local,
+            empresa: normalizarEmpresa(local.empresa || filtroEmpresa)
+          });
         }
       }
 
@@ -1555,18 +1566,11 @@
     }
 
     async function buscarEnviosEmpresaComFallback(empresaReal) {
-      try {
-        const resQuery = await fsQueryPorEmpresa('envios', empresaReal);
-        if (Array.isArray(resQuery) && resQuery.length > 0) {
-          return resQuery;
-        }
-        const todos = await fsListArtifact('envios').catch(() => []);
-        const filtrados = todos.filter((e) => empresasEquivalentes(e.empresa, empresaReal));
-        return filtrados.length > 0 ? filtrados : resQuery;
-      } catch (err) {
-        const todos = await fsListArtifact('envios').catch(() => []);
+      const todos = await fsListArtifact('envios').catch(() => []);
+      if (Array.isArray(todos) && todos.length > 0) {
         return todos.filter((e) => empresasEquivalentes(e.empresa, empresaReal));
       }
+      return await fsQueryPorEmpresa('envios', empresaReal).catch(() => []);
     }
 
     async function carregarPerfilESincronizar(primeiraCarga = false) {
@@ -1639,19 +1643,8 @@
           });
         }
         state.catalogo = renumerarCatalogoSequencial(mesclado);
-        if (ehAdmin()) {
-          const docPgr = state.catalogo.find((d) => d.id === 'sst-pgr');
-          if (docPgr) {
-            await fsSetArtifact('catalogo', docPgr.id, docPgr).catch(() => {});
-          }
-        }
       } else {
         state.catalogo = renumerarCatalogoSequencial(criarCatalogoPadrao());
-        if (ehAdmin()) {
-          for (const item of state.catalogo) {
-            await fsSetArtifact('catalogo', item.id, item).catch(() => {});
-          }
-        }
       }
 
       if (ehFornecedor()) {
@@ -1659,18 +1652,22 @@
           fsQueryPorEmpresa('trabalhadores', empresaReal).catch(() => state.trabalhadores),
           buscarEnviosEmpresaComFallback(empresaReal)
         ]);
-        state.trabalhadores = trabsEmpresa
-          .map((t) => ({ ...t, empresa: normalizarEmpresa(t.empresa) }))
-          .sort((a, b) => String(a.nome || '').localeCompare(String(b.nome || ''), 'pt-BR'));
+        if (Array.isArray(trabsEmpresa) && trabsEmpresa.length > 0) {
+          state.trabalhadores = trabsEmpresa
+            .map((t) => ({ ...t, empresa: normalizarEmpresa(t.empresa || empresaReal) }))
+            .sort((a, b) => String(a.nome || '').localeCompare(String(b.nome || ''), 'pt-BR'));
+        }
         state.envios = mesclarEnviosComRecentesLocais(enviosEmpresa, state.envios, empresaReal);
       } else {
         const [todosTrabs, todosEnvios] = await Promise.all([
           fsListArtifact('trabalhadores').catch(() => state.trabalhadores),
           fsListArtifact('envios').catch(() => state.envios)
         ]);
-        state.trabalhadores = todosTrabs
-          .map((t) => ({ ...t, empresa: normalizarEmpresa(t.empresa) }))
-          .sort((a, b) => String(a.nome || '').localeCompare(String(b.nome || ''), 'pt-BR'));
+        if (Array.isArray(todosTrabs) && todosTrabs.length > 0) {
+          state.trabalhadores = todosTrabs
+            .map((t) => ({ ...t, empresa: normalizarEmpresa(t.empresa) }))
+            .sort((a, b) => String(a.nome || '').localeCompare(String(b.nome || ''), 'pt-BR'));
+        }
         state.envios = mesclarEnviosComRecentesLocais(todosEnvios, state.envios, '');
       }
 
@@ -1701,18 +1698,18 @@
       pollingTimer = setInterval(() => {
         const modalUploadAberto = !document.getElementById('modal-upload')?.classList.contains('hidden');
         const modalConfAberto = !document.getElementById('modal-conferencia')?.classList.contains('hidden');
-        if (modalUploadAberto || modalConfAberto) return;
+        const modalTrabAberto = !document.getElementById('modal-trabalhador')?.classList.contains('hidden');
+        if (modalUploadAberto || modalConfAberto || modalTrabAberto) return;
         if (sessao?.idToken && !sessao?.precisaTrocarSenha) {
           carregarPerfilESincronizar(false).catch(() => {});
         }
-      }, 25000);
+      }, 45000);
     }
 
     function sairDoSistema() {
       if (pollingTimer) clearInterval(pollingTimer);
       salvarSessaoLocal(null);
       state.trabalhadores = [];
-      state.envios = [];
       state.usuarios = [];
       state.trabalhadorSelecionadoPortal = '';
       document.getElementById('app-principal').classList.add('hidden');
@@ -1824,7 +1821,8 @@
     }
 
     function buscarEnvio(trabalhadorId, docId) {
-      return state.envios.find((e) => e.trabalhadorId === trabalhadorId && e.docId === docId) || null;
+      const idEsperado = `${trabalhadorId}__${docId}`;
+      return state.envios.find((e) => e && (e.id === idEsperado || (e.trabalhadorId === trabalhadorId && e.docId === docId))) || null;
     }
 
     function calcularResumoTrabalhador(trabalhadorId) {
@@ -2534,7 +2532,7 @@
       document.getElementById('upload-arquivo').value = '';
       document.getElementById('upload-arquivo-info').textContent = envExistente?.nomeArquivo
         ? `Anexo atual salvo: ${envExistente.nomeArquivo} (selecione outro arquivo apenas para substituir).`
-        : 'Selecione PDF ou imagem (até ~350 KB para pré-visualização na nuvem).';
+        : 'Selecione PDF ou imagem (até ~200 KB para pré-visualização embutida).';
       document.getElementById('upload-validade').value = envExistente?.validade
         ? String(envExistente.validade).slice(0, 10)
         : dataRelativa(Number(docItem.validadeDias) || 365);
@@ -2575,7 +2573,7 @@
             infoEl.textContent = `Anexo pronto: ${file.name} (${kb} KB)`;
           } else {
             arquivoTempUpload.dataUrl = '';
-            infoEl.textContent = `Arquivo ${file.name} (${kb} KB) maior que o limite embutido no banco (~330 KB); será salvo o registro do documento com seu nome.`;
+            infoEl.textContent = `Arquivo ${file.name} (${kb} KB) maior que ~190 KB; o registro e metadados serão salvos normalmente.`;
           }
         }
       } catch (err) {
@@ -3369,6 +3367,7 @@
 
     window.addEventListener('DOMContentLoaded', async () => {
       inicializarLogos();
+      state.envios = carregarCacheEnviosLocal();
       const salva = carregarSessaoLocal();
       if (!salva) return;
       sessao = salva;
