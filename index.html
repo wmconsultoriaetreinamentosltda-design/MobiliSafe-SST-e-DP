@@ -99,10 +99,33 @@
   <!-- TELA 1: LOGIN -->
   <div id="tela-login" class="min-h-screen flex items-center justify-center p-4">
     <div class="w-full max-w-md bg-white rounded-2xl border border-slate-200 shadow-xl overflow-hidden">
-      <div class="bg-slate-900 text-white px-6 py-5">
-        <p class="text-xs font-bold uppercase tracking-wider text-sky-400">MobiliaSafe SST</p>
-        <h1 class="text-xl font-bold mt-1">Acesso ao Portal</h1>
-        <p class="text-xs text-slate-300 mt-1">Conferência documental, liberação SST/DP e mobilização</p>
+      <div class="bg-white border-b border-slate-200 px-6 py-5 text-center">
+        <div class="flex justify-center">
+          <img src="image_835c3c.png" alt="Mobili Safe — Mobilização, Inovação e Rastreabilidade Documental"
+            onerror="this.style.display='none'; document.getElementById('logo-login-fallback').classList.remove('hidden');"
+            class="h-24 w-auto object-contain" />
+          <div id="logo-login-fallback" class="hidden flex flex-col items-center">
+            <svg viewBox="0 0 180 110" class="h-16 w-auto" aria-hidden="true">
+              <defs>
+                <linearGradient id="msGradLogin" x1="0%" y1="100%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#0b2948" />
+                  <stop offset="55%" stop-color="#0284c7" />
+                  <stop offset="100%" stop-color="#06d6e8" />
+                </linearGradient>
+              </defs>
+              <path d="M26 88V24c0-5 6-8 10-4l52 46 50-48c4-4 10-1 10 4v18" fill="none" stroke="url(#msGradLogin)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M106 24h36v36M142 24l-26 26" fill="none" stroke="#06d6e8" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" />
+              <circle cx="54" cy="48" r="8" fill="#0b5c8e" />
+              <line x1="54" y1="48" x2="88" y2="70" stroke="#0284c7" stroke-width="8" stroke-linecap="round" />
+              <path d="M148 76v12c0 5-6 8-10 4l-14-14" fill="none" stroke="#0891b2" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" />
+              <circle cx="148" cy="56" r="8" fill="#06b6d4" />
+            </svg>
+            <span class="text-2xl font-bold tracking-tight text-slate-900">Mobili Safe</span>
+            <span class="text-[9px] font-semibold tracking-widest text-slate-500 uppercase mt-0.5">Mobilização, Inovação e Rastreabilidade Documental</span>
+          </div>
+        </div>
+        <h1 class="text-lg font-bold text-slate-900 mt-3">Acesso ao Portal SST</h1>
+        <p class="text-xs text-slate-500 mt-0.5">Conferência documental, liberação SST/DP e mobilização</p>
       </div>
       <form onsubmit="fazerLogin(event)" class="p-6 space-y-4">
         <div id="login-erro" class="hidden rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-xs font-medium text-rose-700"></div>
@@ -175,12 +198,19 @@
   <div id="app-principal" class="hidden min-h-screen flex flex-col">
     <header class="bg-slate-900 text-white border-b border-slate-800">
       <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div>
-          <div class="flex items-center gap-2.5 flex-wrap">
-            <span class="text-lg font-bold tracking-tight">MobiliaSafe SST</span>
-            <span id="badge-hierarquia" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-500/20 text-sky-300 border border-sky-400/30"></span>
+        <div class="flex items-center gap-3.5">
+          <div class="bg-white rounded-xl p-1.5 shrink-0 shadow-sm">
+            <img src="image_835c3c.png" alt="Logo Mobili Safe"
+              onerror="this.parentElement.style.display='none';"
+              class="h-11 w-auto object-contain" />
           </div>
-          <p id="cabecalho-identificacao" class="text-xs text-slate-300 mt-1"></p>
+          <div>
+            <div class="flex items-center gap-2.5 flex-wrap">
+              <span class="text-lg font-bold tracking-tight">Mobili Safe SST</span>
+              <span id="badge-hierarquia" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-500/20 text-sky-300 border border-sky-400/30"></span>
+            </div>
+            <p id="cabecalho-identificacao" class="text-xs text-slate-300 mt-1"></p>
+          </div>
         </div>
         <div class="flex items-center gap-2 flex-wrap">
           <button id="btn-admin-acessos" type="button" onclick="abrirModalAcessos()"
@@ -399,7 +429,7 @@
     <!-- RODAPÉ DE SUPORTE E CONTATO -->
     <footer class="bg-white border-t border-slate-200 mt-auto">
       <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-600">
-        <span>MobiliaSafe SST — Gestão de Documentos e Mobilização</span>
+        <span>Mobili Safe SST — Mobilização, Inovação e Rastreabilidade Documental</span>
         <div class="flex items-center gap-3 flex-wrap">
           <span>Suporte e contato: <strong>(34) 99268-2845</strong></span>
           <a href="tel:+5534992682845" class="font-semibold text-sky-600 hover:text-sky-700">Ligar</a>
@@ -1926,9 +1956,12 @@
       document.getElementById('cracha-conteudo').innerHTML = `
         <div class="${cardClasse}">
           <div class="bg-slate-900 text-white ${horizontal ? 'px-3 py-2' : 'px-4 py-3'} flex items-center justify-between gap-2">
-            <div class="min-w-0">
-              <p class="text-[9px] uppercase tracking-wider text-sky-400 font-bold truncate">MobiliaSafe SST • Credencial</p>
-              <p class="text-[10px] text-slate-300 font-mono truncate">${escapeHTML(codigoCracha)}</p>
+            <div class="flex items-center gap-2 min-w-0">
+              <img src="image_835c3c.png" alt="Mobili Safe" onerror="this.style.display='none';" class="h-6 w-auto rounded bg-white p-0.5 shrink-0" />
+              <div class="min-w-0">
+                <p class="text-[9px] uppercase tracking-wider text-sky-400 font-bold truncate">Mobili Safe SST • Credencial</p>
+                <p class="text-[10px] text-slate-300 font-mono truncate">${escapeHTML(codigoCracha)}</p>
+              </div>
             </div>
             <span class="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wide shrink-0 ${faixaStatus}">
               ${textoStatus}
