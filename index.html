@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MobiliaSafe SST — Gestão de Documentos e Mobilização</title>
+  <title>Mobili Safe SST — Gestão de Documentos e Mobilização</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style id="page-print-style">
     @page {
@@ -103,25 +103,33 @@
         <div class="flex justify-center">
           <img src="image_835c3c.png" alt="Mobili Safe — Mobilização, Inovação e Rastreabilidade Documental"
             onerror="this.style.display='none'; document.getElementById('logo-login-fallback').classList.remove('hidden');"
-            class="h-24 w-auto object-contain" />
+            class="h-28 w-auto object-contain" />
           <div id="logo-login-fallback" class="hidden flex flex-col items-center">
-            <svg viewBox="0 0 180 110" class="h-16 w-auto" aria-hidden="true">
+            <svg viewBox="0 0 220 145" class="h-24 w-auto overflow-visible" aria-label="Mobili Safe">
               <defs>
-                <linearGradient id="msGradLogin" x1="0%" y1="100%" x2="100%" y2="0%">
-                  <stop offset="0%" stop-color="#0b2948" />
-                  <stop offset="55%" stop-color="#0284c7" />
-                  <stop offset="100%" stop-color="#06d6e8" />
+                <linearGradient id="msGradLogin" x1="15%" y1="95%" x2="85%" y2="10%">
+                  <stop offset="0%" stop-color="#082442" />
+                  <stop offset="50%" stop-color="#0284c7" />
+                  <stop offset="100%" stop-color="#00d8e6" />
                 </linearGradient>
               </defs>
-              <path d="M26 88V24c0-5 6-8 10-4l52 46 50-48c4-4 10-1 10 4v18" fill="none" stroke="url(#msGradLogin)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" />
-              <path d="M106 24h36v36M142 24l-26 26" fill="none" stroke="#06d6e8" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" />
-              <circle cx="54" cy="48" r="8" fill="#0b5c8e" />
-              <line x1="54" y1="48" x2="88" y2="70" stroke="#0284c7" stroke-width="8" stroke-linecap="round" />
-              <path d="M148 76v12c0 5-6 8-10 4l-14-14" fill="none" stroke="#0891b2" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" />
-              <circle cx="148" cy="56" r="8" fill="#06b6d4" />
+              <path d="M 46 112 L 46 30 Q 46 20 55 25 L 108 72"
+                fill="none" stroke="url(#msGradLogin)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M 108 72 L 166 22"
+                fill="none" stroke="url(#msGradLogin)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M 134 20 L 172 18 L 170 56"
+                fill="none" stroke="#00d8e6" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M 166 22 L 174 28 Q 179 32 179 40 L 179 58"
+                fill="none" stroke="#06cde0" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M 179 96 L 179 106 Q 179 116 170 110 L 154 96"
+                fill="none" stroke="#0891b2" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" />
+              <circle cx="76" cy="54" r="9.5" fill="#0b5382" />
+              <line x1="83" y1="60" x2="108" y2="82"
+                stroke="#0284c7" stroke-width="9.5" stroke-linecap="round" />
+              <circle cx="179" cy="77" r="9.5" fill="#00c4d6" />
             </svg>
-            <span class="text-2xl font-bold tracking-tight text-slate-900">Mobili Safe</span>
-            <span class="text-[9px] font-semibold tracking-widest text-slate-500 uppercase mt-0.5">Mobilização, Inovação e Rastreabilidade Documental</span>
+            <span class="text-2xl font-extrabold tracking-tight text-[#082442] leading-none mt-1">Mobili Safe</span>
+            <span class="text-[9px] font-semibold tracking-wider text-slate-500 uppercase mt-1">Mobilização, Inovação e Rastreabilidade Documental</span>
           </div>
         </div>
         <h1 class="text-lg font-bold text-slate-900 mt-3">Acesso ao Portal SST</h1>
@@ -1381,7 +1389,7 @@
 
         await carregarPerfilESincronizar(true);
         exibirAppPrincipal();
-        mostrarToast(`Nova senha definida com sucesso! Bem-vindo ao MobiliaSafe SST.${avisoRegraFs}`);
+        mostrarToast(`Nova senha definida com sucesso! Bem-vindo ao Mobili Safe SST.${avisoRegraFs}`);
       } catch (err) {
         erroEl.textContent = err.message || 'Falha ao salvar a nova senha.';
         erroEl.classList.remove('hidden');
@@ -3061,7 +3069,7 @@
     async function enviarEmailLiberacaoAcesso({ uid, email, papel, empresa, senha, incluirSenha, exigirTrocaSenha }) {
       const portalUrl = window.location.origin && window.location.origin !== 'null'
         ? `${window.location.origin}${window.location.pathname}`
-        : 'https://www.mobiliasafesst.com.br';
+        : 'https://www.mobilisafesst.com.br';
 
       const perfilTexto = formatarPapelLabel(papel);
       const linhaEmpresa = empresa ? `Empresa vinculada: ${empresa}` : 'Escopo: Equipe Interna / Avaliadora';
@@ -3078,13 +3086,13 @@
         : `Senha: utilize a senha definida no cadastro pelo administrador. (${avisoTroca})`;
 
       const assunto = empresa
-        ? `MobiliaSafe SST — Acesso liberado (${empresa})`
-        : `MobiliaSafe SST — Acesso liberado (${perfilTexto})`;
+        ? `Mobili Safe SST — Acesso liberado (${empresa})`
+        : `Mobili Safe SST — Acesso liberado (${perfilTexto})`;
 
       const textoPlano = [
         'Olá,',
         '',
-        'Seu acesso ao portal MobiliaSafe SST foi liberado com sucesso.',
+        'Seu acesso ao portal Mobili Safe SST foi liberado com sucesso.',
         '',
         `Login (E-mail): ${email}`,
         `Perfil: ${perfilTexto}`,
@@ -3096,12 +3104,12 @@
         `Contato E-mail: ${EMAIL_SUPORTE}`,
         '',
         'Atenciosamente,',
-        'Equipe MobiliaSafe SST'
+        'Equipe Mobili Safe SST'
       ].join('\n');
 
       const htmlCorpo = `
         <div style="font-family:Arial,Helvetica,sans-serif;max-width:560px;margin:0 auto;padding:24px;border:1px solid #e2e8f0;border-radius:12px;color:#0f172a;">
-          <h2 style="margin:0 0 8px;color:#0284c7;font-size:20px;">MobiliaSafe SST — Acesso Liberado</h2>
+          <h2 style="margin:0 0 8px;color:#0284c7;font-size:20px;">Mobili Safe SST — Acesso Liberado</h2>
           <p style="margin:0 0 16px;font-size:14px;color:#334155;">Olá! Seu cadastro foi liberado no portal de mobilização e conferência documental.</p>
           <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:14px;margin-bottom:16px;font-size:14px;">
             <p style="margin:4px 0;"><strong>Login (E-mail):</strong> ${escapeHTML(email)}</p>
@@ -3112,7 +3120,7 @@
           </div>
           <p style="margin:0 0 18px;">
             <a href="${escapeHTML(portalUrl)}" style="display:inline-block;background:#0284c7;color:#ffffff;text-decoration:none;font-weight:bold;padding:10px 18px;border-radius:8px;font-size:14px;">
-              Acessar MobiliaSafe SST
+              Acessar Mobili Safe SST
             </a>
           </p>
           <p style="margin:0 0 6px;font-size:12px;color:#475569;">Suporte WhatsApp: <strong>${TELEFONE_SUPORTE}</strong> • E-mail: <strong>${EMAIL_SUPORTE}</strong></p>
@@ -3355,7 +3363,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `mobiliasafesst_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.download = `mobilisafesst_${new Date().toISOString().slice(0, 10)}.csv`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
