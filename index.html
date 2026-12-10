@@ -125,11 +125,19 @@
           class="w-full py-2.5 rounded-lg text-sm font-semibold bg-sky-600 hover:bg-sky-500 text-white transition">
           Entrar no Sistema
         </button>
-        <div class="pt-3 border-t border-slate-100 text-center text-xs text-slate-500">
-          Suporte e contato:
-          <a href="https://wa.me/5534992682845" target="_blank" rel="noopener noreferrer" class="font-semibold text-sky-600 hover:text-sky-700">
-            (34) 99268-2845
-          </a>
+        <div class="pt-3 border-t border-slate-100 text-center text-xs text-slate-500 space-y-1">
+          <div>
+            Suporte e contato:
+            <a href="https://wa.me/5534992682845" target="_blank" rel="noopener noreferrer" class="font-semibold text-sky-600 hover:text-sky-700">
+              (34) 99268-2845
+            </a>
+          </div>
+          <div>
+            E-mail de contato:
+            <a href="mailto:william.andrade@mobilisst.com.br" class="font-semibold text-sky-600 hover:text-sky-700">
+              william.andrade@mobilisst.com.br
+            </a>
+          </div>
         </div>
       </form>
     </div>
@@ -396,6 +404,7 @@
           <span>Suporte e contato: <strong>(34) 99268-2845</strong></span>
           <a href="tel:+5534992682845" class="font-semibold text-sky-600 hover:text-sky-700">Ligar</a>
           <a href="https://wa.me/5534992682845" target="_blank" rel="noopener noreferrer" class="font-semibold text-emerald-700 hover:text-emerald-800">WhatsApp</a>
+          <a href="mailto:william.andrade@mobilisst.com.br" class="font-semibold text-sky-600 hover:text-sky-700">william.andrade@mobilisst.com.br</a>
         </div>
       </div>
     </footer>
@@ -757,6 +766,7 @@
     const APP_ID = 'mobiliasafesst';
     const COLECAO_FILA_EMAIL = 'mail';
     const TELEFONE_SUPORTE = '(34) 99268-2845';
+    const EMAIL_SUPORTE = 'william.andrade@mobilisst.com.br';
 
     function normalizarEmpresa(nome) {
       return String(nome || '').trim().replace(/\s+/g, ' ');
@@ -1678,17 +1688,17 @@
       if (admin) {
         tabEmpresa.textContent = 'Visualizar por Empresa';
         badgeHierarquia.textContent = 'Administrador Total';
-        ident.textContent = `${sessao.email} • Todas as funções liberadas (Admin: SST, DP, Cadastros, Catálogo e Acessos) • Suporte: ${TELEFONE_SUPORTE}`;
+        ident.textContent = `${sessao.email} • Todas as funções liberadas (Admin: SST, DP, Cadastros, Catálogo e Acessos) • Suporte: ${TELEFONE_SUPORTE} • ${EMAIL_SUPORTE}`;
       } else if (fornecedor) {
         state.abaAtiva = 'empresa';
         tabEmpresa.textContent = `Minha Empresa (${empresaDoUsuario()})`;
         badgeHierarquia.textContent = `Empresa: ${empresaDoUsuario()}`;
-        ident.textContent = `${sessao.email} • Acesso exclusivo aos colaboradores e documentos de ${empresaDoUsuario()} • Suporte: ${TELEFONE_SUPORTE}`;
+        ident.textContent = `${sessao.email} • Acesso exclusivo aos colaboradores e documentos de ${empresaDoUsuario()} • Suporte: ${TELEFONE_SUPORTE} • ${EMAIL_SUPORTE}`;
       } else {
         tabEmpresa.textContent = 'Visualizar por Empresa';
         const areaTxt = sessao?.papel === 'AVALIADOR_SST' ? 'SST' : 'DP';
         badgeHierarquia.textContent = `Avaliador ${areaTxt}`;
-        ident.textContent = `${sessao.email} • Conferência e Liberação de Documentos (${areaTxt}) • Suporte: ${TELEFONE_SUPORTE}`;
+        ident.textContent = `${sessao.email} • Conferência e Liberação de Documentos (${areaTxt}) • Suporte: ${TELEFONE_SUPORTE} • ${EMAIL_SUPORTE}`;
       }
 
       const views = {
@@ -3050,6 +3060,7 @@
         '',
         `Link de acesso: ${portalUrl}`,
         `Suporte WhatsApp: ${TELEFONE_SUPORTE}`,
+        `Contato E-mail: ${EMAIL_SUPORTE}`,
         '',
         'Atenciosamente,',
         'Equipe MobiliaSafe SST'
@@ -3071,7 +3082,7 @@
               Acessar MobiliaSafe SST
             </a>
           </p>
-          <p style="margin:0 0 6px;font-size:12px;color:#475569;">Suporte WhatsApp: <strong>${TELEFONE_SUPORTE}</strong></p>
+          <p style="margin:0 0 6px;font-size:12px;color:#475569;">Suporte WhatsApp: <strong>${TELEFONE_SUPORTE}</strong> • E-mail: <strong>${EMAIL_SUPORTE}</strong></p>
           <p style="margin:0;font-size:12px;color:#64748b;">Link direto: ${escapeHTML(portalUrl)}</p>
         </div>
       `;
