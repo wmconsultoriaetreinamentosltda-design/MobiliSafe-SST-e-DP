@@ -100,37 +100,51 @@
   <div id="tela-login" class="min-h-screen flex items-center justify-center p-4">
     <div class="w-full max-w-md bg-white rounded-2xl border border-slate-200 shadow-xl overflow-hidden">
       <div class="bg-white border-b border-slate-200 px-6 py-5 text-center">
-        <div class="flex justify-center">
-          <img src="image_835c3c.png" alt="Mobili Safe — Mobilização, Inovação e Rastreabilidade Documental"
-            onerror="this.style.display='none'; document.getElementById('logo-login-fallback').classList.remove('hidden');"
-            class="h-28 w-auto object-contain" />
-          <div id="logo-login-fallback" class="hidden flex flex-col items-center">
-            <svg viewBox="0 0 220 145" class="h-24 w-auto overflow-visible" aria-label="Mobili Safe">
-              <defs>
-                <linearGradient id="msGradLogin" x1="15%" y1="95%" x2="85%" y2="10%">
-                  <stop offset="0%" stop-color="#082442" />
-                  <stop offset="50%" stop-color="#0284c7" />
-                  <stop offset="100%" stop-color="#00d8e6" />
-                </linearGradient>
-              </defs>
-              <path d="M 46 112 L 46 30 Q 46 20 55 25 L 108 72"
-                fill="none" stroke="url(#msGradLogin)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" />
-              <path d="M 108 72 L 166 22"
-                fill="none" stroke="url(#msGradLogin)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" />
-              <path d="M 134 20 L 172 18 L 170 56"
-                fill="none" stroke="#00d8e6" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" />
-              <path d="M 166 22 L 174 28 Q 179 32 179 40 L 179 58"
-                fill="none" stroke="#06cde0" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" />
-              <path d="M 179 96 L 179 106 Q 179 116 170 110 L 154 96"
-                fill="none" stroke="#0891b2" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" />
-              <circle cx="76" cy="54" r="9.5" fill="#0b5382" />
-              <line x1="83" y1="60" x2="108" y2="82"
-                stroke="#0284c7" stroke-width="9.5" stroke-linecap="round" />
-              <circle cx="179" cy="77" r="9.5" fill="#00c4d6" />
-            </svg>
-            <span class="text-2xl font-extrabold tracking-tight text-[#082442] leading-none mt-1">Mobili Safe</span>
-            <span class="text-[9px] font-semibold tracking-wider text-slate-500 uppercase mt-1">Mobilização, Inovação e Rastreabilidade Documental</span>
-          </div>
+        <div class="flex flex-col items-center justify-center">
+          <svg viewBox="0 0 200 185" class="h-24 w-auto" aria-label="Mobili Safe">
+            <defs>
+              <linearGradient id="msGradLogin" x1="15%" y1="95%" x2="88%" y2="8%">
+                <stop offset="0%" stop-color="#07223f" />
+                <stop offset="48%" stop-color="#0284c7" />
+                <stop offset="100%" stop-color="#00d8e8" />
+              </linearGradient>
+              <linearGradient id="msGradArrow" x1="0%" y1="100%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#0284c7" />
+                <stop offset="100%" stop-color="#00e1f0" />
+              </linearGradient>
+              <linearGradient id="msGradRightLeg" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#00d5e6" />
+                <stop offset="100%" stop-color="#0891b2" />
+              </linearGradient>
+            </defs>
+
+            <!-- Contorno externo esquerdo do M (base -> topo -> vale central) -->
+            <path d="M 48 166 L 48 34 Q 48 22 58 30 L 100 68 Q 108 75 116 68 L 154 34"
+              fill="none" stroke="url(#msGradLogin)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" />
+
+            <!-- Ponta da seta superior direita -->
+            <polygon points="134,20 172,18 164,56" fill="#00e1f0" />
+            <line x1="146" y1="42" x2="164" y2="26"
+              stroke="#00e1f0" stroke-width="11" stroke-linecap="round" />
+
+            <!-- Ramo direito descendo e subindo até o vale central -->
+            <path d="M 164 56 L 164 82 Q 164 90 156 97 L 116 133 Q 108 140 100 133 L 68 104"
+              fill="none" stroke="url(#msGradLogin)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" />
+
+            <!-- Linha diagonal interna com nó circular à esquerda -->
+            <line x1="68" y1="84" x2="100" y2="113 Q 108 120 116 113 L 146 86"
+              fill="none" stroke="url(#msGradArrow)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="68" cy="84" r="9" fill="#094b78" />
+
+            <!-- Ponto circular na lateral direita -->
+            <circle cx="164" cy="112" r="9" fill="#00c8d8" />
+
+            <!-- Perna inferior direita com dobra -->
+            <path d="M 164 138 L 164 156 Q 164 166 154 158 L 138 143"
+              fill="none" stroke="url(#msGradRightLeg)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span class="text-2xl font-extrabold tracking-tight text-[#07223f] leading-tight mt-1">Mobili Safe</span>
+          <span class="text-[9.5px] font-semibold tracking-wider text-slate-500 uppercase mt-0.5">Mobilização, Inovação e Rastreabilidade Documental</span>
         </div>
         <h1 class="text-lg font-bold text-slate-900 mt-3">Acesso ao Portal SST</h1>
         <p class="text-xs text-slate-500 mt-0.5">Conferência documental, liberação SST/DP e mobilização</p>
@@ -207,10 +221,28 @@
     <header class="bg-slate-900 text-white border-b border-slate-800">
       <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div class="flex items-center gap-3.5">
-          <div class="bg-white rounded-xl p-1.5 shrink-0 shadow-sm">
-            <img src="image_835c3c.png" alt="Logo Mobili Safe"
-              onerror="this.parentElement.style.display='none';"
-              class="h-11 w-auto object-contain" />
+          <div class="bg-white rounded-xl p-1.5 shrink-0 shadow-sm flex items-center justify-center">
+            <svg viewBox="0 0 200 185" class="h-11 w-auto" aria-label="Mobili Safe">
+              <defs>
+                <linearGradient id="msGradHeader" x1="15%" y1="95%" x2="88%" y2="8%">
+                  <stop offset="0%" stop-color="#07223f" />
+                  <stop offset="48%" stop-color="#0284c7" />
+                  <stop offset="100%" stop-color="#00d8e8" />
+                </linearGradient>
+              </defs>
+              <path d="M 48 166 L 48 34 Q 48 22 58 30 L 100 68 Q 108 75 116 68 L 154 34"
+                fill="none" stroke="url(#msGradHeader)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" />
+              <polygon points="134,20 172,18 164,56" fill="#00e1f0" />
+              <line x1="146" y1="42" x2="164" y2="26" stroke="#00e1f0" stroke-width="11" stroke-linecap="round" />
+              <path d="M 164 56 L 164 82 Q 164 90 156 97 L 116 133 Q 108 140 100 133 L 68 104"
+                fill="none" stroke="url(#msGradHeader)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" />
+              <line x1="68" y1="84" x2="100" y2="113 Q 108 120 116 113 L 146 86"
+                fill="none" stroke="#0284c7" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" />
+              <circle cx="68" cy="84" r="9" fill="#094b78" />
+              <circle cx="164" cy="112" r="9" fill="#00c8d8" />
+              <path d="M 164 138 L 164 156 Q 164 166 154 158 L 138 143"
+                fill="none" stroke="#0891b2" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
           </div>
           <div>
             <div class="flex items-center gap-2.5 flex-wrap">
@@ -932,8 +964,6 @@
     let arquivoTempUpload = null;
     let fotoTempTrabalhador = '';
 
-    // ==================== CACHE LOCAL DE ENVIOS (RESPALDO ANTI-PERDA) ====================
-
     function salvarCacheEnviosLocal(listaEnvios) {
       try {
         const leves = (Array.isArray(listaEnvios) ? listaEnvios : []).map((e) => ({
@@ -954,8 +984,6 @@
         return [];
       }
     }
-
-    // ==================== HIERARQUIA & PERMISSÕES ====================
 
     function normalizarPapel(valor, email = '', docUser = {}) {
       const em = String(email || '').trim().toLowerCase();
@@ -1004,8 +1032,6 @@
       if (area === 'DP' && sessao?.papel === 'AVALIADOR_DP') return true;
       return false;
     }
-
-    // ==================== FIREBASE AUTH & FIRESTORE REST ====================
 
     function salvarSessaoLocal(novaSessao) {
       sessao = novaSessao;
@@ -1203,7 +1229,6 @@
       });
       if (!res.ok) {
         const txt = await res.text();
-        console.error(`Firestore PATCH ${colecao}/${docId} falhou:`, res.status, txt);
         throw new Error(`HTTP ${res.status}: ${txt.slice(0, 140)}`);
       }
     }
@@ -1257,8 +1282,6 @@
       return rows.filter((r) => r && r.document).map((r) => decodeDoc(r.document));
     }
 
-    // ==================== ESQUECI MINHA SENHA ====================
-
     function abrirModalEsqueciSenha() {
       const emailLogin = document.getElementById('login-email')?.value.trim() || '';
       const inputRec = document.getElementById('recuperar-email');
@@ -1311,8 +1334,6 @@
         btn.textContent = 'Enviar Link';
       }
     }
-
-    // ==================== FLUXO DE LOGIN, TROCA DE SENHA E SINCRONIZAÇÃO ====================
 
     function exibirTelaTrocaSenha() {
       if (pollingTimer) clearInterval(pollingTimer);
@@ -1703,8 +1724,6 @@
       document.getElementById('tela-login').classList.remove('hidden');
     }
 
-    // ==================== RENDERIZAÇÃO POR HIERARQUIA ====================
-
     function aplicarLayoutHierarquia() {
       const admin = ehAdmin();
       const avaliador = ehAvaliador();
@@ -1780,8 +1799,6 @@
         renderizarListaUsuariosNuvem();
       }
     }
-
-    // ==================== CÁLCULOS, CRACHÁ SST E HELPERS ====================
 
     function escapeHTML(str) {
       return String(str ?? '')
@@ -1965,7 +1982,16 @@
         <div class="${cardClasse}">
           <div class="bg-slate-900 text-white ${horizontal ? 'px-3 py-2' : 'px-4 py-3'} flex items-center justify-between gap-2">
             <div class="flex items-center gap-2 min-w-0">
-              <img src="image_835c3c.png" alt="Mobili Safe" onerror="this.style.display='none';" class="h-6 w-auto rounded bg-white p-0.5 shrink-0" />
+              <div class="bg-white rounded p-0.5 shrink-0 flex items-center justify-center">
+                <svg viewBox="0 0 200 185" class="h-5 w-auto" aria-hidden="true">
+                  <path d="M 48 166 L 48 34 Q 48 22 58 30 L 100 68 Q 108 75 116 68 L 154 34" fill="none" stroke="#0284c7" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" />
+                  <polygon points="134,20 172,18 164,56" fill="#00e1f0" />
+                  <path d="M 164 56 L 164 82 Q 164 90 156 97 L 116 133 Q 108 140 100 133 L 68 104" fill="none" stroke="#0284c7" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" />
+                  <circle cx="68" cy="84" r="9" fill="#094b78" />
+                  <circle cx="164" cy="112" r="9" fill="#00c8d8" />
+                  <path d="M 164 138 L 164 156 Q 164 166 154 158 L 138 143" fill="none" stroke="#0891b2" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </div>
               <div class="min-w-0">
                 <p class="text-[9px] uppercase tracking-wider text-sky-400 font-bold truncate">Mobili Safe SST • Credencial</p>
                 <p class="text-[10px] text-slate-300 font-mono truncate">${escapeHTML(codigoCracha)}</p>
@@ -2050,8 +2076,6 @@
     function fecharModal(id) {
       document.getElementById(id)?.classList.add('hidden');
     }
-
-    // ==================== EXCLUSÃO DE CADASTROS (EXCLUSIVO ADMIN) ====================
 
     async function excluirTrabalhador(trabalhadorId) {
       if (!ehAdmin()) {
@@ -2189,8 +2213,6 @@
         mostrarToast(`Erro ao excluir documento: ${err.message}`);
       }
     }
-
-    // ==================== CENTRAL DE LIBERAÇÕES (ADMIN / AVALIADORES) ====================
 
     function renderizarCentralLiberacoes() {
       if (!ehAvaliador()) return;
@@ -2345,8 +2367,6 @@
       }
     }
 
-    // ==================== PORTAL DA EMPRESA ====================
-
     function renderizarPortalEmpresa(empresaPreferida = null, trabalhadorPreferido = null) {
       const selEmp = document.getElementById('seletor-empresa-portal');
       const selTrab = document.getElementById('seletor-trabalhador-portal');
@@ -2491,8 +2511,6 @@
       montarColuna('DP', 'lista-docs-dp', 'contador-dp-portal');
       montarColuna('SST', 'lista-docs-sst', 'contador-sst-portal');
     }
-
-    // ==================== POSTAGEM DE DOCUMENTOS ====================
 
     function lerArquivoComoDataUrl(file) {
       return new Promise((resolve, reject) => {
@@ -2649,8 +2667,6 @@
         }
       }
     }
-
-    // ==================== CONFERÊNCIA E LIBERAÇÃO ====================
 
     function abrirModalConferencia(trabalhadorId, docId) {
       const trab = state.trabalhadores.find((t) => t.id === trabalhadorId);
@@ -2825,8 +2841,6 @@
       }
     }
 
-    // ==================== CADASTRO DE COLABORADOR ====================
-
     function comprimirFotoParaCracha(file) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -2972,8 +2986,6 @@
       }
     }
 
-    // ==================== CATÁLOGO & REGRAS (EXCLUSIVO ADMIN) ====================
-
     function renderizarCatalogoRegras() {
       if (!ehAdmin()) return;
       state.catalogo = renumerarCatalogoSequencial(state.catalogo);
@@ -3063,8 +3075,6 @@
         mostrarToast(`Erro ao adicionar documento: ${err.message}`);
       }
     }
-
-    // ==================== DISPARO AUTOMÁTICO DE E-MAIL (EMAILJS + REGISTRO /mail) ====================
 
     async function enviarEmailLiberacaoAcesso({ uid, email, papel, empresa, senha, incluirSenha, exigirTrocaSenha }) {
       const portalUrl = window.location.origin && window.location.origin !== 'null'
@@ -3348,8 +3358,6 @@
       }
     }
 
-    // ==================== EXPORTAÇÃO CSV ====================
-
     function exportarCSV() {
       const linhas = [
         ['Empresa', 'Colaborador', 'CPF', 'Vinculo', 'Funcao', 'Status_Liberacao', 'DP_Liberados', 'DP_Total', 'SST_Liberados', 'SST_Total']
@@ -3370,8 +3378,6 @@
       URL.revokeObjectURL(url);
       mostrarToast('Relatório CSV exportado.');
     }
-
-    // ==================== INICIALIZAÇÃO ====================
 
     document.addEventListener('DOMContentLoaded', async () => {
       const salva = carregarSessaoLocal();
