@@ -101,7 +101,7 @@
 
   <!-- TELA 0: VITRINE INSTITUCIONAL -->
   <div id="tela-vitrine" class="min-h-screen flex flex-col bg-slate-950 text-slate-100">
-    <!-- NAVBAR DA VITRINE (ÚNICO PONTO DE ACESSO AO PORTAL NA VITRINE) -->
+    <!-- NAVBAR DA VITRINE -->
     <header class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur-md border-b border-slate-800/80">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4">
         <a href="#topo-vitrine" class="flex items-center gap-3">
@@ -198,7 +198,7 @@
               <div class="rounded-xl bg-slate-950/80 border border-slate-800 p-3.5">
                 <p class="text-[11px] uppercase font-semibold text-slate-400">Status de Mobilização</p>
                 <p class="text-sm font-bold text-emerald-400 mt-1">Liberado para Mobilizar</p>
-                <p class="text-[11px] text-slate-500 mt-0.5">Obrigatórios de Departamento Pessoal e SST validados</p>
+                <p class="text-[11px] text-slate-500 mt-0.5">Obrigatórios do vínculo validados</p>
               </div>
               <div class="rounded-xl bg-slate-950/80 border border-slate-800 p-3.5">
                 <p class="text-[11px] uppercase font-semibold text-slate-400">Credencial SST</p>
@@ -209,15 +209,15 @@
 
             <div class="space-y-2.5 text-xs">
               <div class="flex items-center justify-between p-3 rounded-xl bg-slate-950/70 border border-slate-800/90">
-                <span class="font-medium text-slate-200">13. Atestado de Saúde Ocupacional (ASO)</span>
+                <span class="font-medium text-slate-200">Atestado de Saúde Ocupacional (ASO)</span>
                 <span class="px-2 py-0.5 rounded-full font-semibold bg-emerald-500/20 text-emerald-300">Liberado</span>
               </div>
               <div class="flex items-center justify-between p-3 rounded-xl bg-slate-950/70 border border-slate-800/90">
-                <span class="font-medium text-slate-200">24. Treinamento Normativo — NR-35</span>
+                <span class="font-medium text-slate-200">Treinamento Normativo — NR-35</span>
                 <span class="px-2 py-0.5 rounded-full font-semibold bg-emerald-500/20 text-emerald-300">Liberado</span>
               </div>
               <div class="flex items-center justify-between p-3 rounded-xl bg-slate-950/70 border border-slate-800/90">
-                <span class="font-medium text-slate-200">4. Ficha de Registro do Empregado (Departamento Pessoal)</span>
+                <span class="font-medium text-slate-200">Ficha de Registro do Empregado (DP)</span>
                 <span class="px-2 py-0.5 rounded-full font-semibold bg-sky-500/20 text-sky-300">Em Análise</span>
               </div>
             </div>
@@ -250,9 +250,9 @@
 
           <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-6 space-y-3">
             <div class="w-10 h-10 rounded-xl bg-slate-900 text-white font-bold flex items-center justify-center text-sm">02</div>
-            <h3 class="text-base font-bold text-slate-900">Bloqueio Automático por Pendência</h3>
+            <h3 class="text-base font-bold text-slate-900">Obrigatoriedade por Tipo de Contratação</h3>
             <p class="text-sm text-slate-600 leading-relaxed">
-              O status do colaborador calcula automaticamente documentos obrigatórios, vencimentos e reprovações, sinalizando <strong>Liberado</strong>, <strong>Pendente</strong> ou <strong>Bloqueado</strong>.
+              Calcula automaticamente o que é obrigatório ou opcional para <strong>CLT</strong>, <strong>Autônomo</strong>, <strong>Cooperado</strong>, <strong>Estagiário</strong> e <strong>Sócio</strong>, sinalizando <strong>Liberado</strong>, <strong>Pendente</strong> ou <strong>Bloqueado</strong>.
             </p>
           </div>
 
@@ -288,7 +288,7 @@
             <span class="text-xs font-extrabold text-sky-600 uppercase">Etapa 2</span>
             <h3 class="text-base font-bold text-slate-900 mt-1">Envio de Documentos</h3>
             <p class="text-xs text-slate-600 mt-2 leading-relaxed">
-              A empresa cadastra seus colaboradores (CLT, Autônomo, Estagiário, Sócio) e anexa os documentos de Departamento Pessoal e SST com data de validade.
+              A empresa cadastra seus colaboradores (CLT, Autônomo, Cooperado, Estagiário, Sócio) e anexa os documentos de DP e SST com data de validade.
             </p>
           </div>
 
@@ -304,7 +304,7 @@
             <span class="text-xs font-extrabold text-emerald-600 uppercase">Etapa 4</span>
             <h3 class="text-base font-bold text-slate-900 mt-1">Liberação & Crachá</h3>
             <p class="text-xs text-slate-600 mt-2 leading-relaxed">
-              Com os obrigatórios aprovados, o colaborador fica apto para mobilizar e o Crachá SST pode ser impresso na hora.
+              Com os obrigatórios do vínculo aprovados, o colaborador fica apto para mobilizar e o Crachá SST pode ser impresso na hora.
             </p>
           </div>
         </div>
@@ -321,10 +321,10 @@
           </div>
           <h3 class="text-xl font-bold text-slate-900">Conformidade Trabalhista e Cadastral</h3>
           <ul class="space-y-2 text-sm text-slate-700">
-            <li>• RG, CPF, CTPS e Ficha de Registro do Empregado</li>
-            <li>• Comprovante de Evento / Registro no eSocial</li>
-            <li>• Contrato de Estágio, Seguro de Acidentes e Contrato Social</li>
-            <li>• CNH e Certificados de Formação Profissionalizante</li>
+            <li>• RG, CPF, CTPS, Ficha de Registro, PIS/NIT, Comprovante de Endereço e eSocial</li>
+            <li>• Contrato de Prestação de Serviços / RPA (Autônomo) e Ficha de Cooperado</li>
+            <li>• Contrato de Estágio, Seguro de Acidentes (Estágio) e Contrato Social (Sócio)</li>
+            <li>• CNH, Escolaridade/Formação, Cartão do SUS, Vacinação, Estado Civil e Título/Reservista</li>
           </ul>
         </div>
 
@@ -659,7 +659,7 @@
           <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-3">
             <div>
               <h2 class="text-sm font-bold text-slate-900 uppercase">Catálogo de Documentos Exigidos</h2>
-              <p class="text-xs text-slate-500 mt-0.5">Configure validade e obrigatoriedade por área</p>
+              <p class="text-xs text-slate-500 mt-0.5">Clique nos vínculos de contratação para definir quais perfis exigem cada documento como obrigatório</p>
             </div>
             <button type="button" onclick="abrirModalNovoDocumento()"
               class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-sky-600 hover:bg-sky-500 text-white transition">
@@ -673,7 +673,7 @@
                   <th class="py-3 px-4">Documento</th>
                   <th class="py-3 px-4">Área</th>
                   <th class="py-3 px-4">Validade</th>
-                  <th class="py-3 px-4">Obrigatório</th>
+                  <th class="py-3 px-4">Obrigatório por Contratação</th>
                   <th class="py-3 px-4 text-right">Ação</th>
                 </tr>
               </thead>
@@ -879,7 +879,7 @@
             class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500" />
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Tipo de Vínculo / Mão de Obra</label>
+          <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Tipo de Vínculo / Contratação</label>
           <select id="novo-trab-vinculo" required
             class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-sky-500">
             <option value="CLT">CLT (Empregado)</option>
@@ -935,10 +935,32 @@
           <input id="novo-doc-validade" type="number" min="1" value="365" required
             class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500" />
         </div>
-        <label class="flex items-center gap-2.5 text-sm text-slate-700 cursor-pointer">
-          <input id="novo-doc-obrigatorio" type="checkbox" checked class="rounded border-slate-300 text-sky-600 focus:ring-sky-500" />
-          <span>Obrigatório (bloqueia mobilização quando pendente ou reprovado)</span>
-        </label>
+        <div>
+          <span class="block text-xs font-semibold text-slate-700 uppercase mb-1.5">Obrigatório para os Vínculos</span>
+          <div class="grid grid-cols-2 gap-2 text-xs text-slate-700 bg-slate-50 p-3 rounded-xl border border-slate-200">
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" name="novo-doc-vinculos" value="CLT" checked class="rounded border-slate-300 text-sky-600 focus:ring-sky-500" />
+              <span>CLT</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" name="novo-doc-vinculos" value="AUTONOMO" checked class="rounded border-slate-300 text-sky-600 focus:ring-sky-500" />
+              <span>Autônomo</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" name="novo-doc-vinculos" value="COOPERADO" checked class="rounded border-slate-300 text-sky-600 focus:ring-sky-500" />
+              <span>Cooperado</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" name="novo-doc-vinculos" value="ESTAGIARIO" checked class="rounded border-slate-300 text-sky-600 focus:ring-sky-500" />
+              <span>Estagiário</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer col-span-2">
+              <input type="checkbox" name="novo-doc-vinculos" value="SOCIO" checked class="rounded border-slate-300 text-sky-600 focus:ring-sky-500" />
+              <span>Sócio / Administrador</span>
+            </label>
+          </div>
+          <p class="text-[11px] text-slate-500 mt-1">Se desmarcado para todos, o documento será tratado como opcional para todos os vínculos.</p>
+        </div>
         <div class="flex justify-end gap-2.5 pt-2">
           <button type="button" onclick="fecharModal('modal-documento')"
             class="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 transition">Cancelar</button>
@@ -1126,6 +1148,8 @@
     const TELEFONE_SUPORTE = '(34) 99268-2845';
     const EMAIL_SUPORTE = 'william.andrade@mobilisst.com.br';
 
+    const TODOS_VINCULOS = ['CLT', 'AUTONOMO', 'COOPERADO', 'ESTAGIARIO', 'SOCIO'];
+
     function normalizarEmpresa(nome) {
       return String(nome || '').trim().replace(/\s+/g, ' ');
     }
@@ -1145,6 +1169,17 @@
       return mapa[String(vinculo || 'CLT').toUpperCase()] || 'CLT';
     }
 
+    function formatarVinculoCurto(vinculo) {
+      const mapa = {
+        CLT: 'CLT',
+        AUTONOMO: 'Autônomo',
+        COOPERADO: 'Cooperado',
+        ESTAGIARIO: 'Estagiário',
+        SOCIO: 'Sócio'
+      };
+      return mapa[String(vinculo || 'CLT').toUpperCase()] || 'CLT';
+    }
+
     function formatarPapelLabel(papel) {
       const mapa = {
         ADMIN: 'Administrador Total',
@@ -1157,35 +1192,73 @@
 
     function criarCatalogoPadrao() {
       return [
-        { id: 'doc-8', nome: '1. Registro Geral (RG)', area: 'DP', validadeDias: 3650, obrigatorio: true },
-        { id: 'doc-9', nome: '2. Cadastro de Pessoa Física (CPF)', area: 'DP', validadeDias: 3650, obrigatorio: true },
-        { id: 'doc-10', nome: '3. CTPS (Qualificação Civil e Contrato de Trabalho)', area: 'DP', validadeDias: 3650, obrigatorio: true },
-        { id: 'doc-11', nome: '4. Ficha de Registro do Empregado', area: 'DP', validadeDias: 3650, obrigatorio: true },
-        { id: 'doc-3', nome: '5. Carteira Nacional de Habilitação (CNH)', area: 'DP', validadeDias: 365, obrigatorio: false },
-        { id: 'doc-5', nome: '6. Cursos de Formação Profissionalizantes', area: 'DP', validadeDias: 730, obrigatorio: false },
-        { id: 'doc-12', nome: '7. Cartão do SUS', area: 'DP', validadeDias: 3650, obrigatorio: false },
-        { id: 'doc-14', nome: '8. Contrato de Estágio (Termo de Compromisso)', area: 'DP', validadeDias: 365, obrigatorio: false },
-        { id: 'dp-seguro-estagio', nome: '9. Comprovante de Seguro de Acidentes Pessoais (Estágio)', area: 'DP', validadeDias: 365, obrigatorio: false },
-        { id: 'dp-contrato-social', nome: '10. Contrato Social / Documento Societário', area: 'DP', validadeDias: 3650, obrigatorio: false },
-        { id: 'dp-esocial', nome: '11. Comprovante de Evento / Registro no eSocial', area: 'DP', validadeDias: 365, obrigatorio: false },
+        // DEPARTAMENTO PESSOAL (DP) — OBRIGATORIEDADE POR TIPO DE CONTRATAÇÃO
+        { id: 'doc-8', nome: '1. Registro Geral (RG)', area: 'DP', validadeDias: 3650, obrigatorio: true, obrigatorioVinculos: ['CLT', 'AUTONOMO', 'COOPERADO', 'ESTAGIARIO', 'SOCIO'] },
+        { id: 'doc-9', nome: '2. Cadastro de Pessoa Física (CPF)', area: 'DP', validadeDias: 3650, obrigatorio: true, obrigatorioVinculos: ['CLT', 'AUTONOMO', 'COOPERADO', 'ESTAGIARIO', 'SOCIO'] },
+        { id: 'doc-10', nome: '3. CTPS (Qualificação Civil e Contrato de Trabalho)', area: 'DP', validadeDias: 3650, obrigatorio: true, obrigatorioVinculos: ['CLT'] },
+        { id: 'doc-11', nome: '4. Ficha de Registro do Empregado', area: 'DP', validadeDias: 3650, obrigatorio: true, obrigatorioVinculos: ['CLT'] },
+        { id: 'dp-esocial', nome: '5. Comprovante de Evento / Registro no eSocial', area: 'DP', validadeDias: 365, obrigatorio: true, obrigatorioVinculos: ['CLT', 'ESTAGIARIO'] },
+        { id: 'dp-pis-nit', nome: '6. Comprovante de PIS / PASEP / NIT', area: 'DP', validadeDias: 3650, obrigatorio: true, obrigatorioVinculos: ['CLT', 'AUTONOMO', 'COOPERADO'] },
+        { id: 'dp-endereco', nome: '7. Comprovante de Endereço / Residência', area: 'DP', validadeDias: 180, obrigatorio: true, obrigatorioVinculos: ['CLT', 'AUTONOMO', 'COOPERADO', 'ESTAGIARIO', 'SOCIO'] },
+        { id: 'dp-guia-encargos', nome: '8. Comprovante de Vínculo / Guia de Recolhimento (FGTS / INSS / GFIP)', area: 'DP', validadeDias: 90, obrigatorio: true, obrigatorioVinculos: ['CLT', 'COOPERADO'] },
+        { id: 'dp-contrato-rpa', nome: '9. Contrato de Prestação de Serviços / RPA', area: 'DP', validadeDias: 365, obrigatorio: true, obrigatorioVinculos: ['AUTONOMO'] },
+        { id: 'dp-cooperado', nome: '10. Ficha de Cadastro Cooperado / Ata de Adesão', area: 'DP', validadeDias: 365, obrigatorio: true, obrigatorioVinculos: ['COOPERADO'] },
+        { id: 'doc-14', nome: '11. Contrato de Estágio (Termo de Compromisso)', area: 'DP', validadeDias: 365, obrigatorio: true, obrigatorioVinculos: ['ESTAGIARIO'] },
+        { id: 'dp-seguro-estagio', nome: '12. Comprovante de Seguro de Acidentes Pessoais (Estágio)', area: 'DP', validadeDias: 365, obrigatorio: true, obrigatorioVinculos: ['ESTAGIARIO'] },
+        { id: 'dp-contrato-social', nome: '13. Contrato Social / Documento Societário', area: 'DP', validadeDias: 3650, obrigatorio: true, obrigatorioVinculos: ['SOCIO'] },
+        { id: 'doc-3', nome: '14. Carteira Nacional de Habilitação (CNH)', area: 'DP', validadeDias: 365, obrigatorio: false, obrigatorioVinculos: [] },
+        { id: 'doc-5', nome: '15. Cursos de Formação Profissionalizantes / Escolaridade', area: 'DP', validadeDias: 730, obrigatorio: false, obrigatorioVinculos: [] },
+        { id: 'doc-12', nome: '16. Cartão do SUS', area: 'DP', validadeDias: 3650, obrigatorio: false, obrigatorioVinculos: [] },
+        { id: 'dp-vacinacao', nome: '17. Cartão / Comprovante de Vacinação', area: 'DP', validadeDias: 365, obrigatorio: false, obrigatorioVinculos: [] },
+        { id: 'dp-estado-civil', nome: '18. Certidão de Nascimento / Casamento / Declaração de Dependentes', area: 'DP', validadeDias: 3650, obrigatorio: false, obrigatorioVinculos: [] },
+        { id: 'dp-eleitor-reservista', nome: '19. Título de Eleitor / Certificado de Reservista', area: 'DP', validadeDias: 3650, obrigatorio: false, obrigatorioVinculos: [] },
 
-        { id: 'doc-1', nome: '12. Ordem de Serviço (OS)', area: 'SST', validadeDias: 365, obrigatorio: true },
-        { id: 'doc-2', nome: '13. Atestado de Saúde Ocupacional (ASO)', area: 'SST', validadeDias: 365, obrigatorio: true },
-        { id: 'doc-4', nome: '14. Ficha de EPI', area: 'SST', validadeDias: 365, obrigatorio: true },
-        { id: 'doc-6', nome: '15. Certificados de Treinamento SSO (Específicos)', area: 'SST', validadeDias: 365, obrigatorio: true },
-        { id: 'doc-7', nome: '16. Crachá de Operador de Equipamentos Móveis', area: 'SST', validadeDias: 365, obrigatorio: false },
-        { id: 'doc-16', nome: '17. Treinamento de Integração de Segurança', area: 'SST', validadeDias: 365, obrigatorio: true },
-        { id: 'nr-10', nome: '18. Treinamento Normativo — NR-10 (Eletricidade)', area: 'SST', validadeDias: 730, obrigatorio: false },
-        { id: 'nr-11', nome: '19. Treinamento Normativo — NR-11 (Movimentação de Cargas)', area: 'SST', validadeDias: 365, obrigatorio: false },
-        { id: 'nr-12', nome: '20. Treinamento Normativo — NR-12 (Máquinas e Equipamentos)', area: 'SST', validadeDias: 365, obrigatorio: false },
-        { id: 'nr-18', nome: '21. Treinamento Normativo — NR-18 (Construção / Trabalho a Quente)', area: 'SST', validadeDias: 365, obrigatorio: false },
-        { id: 'nr-20', nome: '22. Treinamento Normativo — NR-20 (Inflamáveis e Combustíveis)', area: 'SST', validadeDias: 365, obrigatorio: false },
-        { id: 'nr-33', nome: '23. Treinamento Normativo — NR-33 (Espaço Confinado)', area: 'SST', validadeDias: 365, obrigatorio: false },
-        { id: 'nr-35', nome: '24. Treinamento Normativo — NR-35 (Trabalho em Altura)', area: 'SST', validadeDias: 730, obrigatorio: false },
-        { id: 'sst-epi-termo', nome: '25. Termo de Responsabilidade e Orientação de EPI (NR-06)', area: 'SST', validadeDias: 365, obrigatorio: false },
-        { id: 'sst-pgr', nome: '26. PGR — Programa de Gerenciamento de Riscos', area: 'SST', validadeDias: 365, obrigatorio: true },
-        { id: 'sst-pcmso', nome: '27. PCMSO — Programa de Controle Médico de Saúde Ocupacional', area: 'SST', validadeDias: 365, obrigatorio: true }
+        // SEGURANÇA DO TRABALHO (SST)
+        { id: 'doc-1', nome: '20. Ordem de Serviço (OS)', area: 'SST', validadeDias: 365, obrigatorio: true, obrigatorioVinculos: ['CLT', 'AUTONOMO', 'COOPERADO', 'ESTAGIARIO', 'SOCIO'] },
+        { id: 'doc-2', nome: '21. Atestado de Saúde Ocupacional (ASO)', area: 'SST', validadeDias: 365, obrigatorio: true, obrigatorioVinculos: ['CLT', 'AUTONOMO', 'COOPERADO', 'ESTAGIARIO', 'SOCIO'] },
+        { id: 'doc-4', nome: '22. Ficha de EPI', area: 'SST', validadeDias: 365, obrigatorio: true, obrigatorioVinculos: ['CLT', 'AUTONOMO', 'COOPERADO', 'ESTAGIARIO', 'SOCIO'] },
+        { id: 'doc-6', nome: '23. Certificados de Treinamento SSO (Específicos)', area: 'SST', validadeDias: 365, obrigatorio: true, obrigatorioVinculos: ['CLT', 'AUTONOMO', 'COOPERADO', 'ESTAGIARIO', 'SOCIO'] },
+        { id: 'doc-7', nome: '24. Crachá de Operador de Equipamentos Móveis', area: 'SST', validadeDias: 365, obrigatorio: false, obrigatorioVinculos: [] },
+        { id: 'doc-16', nome: '25. Treinamento de Integração de Segurança', area: 'SST', validadeDias: 365, obrigatorio: true, obrigatorioVinculos: ['CLT', 'AUTONOMO', 'COOPERADO', 'ESTAGIARIO', 'SOCIO'] },
+        { id: 'nr-10', nome: '26. Treinamento Normativo — NR-10 (Eletricidade)', area: 'SST', validadeDias: 730, obrigatorio: false, obrigatorioVinculos: [] },
+        { id: 'nr-11', nome: '27. Treinamento Normativo — NR-11 (Movimentação de Cargas)', area: 'SST', validadeDias: 365, obrigatorio: false, obrigatorioVinculos: [] },
+        { id: 'nr-12', nome: '28. Treinamento Normativo — NR-12 (Máquinas e Equipamentos)', area: 'SST', validadeDias: 365, obrigatorio: false, obrigatorioVinculos: [] },
+        { id: 'nr-18', nome: '29. Treinamento Normativo — NR-18 (Construção / Trabalho a Quente)', area: 'SST', validadeDias: 365, obrigatorio: false, obrigatorioVinculos: [] },
+        { id: 'nr-20', nome: '30. Treinamento Normativo — NR-20 (Inflamáveis e Combustíveis)', area: 'SST', validadeDias: 365, obrigatorio: false, obrigatorioVinculos: [] },
+        { id: 'nr-33', nome: '31. Treinamento Normativo — NR-33 (Espaço Confinado)', area: 'SST', validadeDias: 365, obrigatorio: false, obrigatorioVinculos: [] },
+        { id: 'nr-35', nome: '32. Treinamento Normativo — NR-35 (Trabalho em Altura)', area: 'SST', validadeDias: 730, obrigatorio: false, obrigatorioVinculos: [] },
+        { id: 'sst-epi-termo', nome: '33. Termo de Responsabilidade e Orientação de EPI (NR-06)', area: 'SST', validadeDias: 365, obrigatorio: false, obrigatorioVinculos: [] },
+        { id: 'sst-pgr', nome: '34. PGR — Programa de Gerenciamento de Riscos', area: 'SST', validadeDias: 365, obrigatorio: true, obrigatorioVinculos: ['CLT', 'AUTONOMO', 'COOPERADO', 'ESTAGIARIO', 'SOCIO'] },
+        { id: 'sst-pcmso', nome: '35. PCMSO — Programa de Controle Médico de Saúde Ocupacional', area: 'SST', validadeDias: 365, obrigatorio: true, obrigatorioVinculos: ['CLT', 'AUTONOMO', 'COOPERADO', 'ESTAGIARIO', 'SOCIO'] }
       ];
+    }
+
+    function obterMapaVinculosPadrao() {
+      const mapa = {};
+      for (const item of criarCatalogoPadrao()) {
+        mapa[item.id] = Array.isArray(item.obrigatorioVinculos) ? [...item.obrigatorioVinculos] : [];
+      }
+      return mapa;
+    }
+
+    function normalizarVinculosDocumento(docItem) {
+      if (!docItem) return [];
+      if (Array.isArray(docItem.obrigatorioVinculos)) {
+        return docItem.obrigatorioVinculos.map((v) => String(v).toUpperCase()).filter((v) => TODOS_VINCULOS.includes(v));
+      }
+      const mapaPadrao = obterMapaVinculosPadrao();
+      if (docItem.id in mapaPadrao) {
+        return mapaPadrao[docItem.id];
+      }
+      return docItem.obrigatorio ? [...TODOS_VINCULOS] : [];
+    }
+
+    function documentoObrigatorioParaVinculo(docItem, vinculo) {
+      if (!docItem) return false;
+      if (docItem.id === 'sst-pgr') return true;
+      const vinc = String(vinculo || 'CLT').toUpperCase();
+      const lista = normalizarVinculosDocumento(docItem);
+      return lista.includes(vinc);
     }
 
     function limparCatalogoSemDuplicatas(lista) {
@@ -1228,10 +1301,12 @@
 
       return ordenados.map((item, idx) => {
         const nomeSemPrefixo = String(item.nome || '').replace(/^\d+\.\s*/, '').trim();
+        const vinculos = item.id === 'sst-pgr' ? [...TODOS_VINCULOS] : normalizarVinculosDocumento(item);
         return {
           ...item,
           nome: `${idx + 1}. ${nomeSemPrefixo}`,
-          obrigatorio: item.id === 'sst-pgr' ? true : item.obrigatorio
+          obrigatorioVinculos: vinculos,
+          obrigatorio: vinculos.length > 0
         };
       });
     }
@@ -1928,20 +2003,27 @@
           const ex = mapa.get(p.id);
           if (!ex) return p;
           mapa.delete(p.id);
-          const obrigatorioForcado = p.id === 'sst-pgr'
-            ? true
-            : (typeof ex.obrigatorio === 'boolean' ? ex.obrigatorio : p.obrigatorio);
+          const vinculosMesclados = p.id === 'sst-pgr'
+            ? [...TODOS_VINCULOS]
+            : (Array.isArray(ex.obrigatorioVinculos)
+                ? normalizarVinculosDocumento(ex)
+                : (typeof ex.obrigatorio === 'boolean'
+                    ? (ex.obrigatorio ? (p.obrigatorioVinculos.length > 0 ? p.obrigatorioVinculos : [...TODOS_VINCULOS]) : [])
+                    : p.obrigatorioVinculos));
           return {
             ...p,
             area: ex.area || p.area,
             validadeDias: ex.validadeDias ?? p.validadeDias,
-            obrigatorio: obrigatorioForcado
+            obrigatorioVinculos: vinculosMesclados,
+            obrigatorio: vinculosMesclados.length > 0
           };
         });
         for (const extra of mapa.values()) {
+          const vinculosExtra = extra.id === 'sst-pgr' ? [...TODOS_VINCULOS] : normalizarVinculosDocumento(extra);
           mesclado.push({
             ...extra,
-            obrigatorio: extra.id === 'sst-pgr' ? true : extra.obrigatorio
+            obrigatorioVinculos: vinculosExtra,
+            obrigatorio: vinculosExtra.length > 0
           });
         }
         state.catalogo = renumerarCatalogoSequencial(mesclado);
@@ -2131,7 +2213,10 @@
     }
 
     function calcularResumoTrabalhador(trabalhadorId) {
-      const obrigatorios = state.catalogo.filter((d) => d.obrigatorio);
+      const trab = state.trabalhadores.find((t) => t.id === trabalhadorId);
+      const vinculoTrab = String(trab?.vinculo || 'CLT').toUpperCase();
+      const obrigatorios = state.catalogo.filter((d) => documentoObrigatorioParaVinculo(d, vinculoTrab));
+
       const calcArea = (area) => {
         const docs = obrigatorios.filter((d) => d.area === area);
         let aprovados = 0, reprovados = 0, pendentes = 0;
@@ -2172,11 +2257,14 @@
     }
 
     function obterSituacaoSSTCracha(trabalhadorId) {
+      const trab = state.trabalhadores.find((t) => t.id === trabalhadorId);
+      const vinculoTrab = String(trab?.vinculo || 'CLT').toUpperCase();
       const docsSST = state.catalogo.filter((d) => d.area === 'SST');
       const itens = docsSST.map((docItem) => {
         const env = buscarEnvio(trabalhadorId, docItem.id);
         const vencido = env ? estaVencido(env.validade) : false;
         const liberadoValido = Boolean(env && env.status === 'APROVADO' && !vencido);
+        const ehObrig = documentoObrigatorioParaVinculo(docItem, vinculoTrab);
 
         let situacao = 'PENDENTE';
         if (liberadoValido) situacao = 'VALIDO';
@@ -2184,14 +2272,14 @@
         else if (env && vencido) situacao = 'VENCIDO';
         else if (env && env.status === 'EM_ANALISE') situacao = 'EM_ANALISE';
 
-        return { docItem, env, situacao, liberadoValido };
+        return { docItem, env, situacao, liberadoValido, ehObrig };
       });
 
       const validos = itens.filter((i) => i.situacao === 'VALIDO' && itemCrachaAsoOuNormativo(i.docItem));
-      const obrigatorios = itens.filter((i) => i.docItem.obrigatorio);
+      const obrigatorios = itens.filter((i) => i.ehObrig);
       const obrigatoriosValidos = obrigatorios.filter((i) => i.liberadoValido);
       const bloqueantes = itens.filter(
-        (i) => i.docItem.obrigatorio && (i.situacao === 'REPROVADO' || i.situacao === 'VENCIDO')
+        (i) => i.ehObrig && (i.situacao === 'REPROVADO' || i.situacao === 'VENCIDO')
       );
 
       let statusCracha = 'PENDENTE';
@@ -2341,13 +2429,13 @@
       if (status === 'BLOQUEADO') {
         return '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-800">Bloqueado / Reprovado</span>';
       }
-      return '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">Pendente (Aguarda Todos Obrig.)</span>';
+      return '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">Pendente (Aguarda Obrig. do Vínculo)</span>';
     }
 
-    function badgeStatusEnvio(env, docItem) {
+    function badgeStatusEnvio(env, docItem, ehObrig = true) {
       if (!env) {
-        return docItem && !docItem.obrigatorio
-          ? '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600">Opcional</span>'
+        return !ehObrig
+          ? '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600">Opcional p/ Vínculo</span>'
           : '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">Pendente</span>';
       }
       if (estaVencido(env.validade)) {
@@ -2622,6 +2710,7 @@
         const badgeArea = docItem.area === 'SST'
           ? '<span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-sky-100 text-sky-800">SST</span>'
           : '<span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-800">DP</span>';
+        const ehObrig = documentoObrigatorioParaVinculo(docItem, trab.vinculo);
 
         return `
           <tr class="hover:bg-slate-50/80 transition">
@@ -2638,7 +2727,7 @@
               <p>Envio: <span class="font-medium text-slate-800">${formatarDataBR(env.dataEnvio)}</span></p>
               <p>Validade: <span class="${estaVencido(env.validade) ? 'text-rose-600 font-semibold' : ''}">${formatarDataBR(env.validade)}</span></p>
             </td>
-            <td class="py-3 px-4">${badgeStatusEnvio(env, docItem)}</td>
+            <td class="py-3 px-4">${badgeStatusEnvio(env, docItem, ehObrig)}</td>
             <td class="py-3 px-4 text-right">
               <button type="button" onclick="abrirModalConferencia('${trab.id}', '${docItem.id}')"
                 class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-600 hover:bg-sky-500 text-white transition">
@@ -2739,26 +2828,28 @@
         return;
       }
 
+      const vinculoTrab = String(trab.vinculo || 'CLT').toUpperCase();
       const res = calcularResumoTrabalhador(trab.id);
-      resumoEl.innerHTML = `Vínculo: <strong class="text-slate-700">${escapeHTML(formatarVinculo(trab.vinculo))}</strong> • CPF: <strong class="text-slate-700">${escapeHTML(trab.cpf)}</strong> • Obrigatórios liberados: <strong class="text-slate-700">${res.totalAprovadosObrigatorios}/${res.totalObrigatorios}</strong> • ${badgeStatusTrabalhador(res.statusGeral)}`;
+      resumoEl.innerHTML = `Vínculo: <strong class="text-slate-700">${escapeHTML(formatarVinculo(vinculoTrab))}</strong> • CPF: <strong class="text-slate-700">${escapeHTML(trab.cpf)}</strong> • Obrigatórios p/ ${escapeHTML(formatarVinculoCurto(vinculoTrab))}: <strong class="text-slate-700">${res.totalAprovadosObrigatorios}/${res.totalObrigatorios}</strong> • ${badgeStatusTrabalhador(res.statusGeral)}`;
 
       const montarColuna = (area, containerId, contadorId) => {
         const container = document.getElementById(containerId);
         const contador = document.getElementById(contadorId);
         const docsArea = state.catalogo.filter((d) => d.area === area);
-        const obrig = docsArea.filter((d) => d.obrigatorio);
+        const obrig = docsArea.filter((d) => documentoObrigatorioParaVinculo(d, vinculoTrab));
         const liberados = obrig.filter((d) => {
           const e = buscarEnvio(trab.id, d.id);
           return e && e.status === 'APROVADO' && !estaVencido(e.validade);
         }).length;
 
-        contador.textContent = `${liberados}/${obrig.length} obrigatórios liberados`;
+        contador.textContent = `${liberados}/${obrig.length} obrigatórios (${formatarVinculoCurto(vinculoTrab)})`;
 
         container.innerHTML = docsArea.map((docItem) => {
           const env = buscarEnvio(trab.id, docItem.id);
-          const tagObrig = docItem.obrigatorio
-            ? '<span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-900 text-white">Obrigatório</span>'
-            : '<span class="text-[11px] font-medium px-2 py-0.5 rounded bg-slate-100 text-slate-600">Opcional</span>';
+          const ehObrig = documentoObrigatorioParaVinculo(docItem, vinculoTrab);
+          const tagObrig = ehObrig
+            ? `<span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-900 text-white">Obrigatório (${escapeHTML(formatarVinculoCurto(vinculoTrab))})</span>`
+            : `<span class="text-[11px] font-medium px-2 py-0.5 rounded bg-slate-100 text-slate-600">Opcional p/ ${escapeHTML(formatarVinculoCurto(vinculoTrab))}</span>`;
 
           const infoEnvio = env
             ? `<p class="text-xs text-slate-500 mt-1">Arquivo: <span class="font-medium text-slate-700">${escapeHTML(env.nomeArquivo || 'Documento.pdf')}</span> • Envio: ${formatarDataBR(env.dataEnvio)} • Validade: ${formatarDataBR(env.validade)}</p>`
@@ -2791,7 +2882,7 @@
                 <div class="flex items-center gap-2 flex-wrap">
                   <span class="font-semibold text-sm text-slate-900">${escapeHTML(docItem.nome)}</span>
                   ${tagObrig}
-                  ${badgeStatusEnvio(env, docItem)}
+                  ${badgeStatusEnvio(env, docItem, ehObrig)}
                 </div>
                 ${infoEnvio}
                 ${blocoReprov}
@@ -2978,6 +3069,7 @@
 
       contextoConferencia = { trabalhadorId, docId };
       const podeAvaliar = podeLiberarArea(docItem.area);
+      const ehObrig = documentoObrigatorioParaVinculo(docItem, trab.vinculo);
 
       document.getElementById('conf-titulo-doc').textContent = docItem.nome;
       document.getElementById('conf-subtitulo').textContent = `${trab.empresa} • ${trab.nome} (${formatarVinculo(trab.vinculo)} • ${trab.funcao})`;
@@ -2985,7 +3077,7 @@
       document.getElementById('conf-data-envio').textContent = `Enviado em ${formatarDataBR(env.dataEnvio)}`;
       document.getElementById('conf-area').textContent = docItem.area === 'SST' ? 'Segurança do Trabalho (SST)' : 'Departamento Pessoal (DP)';
       document.getElementById('conf-validade').textContent = formatarDataBR(env.validade);
-      document.getElementById('conf-status-atual').innerHTML = badgeStatusEnvio(env, docItem);
+      document.getElementById('conf-status-atual').innerHTML = badgeStatusEnvio(env, docItem, ehObrig);
 
       const previewBox = document.getElementById('conf-preview-container');
       if (env.conteudoPreview && String(env.tipoArquivo || '').startsWith('image/')) {
@@ -3127,9 +3219,9 @@
         renderizarTudo();
         const resTrab = calcularResumoTrabalhador(trabalhadorId);
         if (novoStatus === 'APROVADO' && resTrab.statusGeral === 'APTO') {
-          mostrarToast('Documento liberado! Todos os obrigatórios foram atendidos e o colaborador está APTO.');
+          mostrarToast('Documento liberado! Todos os obrigatórios do vínculo foram atendidos e o colaborador está APTO.');
         } else if (novoStatus === 'APROVADO') {
-          mostrarToast(`Documento liberado (${resTrab.totalAprovadosObrigatorios}/${resTrab.totalObrigatorios} obrigatórios liberados).`);
+          mostrarToast(`Documento liberado (${resTrab.totalAprovadosObrigatorios}/${resTrab.totalObrigatorios} obrigatórios do vínculo liberados).`);
         } else {
           mostrarToast('Documento reprovado.');
         }
@@ -3292,18 +3384,40 @@
           ? '<span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-sky-100 text-sky-800">SST</span>'
           : '<span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-800">DP</span>';
         const travadoObrigatorio = d.id === 'sst-pgr';
+        const vinculosAtivos = normalizarVinculosDocumento(d);
+
+        const chipsVinculos = TODOS_VINCULOS.map((v) => {
+          const ativo = vinculosAtivos.includes(v);
+          return `
+            <button type="button" onclick="alternarVinculoCatalogo('${d.id}', '${v}')" ${travadoObrigatorio ? 'disabled' : ''}
+              class="px-2 py-0.5 rounded-full text-[11px] font-semibold transition ${
+                ativo
+                  ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200 border border-emerald-300'
+                  : 'bg-slate-100 text-slate-400 hover:bg-slate-200 border border-slate-200'
+              } ${travadoObrigatorio ? 'opacity-90 cursor-not-allowed' : ''}">
+              ${escapeHTML(formatarVinculoCurto(v))}
+            </button>
+          `;
+        }).join('');
+
         return `
           <tr class="hover:bg-slate-50/80 transition">
             <td class="py-3 px-4 font-medium text-slate-900">${escapeHTML(d.nome)}</td>
             <td class="py-3 px-4">${badgeArea}</td>
-            <td class="py-3 px-4 text-slate-600">${Number(d.validadeDias) || 365} dias</td>
+            <td class="py-3 px-4 text-slate-600 whitespace-nowrap">${Number(d.validadeDias) || 365} dias</td>
             <td class="py-3 px-4">
-              <button type="button" onclick="alternarObrigatoriedade('${d.id}')" ${travadoObrigatorio ? 'disabled title="PGR é sempre obrigatório"' : ''}
-                class="px-3 py-1 rounded-full text-xs font-semibold transition ${d.obrigatorio ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'} ${travadoObrigatorio ? 'opacity-90 cursor-not-allowed' : ''}">
-                ${d.obrigatorio ? 'Sim (Bloqueante)' : 'Não (Opcional)'}
-              </button>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                ${chipsVinculos}
+              </div>
+              <p class="text-[11px] text-slate-500 mt-1">
+                ${vinculosAtivos.length === 0
+                  ? 'Opcional para todos os vínculos'
+                  : (vinculosAtivos.length === TODOS_VINCULOS.length
+                      ? 'Obrigatório para todos os vínculos'
+                      : `Obrigatório para: ${vinculosAtivos.map(formatarVinculoCurto).join(', ')}`)}
+              </p>
             </td>
-            <td class="py-3 px-4 text-right">
+            <td class="py-3 px-4 text-right whitespace-nowrap">
               <button type="button" onclick="excluirDocumentoCatalogo('${d.id}')"
                 class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition">
                 Excluir
@@ -3314,19 +3428,28 @@
       }).join('');
     }
 
-    async function alternarObrigatoriedade(docId) {
+    async function alternarVinculoCatalogo(docId, vinculo) {
       if (!ehAdmin()) return;
       if (docId === 'sst-pgr') {
-        mostrarToast('O PGR é sempre obrigatório e não pode ser alterado para opcional.');
+        mostrarToast('O PGR é sempre obrigatório para todos os tipos de contratação.');
         return;
       }
       const item = state.catalogo.find((d) => d.id === docId);
       if (!item) return;
-      item.obrigatorio = !item.obrigatorio;
+
+      const atuais = new Set(normalizarVinculosDocumento(item));
+      if (atuais.has(vinculo)) {
+        atuais.delete(vinculo);
+      } else {
+        atuais.add(vinculo);
+      }
+      item.obrigatorioVinculos = TODOS_VINCULOS.filter((v) => atuais.has(v));
+      item.obrigatorio = item.obrigatorioVinculos.length > 0;
+
       try {
         await fsSetArtifact('catalogo', docId, item);
         renderizarTudo();
-        mostrarToast(`Regra atualizada: ${item.nome}.`);
+        mostrarToast(`Regra por contratação atualizada para: ${item.nome}.`);
       } catch (err) {
         mostrarToast(`Erro ao atualizar regra: ${err.message}`);
       }
@@ -3337,7 +3460,9 @@
       document.getElementById('novo-doc-nome').value = '';
       document.getElementById('novo-doc-area').value = 'DP';
       document.getElementById('novo-doc-validade').value = '365';
-      document.getElementById('novo-doc-obrigatorio').checked = true;
+      document.querySelectorAll('input[name="novo-doc-vinculos"]').forEach((el) => {
+        el.checked = true;
+      });
       document.getElementById('modal-documento').classList.remove('hidden');
     }
 
@@ -3347,7 +3472,9 @@
       const nomeBruto = document.getElementById('novo-doc-nome').value.trim().replace(/^\d+\.\s*/, '');
       const area = document.getElementById('novo-doc-area').value;
       const validadeDias = Math.max(1, Number(document.getElementById('novo-doc-validade').value) || 365);
-      const obrigatorio = document.getElementById('novo-doc-obrigatorio').checked;
+      const vinculosSelecionados = [...document.querySelectorAll('input[name="novo-doc-vinculos"]:checked')]
+        .map((el) => el.value)
+        .filter((v) => TODOS_VINCULOS.includes(v));
       if (!nomeBruto) return;
 
       const novoId = `custom-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
@@ -3356,7 +3483,8 @@
         nome: `${state.catalogo.length + 1}. ${nomeBruto}`,
         area,
         validadeDias,
-        obrigatorio
+        obrigatorioVinculos: vinculosSelecionados,
+        obrigatorio: vinculosSelecionados.length > 0
       };
 
       try {
