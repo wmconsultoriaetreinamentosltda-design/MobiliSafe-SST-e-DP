@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tour Interativo — Mobili Safe SST (com LGPD)</title>
+  <title>Mobili Safe SST — Conformidade LGPD</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col antialiased">
 
-  <!-- TOPBAR DO PLAYER -->
+  <!-- TOPBAR -->
   <header class="bg-slate-900/95 border-b border-slate-800 px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
     <div class="flex items-center gap-3">
       <div class="w-9 h-9 rounded-xl bg-sky-500 text-slate-950 font-extrabold flex items-center justify-center text-sm shadow">
@@ -16,92 +16,68 @@
       </div>
       <div>
         <div class="flex items-center gap-2">
-          <h1 class="text-sm sm:text-base font-extrabold text-white">Tour Interativo — Mobili Safe SST</h1>
-          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/15 text-sky-300 border border-sky-400/30">
-            Modo Apresentação / Gravação
-          </span>
+          <h1 class="text-sm sm:text-base font-extrabold text-white">Mobili Safe SST</h1>
           <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">
             LGPD Ready
           </span>
         </div>
-        <p class="text-[11px] text-slate-400">Clique nas cenas ou nos destaques interativos para explorar o fluxo do portal</p>
+        <p class="text-[11px] text-slate-400">Mobilização de fornecedores, conferência DP/SST e emissão de crachá SST (54 × 86 mm)</p>
       </div>
     </div>
 
     <div class="flex items-center gap-2">
       <button type="button" onclick="abrirModalLGPD('privacidade')"
         class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 transition">
-        Política LGPD
+        Política de Privacidade
       </button>
-      <button id="btn-play-pause" type="button" onclick="alternarReproducao()"
-        class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-sky-500 hover:bg-sky-400 text-slate-950 transition">
-        Pausar Tour
-      </button>
-      <button type="button" onclick="cenaAnterior()"
-        class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
-        ← Anterior
-      </button>
-      <button type="button" onclick="proximaCena()"
-        class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
-        Próxima →
+      <button type="button" onclick="abrirModalLGPD('termos')"
+        class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+        Termos e Retenção
       </button>
     </div>
   </header>
 
-  <!-- BARRA DE PROGRESSO POR CENA -->
-  <div class="bg-slate-900 border-b border-slate-800 px-4 sm:px-6 py-2">
-    <div id="barra-cenas" class="max-w-7xl mx-auto grid grid-cols-2 sm:grid-cols-6 gap-2"></div>
-  </div>
-
-  <!-- PALCO PRINCIPAL DO VÍDEO INTERATIVO -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-
-    <!-- TELA SIMULADA (ESQUERDA - 8 COLUNAS) -->
-    <section class="lg:col-span-8 bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-2xl">
-      <div class="bg-slate-950/90 border-b border-slate-800 px-4 py-2.5 flex items-center justify-between text-xs">
-        <div class="flex items-center gap-2">
-          <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
-          <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
-          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
-          <span id="indicador-cena-tag" class="ml-2 font-mono text-[11px] text-sky-400">CENA 01/06</span>
-        </div>
-        <span id="indicador-tempo" class="font-mono text-[11px] text-slate-400">00:00</span>
+  <!-- CONTEÚDO PRINCIPAL -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 space-y-6">
+    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-6 sm:p-8 shadow-xl space-y-5">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/10 border border-sky-400/30 text-sky-300 text-xs font-semibold">
+        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+        Governança, Segurança e Conformidade • Lei nº 13.709/2018
       </div>
 
-      <div id="palco-cena" class="p-5 sm:p-7 min-h-[430px] flex flex-col justify-between bg-gradient-to-br from-slate-900 via-slate-900 to-slate-950"></div>
+      <h2 class="text-2xl sm:text-3xl font-extrabold text-white leading-tight">
+        Mobilização documental com <span class="text-sky-400">rastreabilidade</span> e proteção de dados.
+      </h2>
 
-      <!-- RODAPÉ DE CONTROLE DA LINHA DO TEMPO -->
-      <div class="bg-slate-950 border-t border-slate-800 px-5 py-3 space-y-2">
-        <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
-          <div id="progresso-fill" class="h-full bg-gradient-to-r from-sky-400 to-cyan-300 transition-all duration-150" style="width: 0%"></div>
+      <p class="text-sm text-slate-300 max-w-3xl leading-relaxed">
+        O portal organiza o envio, a conferência segregada entre Departamento Pessoal (DP) e Segurança do Trabalho (SST), o controle de validade por vínculo contratual e a geração do Crachá SST (54 × 86 mm) respeitando os princípios da LGPD.
+      </p>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+        <div class="rounded-xl bg-slate-950/80 border border-slate-800 p-4 space-y-1.5">
+          <p class="text-xs font-bold uppercase text-sky-400">Segregação de Acesso</p>
+          <p class="text-sm font-bold text-white">Perfis e Escopo por Vínculo</p>
+          <p class="text-xs text-slate-400">Fornecedores acessam apenas seus registros e avaliadores conferem os documentos da sua área.</p>
         </div>
-        <div class="flex items-center justify-between text-[11px] text-slate-400">
-          <span id="status-autoplay">Reprodução automática ativa (8s por cena)</span>
-          <span id="contador-cenas">Cena 1 de 6</span>
+
+        <div class="rounded-xl bg-slate-950/80 border border-slate-800 p-4 space-y-1.5">
+          <p class="text-xs font-bold uppercase text-emerald-400">Dados Sensíveis (SST)</p>
+          <p class="text-sm font-bold text-white">Sigilo Clínico e Validade</p>
+          <p class="text-xs text-slate-400">ASO e treinamentos normativos são controlados por validade sem expor diagnósticos médicos.</p>
+        </div>
+
+        <div class="rounded-xl bg-slate-950/80 border border-slate-800 p-4 space-y-1.5">
+          <p class="text-xs font-bold uppercase text-amber-400">Atendimento e DPO</p>
+          <p class="text-sm font-bold text-white">Canal de Privacidade</p>
+          <p class="text-xs text-slate-400">Suporte e solicitações LGPD via william.andrade@mobilisst.com.br ou (34) 99268-2845.</p>
         </div>
       </div>
     </section>
-
-    <!-- NARRAÇÃO E PONTOS INTERATIVOS (DIREITA - 4 COLUNAS) -->
-    <aside class="lg:col-span-4 space-y-4">
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
-        <p class="text-[11px] font-bold uppercase tracking-wider text-sky-400">Roteiro / Narração da Cena</p>
-        <h2 id="narracao-titulo" class="text-lg font-extrabold text-white"></h2>
-        <p id="narracao-texto" class="text-sm text-slate-300 leading-relaxed"></p>
-      </div>
-
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
-        <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Pontos Interativos (Clique para inspecionar)</p>
-        <div id="lista-hotspots" class="space-y-2"></div>
-        <div id="detalhe-hotspot" class="rounded-xl bg-slate-950 border border-sky-500/30 p-3.5 text-xs text-slate-200 leading-relaxed"></div>
-      </div>
-    </aside>
-
   </main>
 
   <!-- RODAPÉ INSTITUCIONAL COM CONFORMIDADE LGPD -->
   <footer class="bg-slate-900/90 border-t border-slate-800 px-4 sm:px-6 py-4">
-    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
       <p>
         Conformidade <strong class="text-slate-200">LGPD (Lei nº 13.709/2018)</strong> • Encarregado (DPO):
         <a href="mailto:william.andrade@mobilisst.com.br" class="text-sky-400 hover:underline">william.andrade@mobilisst.com.br</a>
@@ -237,410 +213,6 @@
   </div>
 
   <script>
-    const CENAS = [
-      {
-        id: 1,
-        tag: 'VITRINE & PROPOSTA',
-        titulo: '1. Visão Geral e Mobilização Segura',
-        narracao: 'O Mobili Safe SST centraliza a mobilização de fornecedores e terceiros em um único portal, garantindo rastreabilidade documental e conformidade com a LGPD antes do acesso ao campo.',
-        hotspots: [
-          {
-            label: 'Rastreabilidade Centralizada',
-            resumo: 'Cada empresa acessa apenas seus colaboradores e documentos, evitando planilhas paralelas e perda de prazos.'
-          },
-          {
-            label: 'Governança e LGPD',
-            resumo: 'Tratamento fundamentado em obrigação legal (NRs/CLT/eSocial) com isolamento estrito por empresa.'
-          }
-        ],
-        renderHTML: () => `
-          <div class="space-y-5">
-            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/10 border border-sky-400/30 text-sky-300 text-xs font-semibold">
-              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-              Vitrine Institucional • Mobili Safe SST
-            </div>
-            <h3 class="text-2xl sm:text-3xl font-extrabold text-white leading-tight">
-              Mobilização ágil, <span class="text-sky-400">rastreabilidade documental</span> e liberação segura.
-            </h3>
-            <p class="text-sm text-slate-300 max-w-2xl">
-              Integra Departamento Pessoal (DP), Segurança do Trabalho (SST) e fornecedores com regras automáticas de obrigatoriedade, proteção de dados sensíveis e emissão de credencial.
-            </p>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
-              <div class="rounded-xl bg-slate-950/80 border border-slate-800 p-4">
-                <p class="text-xl font-extrabold text-white">100%</p>
-                <p class="text-xs text-slate-400 mt-1">Rastreável por colaborador e empresa</p>
-              </div>
-              <div class="rounded-xl bg-slate-950/80 border border-slate-800 p-4">
-                <p class="text-sm font-extrabold text-sky-400">DP + SST + LGPD</p>
-                <p class="text-xs text-slate-400 mt-1">Conferência segregada por área técnica</p>
-              </div>
-              <div class="rounded-xl bg-slate-950/80 border border-slate-800 p-4">
-                <p class="text-sm font-extrabold text-emerald-400">54 × 86 mm</p>
-                <p class="text-xs text-slate-400 mt-1">Crachá SST vertical ou horizontal</p>
-              </div>
-            </div>
-          </div>
-        `
-      },
-      {
-        id: 2,
-        tag: 'PERFIS & LGPD',
-        titulo: '2. Perfis Segregados e Proteção de Dados',
-        narracao: 'O administrador cria logins vinculados à empresa ou à equipe técnica, garantindo minimização de acesso conforme a Lei nº 13.709/2018 (LGPD).',
-        hotspots: [
-          {
-            label: 'Empresa Fornecedora',
-            resumo: 'Visualiza e envia documentos apenas da própria empresa, com aceite de base legal no cadastro.'
-          },
-          {
-            label: 'Avaliadores DP e SST',
-            resumo: 'Conferem apenas os documentos da sua especialidade, protegendo dados sensíveis de saúde (ASO/vacinas).'
-          }
-        ],
-        renderHTML: () => `
-          <div class="space-y-4">
-            <div class="flex items-center justify-between gap-2">
-              <h3 class="text-lg font-extrabold text-white">Hierarquia de Acesso e Segurança (LGPD)</h3>
-              <button type="button" onclick="abrirModalLGPD('privacidade')" class="text-[11px] font-bold text-emerald-300 hover:underline">
-                Ver Política LGPD →
-              </button>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div class="rounded-xl bg-slate-950 border border-slate-800 p-4 space-y-1.5">
-                <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-sky-500/20 text-sky-300">FORNECEDOR</span>
-                <p class="text-sm font-bold text-white">Portal da Empresa</p>
-                <p class="text-xs text-slate-400">Cadastra colaboradores com termo LGPD, anexa documentos e acompanha status.</p>
-              </div>
-              <div class="rounded-xl bg-slate-950 border border-slate-800 p-4 space-y-1.5">
-                <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-indigo-500/20 text-indigo-300">AVALIADOR DP</span>
-                <p class="text-sm font-bold text-white">Conferência Trabalhista</p>
-                <p class="text-xs text-slate-400">Valida RG, CPF, CTPS, registro, eSocial, contratos e guias conforme o vínculo.</p>
-              </div>
-              <div class="rounded-xl bg-slate-950 border border-slate-800 p-4 space-y-1.5">
-                <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-500/20 text-emerald-300">AVALIADOR SST</span>
-                <p class="text-sm font-bold text-white">Conferência de Segurança</p>
-                <p class="text-xs text-slate-400">Analisa ASO, OS, EPI, integração, PGR, PCMSO e treinamentos normativos (NRs).</p>
-              </div>
-              <div class="rounded-xl bg-slate-950 border border-slate-800 p-4 space-y-1.5">
-                <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-amber-500/20 text-amber-300">ADMIN TOTAL</span>
-                <p class="text-sm font-bold text-white">Gestão Global e Auditoria</p>
-                <p class="text-xs text-slate-400">Gerencia usuários, regras por contratação, retenção documental e exportação CSV.</p>
-              </div>
-            </div>
-          </div>
-        `
-      },
-      {
-        id: 3,
-        tag: 'VÍNCULOS & REGRAS',
-        titulo: '3. Regras Automáticas por Tipo de Contratação',
-        narracao: 'Cada vínculo — CLT, Autônomo, Cooperado, Estagiário ou Sócio — possui exigências próprias para evitar coleta excessiva de dados e garantir aderência legal.',
-        hotspots: [
-          {
-            label: 'Minimização de Dados (LGPD)',
-            resumo: 'Documentos fora do escopo do vínculo ficam opcionais, evitando pedir documentos desnecessários.'
-          },
-          {
-            label: 'CLT, Autônomo, Cooperado, Estagiário e Sócio',
-            resumo: 'Matriz automática separa o que é obrigatório em DP e SST para cada regime de contratação.'
-          }
-        ],
-        renderHTML: () => `
-          <div class="space-y-4">
-            <h3 class="text-lg font-extrabold text-white">Matriz de Obrigatoriedade por Vínculo</h3>
-            <div class="rounded-xl bg-slate-950 border border-slate-800 overflow-hidden text-xs">
-              <div class="grid grid-cols-3 bg-slate-800/80 px-4 py-2.5 font-bold text-slate-200 uppercase">
-                <span>Vínculo</span>
-                <span>Foco DP</span>
-                <span>Foco SST</span>
-              </div>
-              <div class="divide-y divide-slate-800">
-                <div class="grid grid-cols-3 px-4 py-2.5 text-slate-300">
-                  <span class="font-bold text-sky-400">CLT</span>
-                  <span>CTPS, Registro, eSocial, Encargos</span>
-                  <span>ASO, OS, EPI, Integração, PGR, PCMSO</span>
-                </div>
-                <div class="grid grid-cols-3 px-4 py-2.5 text-slate-300">
-                  <span class="font-bold text-sky-400">Autônomo</span>
-                  <span>Contrato / RPA, PIS/NIT, Endereço</span>
-                  <span>ASO, OS, EPI, Integração, PGR, PCMSO</span>
-                </div>
-                <div class="grid grid-cols-3 px-4 py-2.5 text-slate-300">
-                  <span class="font-bold text-sky-400">Cooperado</span>
-                  <span>Ficha/Ata Cooperado, Encargos</span>
-                  <span>ASO, OS, EPI, Integração, PGR, PCMSO</span>
-                </div>
-                <div class="grid grid-cols-3 px-4 py-2.5 text-slate-300">
-                  <span class="font-bold text-sky-400">Estagiário / Sócio</span>
-                  <span>Termo/Seguro ou Contrato Social</span>
-                  <span>ASO, OS, EPI, Integração, PGR, PCMSO</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        `
-      },
-      {
-        id: 4,
-        tag: 'ENVIO & CONFERÊNCIA',
-        titulo: '4. Upload, Pré-visualização e Parecer Técnico',
-        narracao: 'A fornecedora envia o arquivo com data de validade e observações. O avaliador visualiza o documento e libera ou reprova com motivo registrado.',
-        hotspots: [
-          {
-            label: 'Validade Controlada',
-            resumo: 'Documentos aprovados mas vencidos passam a exigir renovação para manter o colaborador apto.'
-          },
-          {
-            label: 'Trilha de Auditoria',
-            resumo: 'Todo parecer registra quem avaliou, data/hora e motivo, atendendo às exigências de rastreabilidade.'
-          }
-        ],
-        renderHTML: () => `
-          <div class="space-y-4">
-            <h3 class="text-lg font-extrabold text-white">Fluxo de Envio e Conferência</h3>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div class="rounded-xl bg-slate-950 border border-slate-800 p-4 space-y-2.5">
-                <p class="text-xs font-bold uppercase text-sky-400">Lado do Fornecedor</p>
-                <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800 text-xs flex justify-between">
-                  <span>21. ASO</span>
-                  <span class="text-emerald-400 font-semibold">Liberado</span>
-                </div>
-                <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800 text-xs flex justify-between">
-                  <span>32. Treinamento NR-35</span>
-                  <span class="text-sky-400 font-semibold">Em Análise</span>
-                </div>
-                <div class="p-2.5 rounded-lg bg-rose-950/40 border border-rose-800/50 text-xs">
-                  <div class="flex justify-between">
-                    <span class="font-semibold text-rose-200">22. Ficha de EPI</span>
-                    <span class="text-rose-400 font-bold">Reprovado</span>
-                  </div>
-                  <p class="text-[11px] text-rose-300 mt-1">Motivo: Ausência de assinatura do colaborador.</p>
-                </div>
-              </div>
-
-              <div class="rounded-xl bg-slate-950 border border-slate-800 p-4 flex flex-col justify-between space-y-3">
-                <div>
-                  <p class="text-xs font-bold uppercase text-emerald-400">Lado do Avaliador</p>
-                  <p class="text-sm font-bold text-white mt-1">Conferência de Anexo</p>
-                  <p class="text-xs text-slate-400 mt-1">Inspeção visual do arquivo, conferência da validade e emissão do parecer.</p>
-                </div>
-                <div class="flex gap-2 pt-2">
-                  <span class="flex-1 text-center py-2 rounded-lg text-xs font-bold bg-rose-600/20 text-rose-300 border border-rose-500/30">Reprovar</span>
-                  <span class="flex-1 text-center py-2 rounded-lg text-xs font-bold bg-emerald-600/20 text-emerald-300 border border-emerald-500/30">Liberar</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        `
-      },
-      {
-        id: 5,
-        tag: 'CRACHÁ SST 54×86 MM',
-        titulo: '5. Status de Mobilização e Crachá Padrão',
-        narracao: 'Quando os obrigatórios do vínculo estão liberados e válidos, o colaborador fica apto e o Crachá SST pode ser impresso no padrão 54×86 mm sem expor dados médicos sensíveis.',
-        hotspots: [
-          {
-            label: 'Padrão CR80 (54×86 mm)',
-            resumo: 'Configurado para impressão sem quebrar em várias páginas, com opção vertical ou horizontal.'
-          },
-          {
-            label: 'Sigilo Clínico Preservado',
-            resumo: 'Exibe apenas status Liberado/Bloqueado e validade de ASO/NRs, sem diagnósticos ou dados médicos.'
-          }
-        ],
-        renderHTML: () => `
-          <div class="flex flex-col sm:flex-row items-center justify-around gap-6 py-2">
-            <div class="space-y-2 max-w-xs">
-              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-                Liberado para Mobilizar
-              </span>
-              <h3 class="text-xl font-extrabold text-white">Credencial SST Pronta</h3>
-              <p class="text-xs text-slate-300 leading-relaxed">
-                Geração direta do modal de crachá no formato 54×86 mm com identificação do colaborador, empresa e treinamentos válidos.
-              </p>
-            </div>
-
-            <!-- MINIATURA DO CRACHÁ -->
-            <div class="w-48 bg-white text-slate-900 rounded-xl overflow-hidden shadow-2xl border border-slate-300">
-              <div class="bg-slate-900 text-white px-3 py-2 flex items-center justify-between">
-                <span class="text-[9px] font-extrabold tracking-wider text-sky-400">MOBILI SAFE SST</span>
-                <span class="px-1.5 py-0.5 rounded text-[8px] font-bold bg-emerald-600 text-white">LIBERADO</span>
-              </div>
-              <div class="p-3 text-center border-b border-slate-200">
-                <div class="w-11 h-12 mx-auto rounded-md bg-sky-600 text-white font-bold text-xs flex items-center justify-center">
-                  CE
-                </div>
-                <p class="text-xs font-extrabold text-slate-900 mt-1.5">Carlos Eduardo Souza</p>
-                <p class="text-[9px] text-slate-600">Eletricista Industrial • CLT</p>
-              </div>
-              <div class="p-2.5 space-y-1 bg-slate-50 text-[8px]">
-                <div class="flex justify-between bg-emerald-50 border border-emerald-200 px-1.5 py-1 rounded text-emerald-950 font-semibold">
-                  <span>ASO Ocupacional</span>
-                  <span>Válido</span>
-                </div>
-                <div class="flex justify-between bg-emerald-50 border border-emerald-200 px-1.5 py-1 rounded text-emerald-950 font-semibold">
-                  <span>NR-10 / NR-35</span>
-                  <span>Válido</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        `
-      },
-      {
-        id: 6,
-        tag: 'SUPORTE & DPO (LGPD)',
-        titulo: '6. Atendimento Técnico e Encarregado LGPD',
-        narracao: 'Conte com suporte direto para liberar acessos, ajustar regras por contrato e atender solicitações de titulares conforme a LGPD.',
-        hotspots: [
-          {
-            label: 'Atendimento e Encarregado (DPO)',
-            resumo: 'Suporte técnico e canal LGPD via WhatsApp (34) 99268-2845 e e-mail william.andrade@mobilisst.com.br.'
-          },
-          {
-            label: 'Política de Privacidade Integrada',
-            resumo: 'Clique no botão abaixo ou no rodapé para abrir o modal completo de Privacidade e Termos de Retenção.'
-          }
-        ],
-        renderHTML: () => `
-          <div class="space-y-5 text-center sm:text-left">
-            <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-sky-500/15 text-sky-300 border border-sky-400/30">
-              Mobili Safe SST • LGPD Ready
-            </span>
-            <h3 class="text-2xl sm:text-3xl font-extrabold text-white">
-              Segurança, agilidade e conformidade do início ao fim.
-            </h3>
-            <p class="text-sm text-slate-300 max-w-2xl">
-              Padronize a entrada de terceiros com rastreabilidade documental, emissão imediata de credenciais SST e transparência LGPD.
-            </p>
-            <div class="rounded-xl bg-slate-950 border border-slate-800 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-              <div>
-                <p class="text-slate-400">Suporte Técnico e Canal LGPD (DPO)</p>
-                <p class="font-bold text-white text-sm mt-0.5">(34) 99268-2845 • william.andrade@mobilisst.com.br</p>
-              </div>
-              <div class="flex items-center gap-2 shrink-0">
-                <button type="button" onclick="abrirModalLGPD('privacidade')"
-                  class="px-3.5 py-2 rounded-lg font-bold bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30 transition">
-                  Ler Política LGPD
-                </button>
-                <button type="button" onclick="irParaCena(0)"
-                  class="px-4 py-2 rounded-lg font-bold bg-sky-500 hover:bg-sky-400 text-slate-950 transition">
-                  Assistir Novamente
-                </button>
-              </div>
-            </div>
-          </div>
-        `
-      }
-    ];
-
-    const DURACAO_CENA_MS = 8000;
-    let cenaAtual = 0;
-    let hotspotAtivo = 0;
-    let reproduzindo = true;
-    let tempoDecorrido = 0;
-
-    function formatarTempo(ms) {
-      const seg = Math.floor(ms / 1000);
-      const m = String(Math.floor(seg / 60)).padStart(2, '0');
-      const s = String(seg % 60).padStart(2, '0');
-      return `${m}:${s}`;
-    }
-
-    function renderizarBarraCenas() {
-      const barra = document.getElementById('barra-cenas');
-      barra.innerHTML = CENAS.map((c, idx) => {
-        const ativa = idx === cenaAtual;
-        return `
-          <button type="button" onclick="irParaCena(${idx})"
-            class="text-left px-3 py-2 rounded-xl border text-xs transition ${
-              ativa
-                ? 'bg-sky-500/15 border-sky-400 text-white font-bold'
-                : 'bg-slate-950/70 border-slate-800 text-slate-400 hover:text-slate-200 hover:border-slate-700'
-            }">
-            <span class="block text-[10px] uppercase ${ativa ? 'text-sky-300' : 'text-slate-500'}">0${c.id}</span>
-            <span class="truncate block">${c.tag}</span>
-          </button>
-        `;
-      }).join('');
-    }
-
-    function renderizarHotspots(cena) {
-      const lista = document.getElementById('lista-hotspots');
-      lista.innerHTML = cena.hotspots.map((h, i) => {
-        const ativo = i === hotspotAtivo;
-        return `
-          <button type="button" onclick="selecionarHotspot(${i})"
-            class="w-full text-left px-3.5 py-2.5 rounded-xl border text-xs font-semibold transition flex items-center justify-between ${
-              ativo
-                ? 'bg-sky-500/20 border-sky-400 text-white'
-                : 'bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-700'
-            }">
-            <span>${h.label}</span>
-            <span class="text-[10px] text-sky-400">${ativo ? 'Ativo' : 'Ver'}</span>
-          </button>
-        `;
-      }).join('');
-
-      const atual = cena.hotspots[hotspotAtivo] || cena.hotspots[0];
-      document.getElementById('detalhe-hotspot').innerHTML = `
-        <p class="font-bold text-sky-300 mb-1">${atual.label}</p>
-        <p class="text-slate-300">${atual.resumo}</p>
-      `;
-    }
-
-    function renderizarCena() {
-      const cena = CENAS[cenaAtual];
-      document.getElementById('indicador-cena-tag').textContent = `CENA 0${cena.id}/0${CENAS.length} • ${cena.tag}`;
-      document.getElementById('contador-cenas').textContent = `Cena ${cena.id} de ${CENAS.length}`;
-      document.getElementById('narracao-titulo').textContent = cena.titulo;
-      document.getElementById('narracao-texto').textContent = cena.narracao;
-      document.getElementById('palco-cena').innerHTML = cena.renderHTML();
-
-      renderizarBarraCenas();
-      renderizarHotspots(cena);
-      atualizarProgressoUI();
-    }
-
-    function atualizarProgressoUI() {
-      const pct = Math.min(100, (tempoDecorrido / DURACAO_CENA_MS) * 100);
-      document.getElementById('progresso-fill').style.width = `${pct}%`;
-      document.getElementById('indicador-tempo').textContent = formatarTempo(tempoDecorrido);
-    }
-
-    function irParaCena(idx) {
-      cenaAtual = (idx + CENAS.length) % CENAS.length;
-      hotspotAtivo = 0;
-      tempoDecorrido = 0;
-      renderizarCena();
-    }
-
-    function proximaCena() {
-      irParaCena(cenaAtual + 1);
-    }
-
-    function cenaAnterior() {
-      irParaCena(cenaAtual - 1);
-    }
-
-    function selecionarHotspot(idx) {
-      hotspotAtivo = idx;
-      renderizarHotspots(CENAS[cenaAtual]);
-    }
-
-    function alternarReproducao() {
-      reproduzindo = !reproduzindo;
-      const btn = document.getElementById('btn-play-pause');
-      const status = document.getElementById('status-autoplay');
-      if (reproduzindo) {
-        btn.textContent = 'Pausar Tour';
-        status.textContent = 'Reprodução automática ativa (8s por cena)';
-      } else {
-        btn.textContent = 'Reproduzir Tour';
-        status.textContent = 'Pausado — clique nos pontos interativos ou avance manualmente';
-      }
-    }
-
     function abrirModalLGPD(aba = 'privacidade') {
       const modal = document.getElementById('modal-lgpd');
       if (!modal) return;
@@ -680,21 +252,6 @@
           : 'px-3.5 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-slate-400 hover:text-white';
       }
     }
-
-    setInterval(() => {
-      if (!reproduzindo) return;
-      tempoDecorrido += 150;
-      if (tempoDecorrido >= DURACAO_CENA_MS) {
-        cenaAtual = (cenaAtual + 1) % CENAS.length;
-        hotspotAtivo = 0;
-        tempoDecorrido = 0;
-        renderizarCena();
-      } else {
-        atualizarProgressoUI();
-      }
-    }, 150);
-
-    renderizarCena();
   </script>
 </body>
 </html>
